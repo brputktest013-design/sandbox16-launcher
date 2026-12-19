@@ -203,3 +203,50 @@ button.sk-row:active{background:rgba(255,255,255,.05)}
 .sk-opt:active{background:rgba(130,150,255,.28)}
 .sk-toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);transform:translate(-50%,16px);opacity:0;transition:opacity .22s,transform .22s;max-width:84%;padding:10px 16px;border-radius:15px;background:rgba(22,30,72,.96);border:1px solid rgba(150,165,255,.3);color:#e8ecff;font:600 12.5px/1.35 -apple-system,system-ui,sans-serif;text-align:center;z-index:60;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .sk-toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- 100 популярных твиков: видимые эффекты в лаунчере ---------- */
+/* экран блокировки */
+#ph.t-jelly #lock #big{font-size:124px!important;font-weight:800;letter-spacing:-5px}
+#ph.t-aperio #lock #big{font-weight:200!important;letter-spacing:1px}
+#ph.t-orbit #lock #date{letter-spacing:2.5px;font-weight:700}
+#ph.t-dress #lock::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.12),transparent 35%,rgba(0,0,0,.25));pointer-events:none;z-index:1}
+#ph.t-simplepass .keys6 small{display:none}
+#ph.t-lockglyph #unlock{border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 6px rgba(255,255,255,.12),0 0 26px rgba(120,200,255,.5)}
+#ph.t-sylph #lock::before{content:"♫ Сейчас играет · Ambient";position:absolute;left:22px;right:22px;bottom:126px;z-index:2;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font:600 13px -apple-system,system-ui;text-align:center;color:#fff}
+#ph.t-kalm #lock::before{content:"☀ +2° · Снег · Алматы";position:absolute;left:22px;right:22px;bottom:126px;z-index:2;padding:12px 16px;border-radius:18px;background:rgba(10,20,50,.35);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font:700 14px -apple-system,system-ui;text-align:center;color:#fff}
+#ph.t-mitsuha #lock #wr::after{content:"";display:block;height:5px;margin:10px auto 0;width:120px;border-radius:3px;background:linear-gradient(90deg,#64d2ff,#bf5af2,#ff375f,#64d2ff);background-size:200% 100%;animation:mits 2s linear infinite}
+@keyframes mits{to{background-position:-200% 0}}
+/* строка состояния */
+#ph.t-hidestat #st{opacity:0;pointer-events:none}
+#ph.t-digitalbatt #bp{display:inline}
+#ph.t-juice #bp{color:#30d158}
+#ph.t-sbplus #tm{color:#ffd60a;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+#ph.t-nicebar #tm{font-weight:800;letter-spacing:.6px}
+#ph.t-nicebar #tm::after{content:" · 5G";font-size:11px;opacity:.85}
+#ph.t-perfecttime #tm{font-variant-numeric:tabular-nums;letter-spacing:1px}
+#ph.t-datameter #tm::before{content:"12,4 КБ/с  ";font-size:10px;opacity:.8;font-weight:600}
+#ph.t-bazzi #bp::before{content:"⚡ ";color:#ffd60a}
+/* рабочий стол */
+#ph.t-atria #grid{row-gap:28px;column-gap:10px}
+#ph.t-homeplus #grid{padding-left:18px;padding-right:18px}
+#ph.t-griddy #grid{row-gap:12px}
+#ph.t-fivecol #grid{grid-template-columns:repeat(5,1fr)!important}
+#ph.t-fivecol #grid .ic{font-size:11px}
+#ph.t-cuboid #grid .ic i{transform:scale(.9)}
+#ph.t-boldicons #grid .ic,#ph.t-boldicons #dock .ic{font-weight:800}
+#ph.t-iconizer #grid .ic i,#ph.t-iconizer #dock .ic i{box-shadow:0 10px 20px rgba(0,0,0,.38)}
+#ph.t-cleardock #dock{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+#ph.t-dockx #dock{transform:scale(.92);transform-origin:50% 100%}
+#ph.t-fiveicon #dock{gap:2px;padding-left:2px;padding-right:2px}
+#ph.t-fiveicon #dock .ic i{width:50px!important;height:50px!important}
+#ph.t-nodots #dots{display:none}
+#ph.t-blurrybadges .bdg{box-shadow:0 0 0 1.5px rgba(255,255,255,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#ph.t-springtomize #wg div{border-radius:14px;background:rgba(255,255,255,.42)}
+/* Xen HTML */
+#xenw{display:none}
+#ph.t-xenhtml #xenw{display:flex;position:absolute;left:22px;right:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 108px);z-index:5;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:20px;background:rgba(255,255,255,.18);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#fff;font:600 13px -apple-system,system-ui;pointer-events:none}
+/* пункт управления */
+#ph.t-magma #cc{background:linear-gradient(180deg,rgba(40,20,80,.86),rgba(10,10,30,.9))!important;backdrop-filter:blur(24px)}
+#ph.t-prysm #cc{border-radius:34px 34px 0 0}
+/* система */
+#ph.t-noslow *, #ph.t-fakeclock *{animation-duration:.01s!important;transition-duration:.01s!important}

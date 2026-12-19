@@ -1221,6 +1221,53 @@ button.sk-row:active{background:rgba(255,255,255,.05)}
 .sk-toast{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);transform:translate(-50%,16px);opacity:0;transition:opacity .22s,transform .22s;max-width:84%;padding:10px 16px;border-radius:15px;background:rgba(22,30,72,.96);border:1px solid rgba(150,165,255,.3);color:#e8ecff;font:600 12.5px/1.35 -apple-system,system-ui,sans-serif;text-align:center;z-index:60;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .sk-toast.on{opacity:1;transform:translate(-50%,0)}
 
+/* ---------- 100 популярных твиков: видимые эффекты в лаунчере ---------- */
+/* экран блокировки */
+#ph.t-jelly #lock #big{font-size:124px!important;font-weight:800;letter-spacing:-5px}
+#ph.t-aperio #lock #big{font-weight:200!important;letter-spacing:1px}
+#ph.t-orbit #lock #date{letter-spacing:2.5px;font-weight:700}
+#ph.t-dress #lock::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.12),transparent 35%,rgba(0,0,0,.25));pointer-events:none;z-index:1}
+#ph.t-simplepass .keys6 small{display:none}
+#ph.t-lockglyph #unlock{border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 6px rgba(255,255,255,.12),0 0 26px rgba(120,200,255,.5)}
+#ph.t-sylph #lock::before{content:"♫ Сейчас играет · Ambient";position:absolute;left:22px;right:22px;bottom:126px;z-index:2;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.16);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font:600 13px -apple-system,system-ui;text-align:center;color:#fff}
+#ph.t-kalm #lock::before{content:"☀ +2° · Снег · Алматы";position:absolute;left:22px;right:22px;bottom:126px;z-index:2;padding:12px 16px;border-radius:18px;background:rgba(10,20,50,.35);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);font:700 14px -apple-system,system-ui;text-align:center;color:#fff}
+#ph.t-mitsuha #lock #wr::after{content:"";display:block;height:5px;margin:10px auto 0;width:120px;border-radius:3px;background:linear-gradient(90deg,#64d2ff,#bf5af2,#ff375f,#64d2ff);background-size:200% 100%;animation:mits 2s linear infinite}
+@keyframes mits{to{background-position:-200% 0}}
+/* строка состояния */
+#ph.t-hidestat #st{opacity:0;pointer-events:none}
+#ph.t-digitalbatt #bp{display:inline}
+#ph.t-juice #bp{color:#30d158}
+#ph.t-sbplus #tm{color:#ffd60a;text-shadow:0 1px 4px rgba(0,0,0,.35)}
+#ph.t-nicebar #tm{font-weight:800;letter-spacing:.6px}
+#ph.t-nicebar #tm::after{content:" · 5G";font-size:11px;opacity:.85}
+#ph.t-perfecttime #tm{font-variant-numeric:tabular-nums;letter-spacing:1px}
+#ph.t-datameter #tm::before{content:"12,4 КБ/с  ";font-size:10px;opacity:.8;font-weight:600}
+#ph.t-bazzi #bp::before{content:"⚡ ";color:#ffd60a}
+/* рабочий стол */
+#ph.t-atria #grid{row-gap:28px;column-gap:10px}
+#ph.t-homeplus #grid{padding-left:18px;padding-right:18px}
+#ph.t-griddy #grid{row-gap:12px}
+#ph.t-fivecol #grid{grid-template-columns:repeat(5,1fr)!important}
+#ph.t-fivecol #grid .ic{font-size:11px}
+#ph.t-cuboid #grid .ic i{transform:scale(.9)}
+#ph.t-boldicons #grid .ic,#ph.t-boldicons #dock .ic{font-weight:800}
+#ph.t-iconizer #grid .ic i,#ph.t-iconizer #dock .ic i{box-shadow:0 10px 20px rgba(0,0,0,.38)}
+#ph.t-cleardock #dock{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+#ph.t-dockx #dock{transform:scale(.92);transform-origin:50% 100%}
+#ph.t-fiveicon #dock{gap:2px;padding-left:2px;padding-right:2px}
+#ph.t-fiveicon #dock .ic i{width:50px!important;height:50px!important}
+#ph.t-nodots #dots{display:none}
+#ph.t-blurrybadges .bdg{box-shadow:0 0 0 1.5px rgba(255,255,255,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#ph.t-springtomize #wg div{border-radius:14px;background:rgba(255,255,255,.42)}
+/* Xen HTML */
+#xenw{display:none}
+#ph.t-xenhtml #xenw{display:flex;position:absolute;left:22px;right:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 108px);z-index:5;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:20px;background:rgba(255,255,255,.18);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#fff;font:600 13px -apple-system,system-ui;pointer-events:none}
+/* пункт управления */
+#ph.t-magma #cc{background:linear-gradient(180deg,rgba(40,20,80,.86),rgba(10,10,30,.9))!important;backdrop-filter:blur(24px)}
+#ph.t-prysm #cc{border-radius:34px 34px 0 0}
+/* система */
+#ph.t-noslow *, #ph.t-fakeclock *{animation-duration:.01s!important;transition-duration:.01s!important}
+
 .sil-scroll.nopad{padding:0;display:flex;flex-direction:column}
 
 </style>
@@ -3598,6 +3645,143 @@ addT('locksnow','LockPlus Pro','Снежная тема экрана блоки�
 addT('passfx','LockAnimations','Анимация ввода кода-пароля: пружинные точки и волна по клавишам','Экран блокировки','#a5f3fc','#0e7490');
 addT('setbg','SkinnySettings','Свой фон и акцент для приложения Настройки','Система','#c7d2fe','#4338ca');
 addT('ttmod','TikTok MOD','Твик для TikTok: добавляет иконку в лаунчер и при открытии показывает интерфейс с MOD-меню и гибкими настройками','Приложения','#25f4ee','#fe2c55');
+/* ---------- 100 популярных твиков Sileo для кастомизации (имитация) ---------- */
+const MORE_TW=[
+['afont','A-Font','Системный шрифт и отдельный шрифт часов на экране блокировки','Шрифты','#f0abfc','#86198f'],
+['wdbfont','WDBFontOverwrite','Замена системного шрифта без джейлбрейка на поддерживаемых версиях','Шрифты','#fde68a','#b45309'],
+['fontover','FontOverwrite','Смена системного шрифта через TrollStore','Шрифты','#bbf7d0','#15803d'],
+['sbfont','SnowBoard Font Extension','Шрифты оформления для тем SnowBoard','Шрифты','#bfdbfe','#1d4ed8'],
+['emoji','EmojiPort','Новые наборы эмодзи в системе','Шрифты','#fef08a','#ca8a04'],
+['jelly','Jellyfish','Часы, дата и виджеты экрана блокировки в едином стиле','Экран блокировки','#93c5fd','#1e3a8a'],
+['waqt','Waqt','Погода и дата на экране блокировки','Экран блокировки','#7dd3fc','#0369a1'],
+['compl','Complications','Виджеты и показатели на экране блокировки','Экран блокировки','#c4b5fd','#5b21b6'],
+['lockglyph','LockGlyph XI','Анимированный значок Face ID на экране блокировки','Экран блокировки','#a7f3d0','#047857'],
+['simplepass','SimplePasscodeButtons','Цифры на клавиатуре кода-пароля без букв','Экран блокировки','#e2e8f0','#475569'],
+['velvet2','Velvet 2','Баннеры уведомлений на экране блокировки','Экран блокировки','#fbcfe8','#9d174d'],
+['orbit','Orbit','Расположение часов и даты на экране блокировки','Экран блокировки','#a5b4fc','#3730a3'],
+['dress','Dress','Оформление экрана блокировки и кода-пароля','Экран блокировки','#f9a8d4','#be185d'],
+['aperio','Aperio','Минималистичные часы на экране блокировки','Экран блокировки','#e5e7eb','#374151'],
+['mitsuha','Mitsuha Forever','Аудиовизуализация музыки на экране блокировки','Экран блокировки','#67e8f9','#155e75'],
+['sylph','Sylph','Музыкальный виджет на экране блокировки','Экран блокировки','#fca5a5','#991b1b'],
+['kalm','Kalm','Погодный виджет на экране блокировки','Экран блокировки','#fcd34d','#92400e'],
+['sbplus','StatusBar+','Цвет и элементы строки состояния','Строка состояния','#fde047','#a16207'],
+['juice','Juice','Цветная батарея в строке состояния','Строка состояния','#86efac','#166534'],
+['nicebar','NiceBarX','Часы, сеть и батарея в строке состояния','Строка состояния','#c7d2fe','#4338ca'],
+['perfecttime','PerfectTime X','Формат и вид времени в строке состояния','Строка состояния','#fda4af','#9f1239'],
+['digitalbatt','DigitalBattery13','Процент батареи цифрами в строке состояния','Строка состояния','#6ee7b7','#065f46'],
+['datameter','DataMeter','Скорость сети в строке состояния','Строка состояния','#93c5fd','#1d4ed8'],
+['battlife','BatteryLife','Подробный индикатор батареи','Строка состояния','#bef264','#3f6212'],
+['hidestat','HideStatusBar','Скрыть строку состояния','Строка состояния','#d1d5db','#1f2937'],
+['sbtimer','StatusBarTimer','Таймер в строке состояния','Строка состояния','#fdba74','#9a3412'],
+['bazzi','Bazzi','Анимация и индикация зарядки батареи','Строка состояния','#fef08a','#854d0e'],
+['atria','Atria','Сетка, отступы и размер значков рабочего стола','Рабочий стол','#a5b4fc','#3730a3'],
+['homeplus','HomePlus Pro','Расположение значков и виджетов','Рабочий стол','#f0abfc','#701a75'],
+['fiveicon','FiveIconDock','Пять значков в доке','Рабочий стол','#fdba74','#9a3412'],
+['iconren','IconRenamer','Переименование значков приложений','Рабочий стол','#bae6fd','#075985'],
+['boldicons','Bold Icons','Более жирные подписи значков','Рабочий стол','#fecaca','#991b1b'],
+['sbicon','SnowBoard Icon Effects','Эффекты значков для тем SnowBoard','Рабочий стол','#c4b5fd','#4c1d95'],
+['sbdock','SnowBoard Dock Extension','Оформление дока для тем SnowBoard','Рабочий стол','#99f6e4','#115e59'],
+['sbstatus','SnowBoard Status Bar Extension','Оформление строки состояния для SnowBoard','Рабочий стол','#bdd7ff','#1e40af'],
+['badgebar','BadgeBar','Счётчики уведомлений в строке состояния','Рабочий стол','#fda4af','#881337'],
+['cleardock','ClearDock','Прозрачный док без фона','Рабочий стол','#e0e7ff','#312e81'],
+['dockx','DockX','Размер и вид дока','Рабочий стол','#fbcfe8','#831843'],
+['griddy','Griddy','Плотная сетка значков','Рабочий стол','#bbf7d0','#14532d'],
+['cuboid','Cuboid','Отступы и размер значков','Рабочий стол','#fde68a','#78350f'],
+['iconizer','Iconizer','Тени и объём значков','Рабочий стол','#a7f3d0','#064e3b'],
+['blankicons','BlankIcons','Пустые места для значков','Рабочий стол','#e5e7eb','#374151'],
+['folderenh','FolderEnhancer','Улучшенные папки приложений','Рабочий стол','#fcd34d','#78350f'],
+['nodots','NoPageDots','Скрыть точки страниц и поиск','Рабочий стол','#cbd5e1','#334155'],
+['nospotlight','NoSpotlight','Убрать поиск с рабочего стола','Рабочий стол','#d8b4fe','#581c87'],
+['blurrybadges','BlurryBadges','Размытые бейджи уведомлений','Рабочий стол','#f9a8d4','#9d174d'],
+['xenhtml','Xen HTML','HTML-виджеты на рабочем столе','Рабочий стол','#7dd3fc','#0c4a6e'],
+['xeninfo','XenInfo','Данные погоды и батареи для Xen HTML','Рабочий стол','#93c5fd','#1e3a8a'],
+['snapback','SnapBack','Возврат значков на место после перетаскивания','Рабочий стол','#fdba74','#7c2d12'],
+['fivecol','FiveColumns','Пять колонок значков на рабочем столе','Рабочий стол','#fca5a5','#7f1d1d'],
+['ccmodules','CCModules','Дополнительные модули Пункта управления','Пункт управления','#93c5fd','#1e3a8a'],
+['ccsupport','CCSupport','Поддержка модулей Пункта управления','Пункт управления','#bfdbfe','#1d4ed8'],
+['magma','Magma Evo','Цвета и стиль Пункта управления','Пункт управления','#f0abfc','#6b21a8'],
+['prysm','Prysm','Полностью новый Пункт управления','Пункт управления','#a5f3fc','#155e75'],
+['ccvpn','CCVPN','VPN в Пункте управления','Пункт управления','#86efac','#166534'],
+['cconoff','CC On/Off','Тумблеры в Пункте управления','Пункт управления','#fde047','#854d0e'],
+['ccplus','Control Center+','Дополнительные плитки Пункта управления','Пункт управления','#c4b5fd','#4c1d95'],
+['realcc','RealCC','Настоящее отключение Wi-Fi и Bluetooth из Пункта управления','Пункт управления','#fca5a5','#991b1b'],
+['axon','Axon','Группировка уведомлений по приложениям','Уведомления','#fbcfe8','#9d174d'],
+['grupi','Grupi','Группы уведомлений с раскрытием','Уведомления','#ddd6fe','#5b21b6'],
+['stackxi','StackXI','Уведомления стопкой','Уведомления','#bfdbfe','#1e40af'],
+['bannersounds','BannerSounds','Свои звуки для баннеров уведомлений','Уведомления','#fde68a','#92400e'],
+['colorbanners','ColorBanners 3','Цвет баннеров под цвет приложения','Уведомления','#f9a8d4','#9d174d'],
+['notifclear','ClearNotifications','Быстрая очистка уведомлений','Уведомления','#e2e8f0','#475569'],
+['swipe','SwipeSelection','Курсор свайпом по клавиатуре','Клавиатура','#a5b4fc','#3730a3'],
+['swipepro','SwipeSelection Pro','Свайпы по клавиатуре и выделение текста','Клавиатура','#c7d2fe','#4338ca'],
+['diskey','DismissKeyboard','Скрыть клавиатуру касанием','Клавиатура','#bae6fd','#075985'],
+['nudgeys','Nudekeys','Свои цвета и вид клавиатуры','Клавиатура','#fbcfe8','#9d174d'],
+['colorkey','ColorKeyboard','Цветные темы клавиатуры','Клавиатура','#fcd34d','#92400e'],
+['realkeys','RealKeys','Объёмные клавиши клавиатуры','Клавиатура','#d1d5db','#374151'],
+['barmoji','Barmoji','Панель эмодзи над клавиатурой','Клавиатура','#fef08a','#a16207'],
+['haptickb','HapticKeyboard','Вибрация при наборе текста','Клавиатура','#bbf7d0','#166534'],
+['shuffle','Shuffle','Упрощённые Настройки','Система','#c7d2fe','#4338ca'],
+['preforg','PreferenceOrganizer 2','Порядок разделов в Настройках','Система','#fde68a','#92400e'],
+['springtomize','Springtomize 5','Тонкая настройка системы в одном твике','Система','#f9a8d4','#9d174d'],
+['noslow','NoSlowAnimations','Ускорить анимации интерфейса','Система','#a5f3fc','#0e7490'],
+['fakeclock','FakeClockUp','Скорость системных анимаций','Система','#bae6fd','#0369a1'],
+['barrel','Barrel','3D-переворот страниц рабочего стола','Система','#c4b5fd','#5b21b6'],
+['genie','Genie','Анимация закрытия приложений','Система','#a7f3d0','#047857'],
+['appssync','AppSync Unified','Установка неподписанных IPA','Система','#86efac','#166534'],
+['choicy','Choicy','Отключение твиков для выбранных приложений','Система','#fecaca','#991b1b'],
+['crane','Crane','Несколько аккаунтов в приложениях','Система','#fde047','#854d0e'],
+['powersel','PowerSelector','Расширенное меню питания','Система','#fdba74','#9a3412'],
+['appstorepp','AppStore++','Смена региона и версий App Store','Система','#93c5fd','#1d4ed8'],
+['nobetaalert','NoBetaAlert','Убрать напоминание о бета-версии','Система','#e5e7eb','#374151'],
+['icleaner','iCleaner Pro','Чистка мусора и кэша','Система','#bef264','#3f6212'],
+['nolowpower','NoLowPowerAlert','Убрать окно низкого заряда','Система','#fef08a','#854d0e'],
+['flexing','FLEXing','Отладка и просмотр интерфейса приложений','Система','#d8b4fe','#6b21a8'],
+['filza','Filza File Manager','Файловый менеджер для iOS','Система','#fdba74','#9a3412'],
+['newterm','NewTerm 3','Терминал для iOS','Система','#d1d5db','#111827'],
+['respring','Respring','Кнопка респринга в меню питания','Система','#a5b4fc','#3730a3'],
+['watusi','Watusi','Расширенные функции для WhatsApp','Приложения','#86efac','#166534'],
+['uyou','uYou+','Улучшенный YouTube','Приложения','#fca5a5','#991b1b'],
+['ytreborn','YouTube Reborn','Настройки YouTube','Приложения','#fecaca','#b91c1c'],
+['spotplus','SpotifyPlus','Дополнительные функции Spotify','Приложения','#86efac','#15803d'],
+['rocket','Rocket','Твик для Instagram','Приложения','#f9a8d4','#9d174d'],
+['bhtwitter','BHTwitter','Твик для X (Twitter)','Приложения','#bae6fd','#0369a1'],
+['phantom','Phantom','Твик для Snapchat','Приложения','#fde047','#a16207'],
+['carbridge','CarBridge','Приложения на экране CarPlay','Приложения','#c7d2fe','#3730a3'],
+['colorflow','ColorFlow','Цвета интерфейса Музыки под обложку','Приложения','#f0abfc','#86198f']
+];
+MORE_TW.forEach(t=>addT(t[0],t[1],t[2],t[3],t[4],t[5]));
+/* настройки шрифтовых твиков */
+TS.afont=[Fp('f','Системный шрифт'),Fp('clk','Шрифт часов',0),Sw('b','Полужирный')];
+TS.wdbfont=[Fp('f','Шрифт')];
+TS.fontover=[Fp('f','Шрифт')];
+TS.sbfont=[Fp('f','Шрифт')];
+const FONT_TW=[['afont','f','clk'],['wdbfont','f'],['fontover','f'],['sbfont','f']];
+function applyFonts(){
+  const p=q('#ph');if(!p)return;
+  let fam='',clock=null,active=false;
+  for(const row of FONT_TW){
+    const k=row[0];if(!S.t[k])continue;
+    active=true;const fv=cf(k,row[1]);
+    if(fv)fam=ffx(fv);
+    if(row[2]){const cv=cf(k,row[2]);clock=cv?ffx(cv):fam}
+    break;
+  }
+  if(active){
+    p.style.fontFamily=fam;
+    if(fam)document.fonts?.load(`16px ${fam}`).catch(()=>{});
+    const big=q('#big');
+    if(big&&!S.t.clk&&!S.t.nexus&&!S.t.souv&&!S.t.analog)big.style.fontFamily=clock!==null?(clock||fam||''):(fam||'');
+    if(active&&cf(FONT_TW.find(r=>S.t[r[0]])[0],'b'))p.style.fontWeight='600';
+  }
+  applyXen();
+}
+function applyXen(){
+  const p=q('#ph');if(!p)return;
+  let w=q('#xenw');
+  if(!w){w=document.createElement('div');w.id='xenw';p.append(w)}
+  if(!S.t.xenhtml){w.innerHTML='';return}
+  const d=new Date(),hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');
+  w.innerHTML=`<span>🕒 ${hh}:${mm}</span><span>Xen HTML · виджет</span>`;
+}
 const defaults=()=>{
   S.t=S.t||{};
   ['locksnow','passfx','setbg'].forEach(k=>{if(S.t[k]===undefined)S.t[k]=true});
@@ -4156,7 +4340,7 @@ function openTikTok(from){
 /* ---------- подключение ---------- */
 defaults();
 const ic0=icons;icons=()=>{ic0();injectTT();decorate()};
-const ap0=apply;apply=()=>{ap0();syncUi()};
+const ap0=apply;apply=()=>{ap0();syncUi();applyFonts()};
 const open0=open_;
 open_=(id,name)=>{
   if(id==='tiktok'){openTikTok('tt');return}
