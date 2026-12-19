@@ -1,0 +1,590 @@
+/* ================= твики: снежная блокировка, анимация пароля, фон настроек, значки, TikTok MOD ================= */
+(function(){
+'use strict';
+const q=s=>document.querySelector(s);
+const TT_ICON='__TT_ICON__';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ui=()=>{S.ui=Object.assign({bg:'auto',acc:'#007aff',badge:'auto',badges:true,lockname:''},S.ui||{});if(!['auto','dark','grad','snow'].includes(S.ui.bg))S.ui.bg='auto';return S.ui};
+
+/* ---------- новые твики в каталоге Sileo ---------- */
+const addT=(k,n,d,cat,c1,c2)=>{
+  if(!TW.some(t=>t[0]===k))TW.push([k,n,d]);
+  CAT[k]=cat;AVC[k]=[c1,c2];
+  if(window.__PM&&!window.__PM[k]){
+    const AU=['Havoc Team','Sileo Team','Сообщество Sileo'];
+    const h=k.split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+    window.__PM[k]={id:'com.sandbox.'+k,ver:'1.'+(1+h%8)+'.'+(h%7),author:AU[h%3],repo:'Havoc',size:14+h%96,long:d+'. Твик для iOS 16 (arm64e). Меняет интерфейс в этой имитации и никак не затрагивает настоящий iPhone.'};
+  }
+};
+addT('locksnow','LockPlus Pro','Снежная тема экрана блокировки: крупные часы, дата и падающие частицы','Экран блокировки','#dbeafe','#5b8bbd');
+addT('passfx','LockAnimations','Анимация ввода кода-пароля: пружинные точки и волна по клавишам','Экран блокировки','#a5f3fc','#0e7490');
+addT('setbg','SkinnySettings','Свой фон и акцент для приложения Настройки','Система','#c7d2fe','#4338ca');
+addT('ttmod','TikTok MOD','Твик для TikTok: добавляет иконку в лаунчер и при открытии показывает интерфейс с MOD-меню и гибкими настройками','Приложения','#25f4ee','#fe2c55');
+const defaults=()=>{
+  S.t=S.t||{};
+  ['locksnow','passfx','setbg'].forEach(k=>{if(S.t[k]===undefined)S.t[k]=true});
+  if(S.t.ttmod===undefined)S.t.ttmod=false;
+  ui();sky();
+};
+
+/* ---------- иконка и приложение TikTok MOD ---------- */
+/* TikTok не является встроенным приложением лаунчера: иконка появляется только при установленном твике */
+function injectTT(){
+  const g=q('#grid');if(!g)return;
+  const old=g.querySelector('.ic[data-tt]');if(old)old.remove();
+  if(!S.t.ttmod)return;
+  const b=document.createElement('button');b.className='ic';b.dataset.tt='1';
+  const i=document.createElement('i');i.style.setProperty('--c','#fe2c55');i.innerHTML=`<img src="${TT_ICON}" alt="">`;
+  b.append(i,'TikTok');
+  b.onclick=()=>{const r=i.getBoundingClientRect(),P=q('#ph').getBoundingClientRect();const app=q('#app');if(app)app.style.transformOrigin=`${r.left-P.left+30}px ${r.top-P.top+30}px`;open_('tiktok','TikTok')};
+  g.append(b);
+}
+
+/* ---------- значки уведомлений на иконках ---------- */
+const BADGES={'TikTok':12,'Силео':3,'TrollStore':2,'Настройки':1,'Заметки':1};
+function decorate(){
+  const u=ui();
+  document.querySelectorAll('#grid .ic,#dock .ic').forEach(btn=>{
+    const nm=btn.lastChild&&btn.lastChild.nodeType===3?btn.lastChild.textContent.trim():btn.textContent.trim();
+    const i=btn.querySelector('i');
+    if(!i)return;
+    const n=BADGES[nm];
+    let b=i.querySelector('.bdg');
+    if(!u.badges||!n){if(b)b.remove();return}
+    if(!b){b=document.createElement('b');b.className='bdg';i.append(b)}
+    b.textContent=n>99?'99+':n;
+    let col='auto';
+    if(S.t.cbadge&&typeof cf==='function'){
+      const m=cf('cbadge','m');
+      if(m&&m!=='m'&&m!=0)col=cf('cbadge','c')||'#ff9f0a';
+    }
+    if(col==='auto'){
+      col=(i.style.getPropertyValue('--c')||'').trim();
+      if(!/^#[0-9a-f]{6}$/i.test(col))col='#ff3b30';
+      const r=parseInt(col.slice(1,3),16),g=parseInt(col.slice(3,5),16),bl=parseInt(col.slice(5,7),16);
+      const mx=Math.max(r,g,bl),mn=Math.min(r,g,bl);
+      if(mx-mn<45||mx>235)col='#ff3b30';
+    }
+    b.style.setProperty('--bdg',col);
+  });
+}
+
+/* ---------- снежная тема блокировки ---------- */
+function snowLayer(){
+  const lock=q('#lock');if(!lock)return;
+  let fx=lock.querySelector('.snowfx');
+  if(!fx){
+    fx=document.createElement('div');fx.className='snowfx';
+    for(let i=0;i<38;i++){
+      const f=document.createElement('i'),sz=(2.5+Math.random()*5).toFixed(1);
+      f.style.left=(Math.random()*100).toFixed(2)+'%';
+      f.style.width=f.style.height=sz+'px';
+      f.style.animationDuration=(5+Math.random()*8).toFixed(1)+'s';
+      f.style.animationDelay=(-Math.random()*13).toFixed(1)+'s';
+      f.style.setProperty('--dx',(Math.random()*90-45).toFixed(0)+'px');
+      f.style.setProperty('--op',(0.35+Math.random()*0.6).toFixed(2));
+      fx.append(f);
+    }
+    lock.prepend(fx);
+  }
+  fx.style.display=S.t.locksnow?'block':'none';
+  let nm=lock.querySelector('.lksnow-name');
+  if(!nm){nm=document.createElement('div');nm.className='lksnow-name';lock.append(nm)}
+  const nmv=(ui().lockname||'').trim();
+  nm.textContent=nmv;
+  nm.style.display=(S.t.locksnow&&nmv)?'block':'none';
+}
+
+/* ---------- синхронизация оформления ---------- */
+function syncUi(){
+  const u=ui(),app=q('#app');
+  if(app){
+    app.classList.remove('setbg-dark','setbg-grad','setbg-snow');
+    if(u.bg!=='auto')app.classList.add('setbg-'+u.bg);
+    app.style.setProperty('--sty-acc',u.acc);
+  }
+  snowLayer();injectTT();decorate();
+}
+
+/* ---------- страница «Фон и значки» в Настройках ---------- */
+const ACC=[['#007aff','Синий'],['#af52de','Фиолетовый'],['#ff2d55','Розовый'],['#34c759','Зелёный'],['#ff9500','Оранжевый'],['#ff3b30','Красный']];
+const BADS=[['auto','Как у значка'],['#ff3b30','Красный'],['#ff9500','Оранжевый'],['#34c759','Зелёный'],['#0a84ff','Синий'],['#af52de','Фиолетовый']];
+function openStyle(){
+  const B=q('#body');if(!B)return;
+  q('#title').textContent='Фон и значки';
+  const u=ui();B.innerHTML='';
+  const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};
+  const back=el('div','row nav');back.innerHTML='<span>‹ Настройки</span>';back.onclick=()=>settings();B.append(back);
+  const sec=t=>B.append(el('div','sty-sec',t));
+  const saveRe=fn=>{fn();save();syncUi();openStyle()};
+  sec('Фон настроек');
+  const tiles=el('div','sty-tiles');
+  [['auto','Системный','t0'],['dark','Тёмный','t1'],['grad','Градиент','t2'],['snow','Снежный','t3']].forEach(([k,n,c])=>{
+    const b=el('button','sty-tile '+c+(u.bg===k?' sel':''));b.innerHTML='<i></i><u></u><b></b><span>'+n+'</span>';
+    b.onclick=()=>saveRe(()=>u.bg=k);tiles.append(b);
+  });
+  B.append(tiles);
+  sec('Акцент');
+  const sw=el('div','sty-swatches');
+  ACC.forEach(([c,n])=>{const b=el('button','sty-sw2'+(u.acc===c?' sel':''));b.style.background=c;b.title=n;b.onclick=()=>saveRe(()=>u.acc=c);sw.append(b)});
+  B.append(sw);
+  sec('Экран блокировки');
+  const lr=el('div','sty-swrow');
+  lr.innerHTML='<div><b>Снежная тема</b><small>LockPlus Pro · частицы и крупные часы</small></div>';
+  const lsw=el('button','sty-sw'+(S.t.locksnow?' on':''));lsw.onclick=()=>saveRe(()=>S.t.locksnow=!S.t.locksnow);lr.append(lsw);B.append(lr);
+  const nr=el('div','sty-swrow');
+  nr.innerHTML='<div><b>Имя на блокировке</b><small>Необязательно · показывается под часами</small></div>';
+  const inp=document.createElement('input');inp.value=u.lockname;inp.maxLength=18;
+  inp.style.cssText='width:120px;text-align:right;background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;-webkit-appearance:none;appearance:none;font:600 15px -apple-system,system-ui;color:inherit;outline:none;padding:0';
+  inp.oninput=()=>{u.lockname=inp.value;save();snowLayer()};
+  nr.append(inp);B.append(nr);
+  sec('Уведомления');
+  const br=el('div','sty-swrow');
+  br.innerHTML='<div><b>Значки на иконках</b><small>Как на iPhone: красный счётчик уведомлений</small></div>';
+  const bsw=el('button','sty-sw'+(u.badges?' on':''));bsw.onclick=()=>saveRe(()=>u.badges=!u.badges);br.append(bsw);B.append(br);
+  const curCol=()=>{
+    if(S.t.cbadge&&typeof cf==='function'){const m=cf('cbadge','m');if(m&&m!=='m'&&m!=0)return cf('cbadge','c')||'#ff9f0a'}
+    return 'auto';
+  };
+  const bswr=el('div','sty-swrow');
+  bswr.innerHTML='<div><b>ColorBadges</b><small>Цвет значков уведомлений</small></div>';
+  const mini=el('span','');mini.style.cssText='display:flex;gap:7px;align-items:center';
+  BADS.slice(1,5).forEach(([c])=>{const d=el('i');d.style.cssText='width:14px;height:14px;border-radius:50%;background:'+c;mini.append(d)});
+  bswr.append(mini);B.append(bswr);
+  const sw2=el('div','sty-swatches');
+  BADS.forEach(([c,n])=>{
+    const b=el('button','sty-sw2'+(curCol()===c?' sel':''));
+    b.style.background=c==='auto'?'linear-gradient(135deg,#ff3b30,#0a84ff,#34c759)':c;
+    b.title=n;b.onclick=()=>saveRe(()=>{
+      S.tc=S.tc||{};
+      if(c==='auto'){S.t.cbadge=true;S.tc.cbadge=Object.assign({},S.tc.cbadge,{m:0})}
+      else{S.t.cbadge=true;S.tc.cbadge=Object.assign({},S.tc.cbadge,{m:1,c:c})}
+      if(S.t.cbadge===false)S.t.cbadge=true;
+    });sw2.append(b);
+  });
+  B.append(sw2);
+  const prev=el('div','sty-prev');
+  [['Сообщения','💬','#34c759',2],['Почта','✉️','#0a84ff',8],['TikTok','🎵','#111',12]].forEach(([n,e,c,k])=>{
+    const d=el('div','pv'),i=el('div','pvi',e);i.style.background=c==='#111'?'#111':c;
+    const b=el('b','bdg',String(k));b.style.setProperty('--bdg',curCol()==='auto'?c:curCol());i.append(b);
+    d.append(i,el('span','',n));prev.append(d);
+  });
+  B.append(prev);
+  B.append(el('div','sty-note','Это имитация: фон, акцент и цвет значков применяются только внутри лаунчера. Оригинальные твики LockPlus Pro, LockAnimations, SkinnySettings и ColorBadges для iPhone здесь не устанавливаются.'));
+}
+const setPrev=settings;
+settings=p=>{
+  setPrev(p);
+  if(p)return;
+  const B=q('#body');if(!B)return;
+  const r=document.createElement('div');r.className='row nav';
+  r.innerHTML='<span>Фон и значки<small>Оформление настроек и цвет уведомлений</small></span><em class="val">Открыть ›</em>';
+  r.onclick=openStyle;B.prepend(r);
+  const skyR=document.createElement('div');skyR.className='row nav';
+  skyR.innerHTML='<span>Имитация Sky Tok<small>skytok · меню настроек мода и функции TikTok</small></span><em class="val">Открыть ›</em>';
+  skyR.onclick=()=>openTikTok('settings');B.prepend(skyR);
+};
+
+/* ---------- skytok: настройки мода (имитация интерфейса из фото) ---------- */
+const SKY_DEF={v:'2.1.1',
+ f_dl:1,f_ambient:1,f_antihdr:0,f_sponsor:0,f_dateregion:1,f_exactdates:1,f_speed:0,f_vibebit:0,f_storylikes:0,f_desc:0,f_feedanim:'стопка',
+ f_noads:1,f_nolive:0,f_noai:0,f_hashfilter:0,f_hidden:'нет',f_nocollections:0,f_norepeat:0,
+ f_copyat:1,f_repocomment:1,f_fullcomments:0,f_commentbg:'нет',
+ p_readall:1,p_nolikes:0,p_nocomments:0,p_nofollowers:0,p_nomention:0,p_nogroups:0,p_covers:1,p_antiaging:1,p_region:1,p_country:'Казахстан',
+ s_extend:1,s_days:'1 день',s_auto:1,s_notify:0,s_keep:1,
+ a_shape:'Круг',a_border:1,a_bcolor:'Розовый',a_rings:1,a_live:0,
+ o_lang:'Русский',o_design:'Material 3',o_accent:'Фиолетовый',o_sat:'200%',o_tabbar:1,o_plus:'Сверху',o_profile:1,o_nick:'Розовый',o_style:'Вращение',o_speed:'1×',o_icon:'Sky TikTok',o_taco:0,o_tabs:'все',
+ ft_global:1,ft_family:'Моноширинный',ft_size:'100%',ft_emoji:'Как в TikTok',
+ e_snow:0,e_zero:0,e_blur:0,e_room:'Выкл',
+ x_logs:0
+};
+const sky=()=>{S.sky=Object.assign({},SKY_DEF,S.sky||{});return S.sky};
+const setSky=(k,v)=>{const o=sky();o[k]=v;save();applySky()};
+const SKY_ACC={'Фиолетовый':'#7b7ff6','Синий':'#4f8dff','Розовый':'#ff5c9a','Зелёный':'#34c759','Оранжевый':'#ff9f0a','Красный':'#ff453a','Голубой':'#32ade6','Мятный':'#5ee0c0','Белый':'#f2f4ff'};
+const SKY_COL={'Розовый':'#ff7ab8','Фиолетовый':'#a78bfa','Синий':'#60a5fa','Зелёный':'#4ade80','Оранжевый':'#fb923c','Красный':'#f87171','Белый':'#ffffff','Голубой':'#38bdf8'};
+const FLAGS={'Казахстан':'🇰🇿','Россия':'🇷🇺','Беларусь':'🇧🇾','Украина':'🇺🇦','США':'🇺🇸','Германия':'🇩🇪','Турция':'🇹🇷','Япония':'🇯🇵'};
+const FAMS={'Системный':'-apple-system,system-ui,sans-serif','Моноширинный':'ui-monospace,"SF Mono",Menlo,Consolas,monospace','Округлый':'ui-rounded,"SF Pro Rounded",system-ui,sans-serif','С засечками':'Georgia,"Times New Roman",serif'};
+function applySky(root){
+  const o=sky(),el=root||q('.skwrap')||q('.sk');if(!el)return;
+  el.style.setProperty('--sk-acc',SKY_ACC[o.o_accent]||SKY_ACC['Фиолетовый']);
+  el.style.setProperty('--sk-sat',String((parseInt(o.o_sat,10)||200)/100));
+  if(o.ft_global){
+    el.style.setProperty('--sk-ff',FAMS[o.ft_family]||FAMS['Системный']);
+    el.style.setProperty('--sk-fs',String((parseInt(o.ft_size,10)||100)/100));
+  }else{el.style.removeProperty('--sk-ff');el.style.removeProperty('--sk-fs')}
+}
+
+/* иконки: белые глифы на сиреневой розетке */
+const IC={
+ grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+ palette:'<path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4a5 5 0 0 0 5-5 4 4 0 0 0-4-4z"/><circle cx="7.5" cy="10" r=".9"/><circle cx="10" cy="6.5" r=".9"/><circle cx="14.5" cy="6.5" r=".9"/>',
+ eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+ eyeoff:'<path d="M3 3l18 18M10.5 6a10 10 0 0 1 1.5-.2c6 0 9.5 6.2 9.5 6.2a17 17 0 0 1-3 3.7M6.5 7.5A17 17 0 0 0 2.5 12S6 18.2 12 18.2c1.2 0 2.3-.2 3.3-.5"/><path d="M9.8 9.8a3 3 0 0 0 4.4 4.4"/>',
+ flame:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3 .5-5.5 1-8.5z"/>',
+ user:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.8-3.7 3.5-6 7-6s6.2 2.3 7 6"/>',
+ sparkle:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+ heart:'<path d="M12 20.3 4.6 13a4.7 4.7 0 0 1 6.6-6.7l.8.8.8-.8A4.7 4.7 0 0 1 19.4 13z"/>',
+ swap:'<path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/>',
+ gear:'<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7"/>',
+ search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/>',
+ dl:'<path d="M12 3v12M7.5 10.5 12 15l4.5-4.5M4 20h16"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/>',
+ skip:'<path d="M4 6l6 6-6 6zM12 6l6 6-6 6zM20 6v12"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+ cal:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+ speed:'<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4-6"/>',
+ wave:'<path d="M3 12h2l2-5 3 10 3-13 3 11 2-3h3"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ lock:'<rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+ ghost:'<path d="M5 20V10a7 7 0 0 1 14 0v10l-2.3-2-2.4 2-2.3-2-2.3 2-2.4-2z"/><circle cx="9.5" cy="11" r="1"/><circle cx="14.5" cy="11" r="1"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/>',
+ file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+ gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-2-4-6-3-5 0M12 8c2-4 6-3 5 0"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ tabs:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M9 5v14"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ img:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/>',
+ refresh:'<path d="M20 11a8 8 0 0 0-14.5-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.5 4.5L20 16M20 20v-4h-4"/>',
+ list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+ comment:'<path d="M4 5h16v11H8l-4 3z"/>',
+ users:'<circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5M16 6.2a3 3 0 0 1 0 5.6M17.5 14.3c2.1.4 3.6 2.1 4 4.7"/>',
+ at:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a2.5 2.5 0 0 0 5 0v-1a9 9 0 1 0-3.5 7.1"/>',
+ group:'<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2.5 19c.5-3 2.5-5 5.5-5s5 2 5.5 5M13 14.4c2.5-.6 5.5 1 6.5 4.6"/>',
+ play:'<path d="M7 4l13 8-13 8z"/>'
+};
+const ROSE=(()=>{let d='';const n=12,R=28,r=17;for(let i=0;i<n;i++){const a0=(i*30-90)*Math.PI/180,a1=(i*30+15-90)*Math.PI/180,a2=((i+1)*30-90)*Math.PI/180;const p=(rad,a)=>[(24+rad*Math.cos(a)).toFixed(2),(24+rad*Math.sin(a)).toFixed(2)];const [x0,y0]=p(r,a0),[cx,cy]=p(R,a1),[x1,y1]=p(r,a2);if(i===0)d+=`M${x0} ${y0}`;d+=`Q${cx} ${cy} ${x1} ${y1}`}return d+'Z'})();
+function ico(name){
+  if(!name)return '';
+  const inner=IC[name];
+  const g=inner?`<svg class="gl" viewBox="0 0 24 24">${inner}</svg>`:`<b class="glt">${esc(name)}</b>`;
+  return `<span class="sk-ic"><svg class="ro" viewBox="0 0 48 48"><path d="${ROSE}"/></svg>${g}</span>`;
+}
+
+const SKY_INFO={
+ f_dl:'Загрузки: скачивание видео без водяного знака и в лучшем качестве.',
+ f_ambient:'Ambient-режим: фон плеера подстраивается под цвета видео.',
+ f_dateregion:'Дата и регион: показывать дату и страну публикации видео.',
+ f_exactdates:'Точные даты: вместо «2 дня назад» — точная дата.',
+ f_noads:'Без рекламы: рекламные вставки в ленте пропускаются.',
+ f_copyat:'Копировать без @: при копировании ссылки ник автора не подставляется.',
+ f_repocomment:'Репост комментов: можно репостить комментарии в свои видео.',
+ p_readall:'Прочитать всё: все чаты помечаются прочитанными без открытия.',
+ p_covers:'Обложки: своя обложка для профиля и видео.',
+ p_antiaging:'Антивыгорание: аккаунт не помечается как неактивный.',
+ p_region:'Регион: подмена региона для ленты и рекомендаций.',
+ o_tabbar:'Новый таббар: современная нижняя панель с плавающей кнопкой «+».',
+ o_profile:'Новый вид профиля: сетка и шапка профиля в новом стиле.',
+ s_extend:'Продление огоньков: серия переписок сохраняется, даже если вы не заходили.',
+ a_border:'Обводка: цветная рамка вокруг аватара.',
+ ft_global:'Шрифт везде: применить выбранный шрифт ко всему интерфейсу.'
+};
+const INFOHTML=k=>`<i class="sk-i" data-info="${k}">i</i>`;
+
+const SKY_PAGES={
+ functions:{title:'Функции',groups:[
+  {rows:[
+   {t:'sw',k:'f_dl',l:'Загрузки',ic:'dl',info:1},
+   {t:'sw',k:'f_ambient',l:'Ambient-режим',ic:'sun',info:1},
+   {t:'sw',k:'f_antihdr',l:'Анти-HDR',s:'HDR-видео как обычные, без пересветов',ic:'sun'},
+   {t:'sw',k:'f_sponsor',l:'Пропуск спонсоров',s:'рекламные вставки в видео пропускаются',ic:'skip'},
+   {t:'sw',k:'f_dateregion',l:'Дата и регион',ic:'clock',info:1},
+   {t:'sw',k:'f_exactdates',l:'Точные даты',ic:'cal',info:1},
+   {t:'sw',k:'f_speed',l:'Запоминать скорость',s:'выбранная скорость остаётся для следующих видео',ic:'speed'},
+   {t:'sw',k:'f_vibebit',l:'Вибрация в такт',s:'телефон отбивает бит звуком',ic:'wave'},
+   {t:'sw',k:'f_storylikes',l:'Счётчик лайков истории',s:'над лайком истории — сколько просмотров',ic:'chart'},
+   {t:'sw',k:'f_desc',l:'Описание под видео',s:'описание видео скрыто, открывается по нажатию',ic:'info'},
+   {t:'sel',k:'f_feedanim',l:'Анимация ленты',ic:'play',opts:['стопка','слайдер','затухание']}
+  ]},
+  {rows:[
+   {t:'sw',k:'f_noads',l:'Без рекламы',ic:'eyeoff',info:1},
+   {t:'sw',k:'f_nolive',l:'Без LIVE',s:'прямые эфиры не попадают в ленту',ic:'play'},
+   {t:'sw',k:'f_noai',l:'Без ИИ-видео',s:'созданные ИИ — по метке TikTok',ic:'sparkle'},
+   {t:'sw',k:'f_hashfilter',l:'Фильтр хэштегов',s:'видео с этими хэштегами не показываются',ic:'list'},
+   {t:'sel',k:'f_hidden',l:'Скрытые авторы',ic:'eyeoff',opts:['нет','скрыть всех','скрыть некоторых']},
+   {t:'sw',k:'f_nocollections',l:'Без подборок',s:'видео из подборок не попадают в ленту',ic:'tabs'},
+   {t:'sw',k:'f_norepeat',l:'Без повторов',s:'просмотренные видео не возвращаются',ic:'refresh'}
+  ]},
+  {rows:[
+   {t:'sw',k:'f_copyat',l:'Копировать без @',ic:'copy',info:1},
+   {t:'sw',k:'f_repocomment',l:'Репост комментов',ic:'comment',info:1},
+   {t:'sw',k:'f_fullcomments',l:'Полные комменты',s:'комментарии сразу целиком, без «ещё»',ic:'comment'},
+   {t:'sel',k:'f_commentbg',l:'Фон комментариев',ic:'palette',opts:['нет','тёмный','светлый','стекло']}
+  ]}
+ ],done:1},
+ appearance:{title:'Оформление',big:1,groups:[
+  {rows:[
+   {t:'sel',k:'o_lang',l:'Язык',ic:'globe',opts:['Русский','English','Қазақша','Українська']},
+   {t:'sel',k:'o_design',l:'Дизайн-система',ic:'palette',opts:['Material 3','Material 2','iOS','Classic']}
+  ]},
+  {rows:[
+   {t:'sel',k:'o_accent',l:'Акцент',ic:'palette',opts:['Фиолетовый','Синий','Розовый','Зелёный','Оранжевый','Красный','Голубой','Мятный'],color:1},
+   {t:'sel',k:'o_sat',l:'Насыщенность',ic:'sun',opts:['100%','125%','150%','175%','200%','250%','300%']}
+  ]},
+  {rows:[
+   {t:'sw',k:'o_tabbar',l:'Новый таббар',ic:'tabs',info:1},
+   {t:'sel',k:'o_plus',l:'Кнопка «+»',ic:'plus',opts:['Сверху','Снизу','Справа','Слева']},
+   {t:'sw',k:'o_profile',l:'Новый вид профиля',ic:'user',info:1}
+  ]},
+  {rows:[
+   {t:'sel',k:'o_nick',l:'Цвет ника',ic:'palette',opts:['Розовый','Фиолетовый','Синий','Зелёный','Оранжевый','Красный','Белый'],color:1,aa:1},
+   {t:'sel',k:'o_style',l:'Стиль',ic:'Aa',opts:['Вращение','Пульс','Градиент','Без анимации']},
+   {t:'sel',k:'o_speed',l:'Скорость',ic:'clock',opts:['0.5×','0.75×','1×','1.25×','1.5×','2×']}
+  ]},
+  {rows:[
+   {t:'sel',k:'o_icon',l:'Иконка',ic:'img',opts:['Sky TikTok','TikTok','Чёрная','Неоновая']},
+   {t:'act',fn:'custom',l:'Своё изображение',s:'ярлык на экран «Домой» с твоим фото',ic:'img'}
+  ]},
+  {rows:[
+   {t:'sw',k:'o_taco',l:'Скрыть Тако',s:'кнопка ИИ-помощника скрыта',ic:'search'},
+   {t:'sel',k:'o_tabs',l:'Вкладки справа',ic:'tabs',opts:['все','только главная','без вкладок']}
+  ]}
+ ],done:1},
+ privacy:{title:'Приватность',groups:[
+  {rows:[
+   {t:'sw',k:'p_readall',l:'Прочитать всё',ic:'ghost',info:1},
+   {t:'sw',k:'p_nolikes',l:'Без лайков',s:'в «Активности» не видно лайков',ic:'heart'},
+   {t:'sw',k:'p_nocomments',l:'Без комментариев',s:'в «Активности» не видно комментариев',ic:'comment'},
+   {t:'sw',k:'p_nofollowers',l:'Без подписчиков',s:'в «Активности» не видно новых подписчиков',ic:'users'},
+   {t:'sw',k:'p_nomention',l:'Без упоминаний',s:'в «Активности» не видно упоминаний',ic:'at'},
+   {t:'sw',k:'p_nogroups',l:'Без групп',s:'групповые чаты не показываются',ic:'group'}
+  ]},
+  {rows:[{t:'sw',k:'p_covers',l:'Обложки',ic:'img',info:1}]},
+  {rows:[{t:'sw',k:'p_antiaging',l:'Антивыгорание',ic:'shield',info:1}]},
+  {rows:[{t:'sw',k:'p_region',l:'Регион',ic:'globe',info:1}]},
+  {rows:[{t:'sel',k:'p_country',l:'Страна',ic:'globe',opts:['Казахстан','Россия','Беларусь','Украина','США','Германия','Турция','Япония'],flag:1}]}
+ ],done:1},
+ streak:{title:'Огонёк',groups:[
+  {rows:[
+   {t:'sw',k:'s_extend',l:'Продление огоньков',s:'огоньки не гаснут, пока твик активен',ic:'flame',info:1},
+   {t:'sel',k:'s_days',l:'На сколько дней',ic:'cal',opts:['1 день','3 дня','7 дней','30 дней']},
+   {t:'sw',k:'s_auto',l:'Автопродление',s:'продлевать без открытия чата',ic:'refresh'},
+   {t:'sw',k:'s_notify',l:'Уведомление о продлении',s:'напоминание раз в сутки',ic:'bell'},
+   {t:'sw',k:'s_keep',l:'Сохранять серию',s:'при смене аккаунта серия остаётся',ic:'shield'}
+  ]}
+ ],done:1},
+ avatar:{title:'Аватар',groups:[
+  {rows:[
+   {t:'sel',k:'a_shape',l:'Форма',ic:'user',opts:['Круг','Скруглённый квадрат','Капсула','Цветок']},
+   {t:'sw',k:'a_border',l:'Обводка',ic:'shield',info:1},
+   {t:'sel',k:'a_bcolor',l:'Цвет обводки',ic:'palette',opts:['Розовый','Фиолетовый','Синий','Зелёный','Оранжевый','Красный','Белый','Голубой'],color:1},
+   {t:'sw',k:'a_rings',l:'Кольца',s:'кольца вокруг аватара',ic:'refresh'},
+   {t:'sw',k:'a_live',l:'Живые кольца',s:'кольца вращаются и переливаются',ic:'sparkle'}
+  ]}
+ ],done:1},
+ font:{title:'Шрифт',big:1,groups:[
+  {rows:[
+   {t:'sw',k:'ft_global',l:'Шрифт везде',ic:'Aa',info:1},
+   {t:'sel',k:'ft_family',l:'Семейство',ic:'Aa',opts:['Системный','Моноширинный','Округлый','С засечками']},
+   {t:'sel',k:'ft_size',l:'Размер',ic:'Aa',opts:['80%','90%','100%','110%','120%','130%','150%']},
+   {t:'sel',k:'ft_emoji',l:'Шрифт эмодзи',ic:'sparkle',opts:['Как в TikTok','Системный','Эмодзи Android']},
+   {t:'act',fn:'fontimport',l:'Импорт шрифта',s:'.ttf / .otf из Файлов',ic:'dl'},
+   {t:'act',fn:'reload',l:'Перезагрузить',s:'закрыть TikTok, чтобы применить шрифт',ic:'refresh'}
+  ]}
+ ],done:1},
+ fun:{title:'Развлечения',groups:[
+  {rows:[
+   {t:'sw',k:'e_snow',l:'Снег в ленте',s:'падающие снежинки поверх видео',ic:'sparkle'},
+   {t:'sw',k:'e_zero',l:'Невесомость',s:'видео плавно покачивается',ic:'refresh'},
+   {t:'sw',k:'e_blur',l:'Блюр фона',s:'размытие под интерфейсом',ic:'eye'},
+   {t:'sel',k:'e_room',l:'Конаты',ic:'play',opts:['Выкл','Комната','Неон','Космос']}
+  ]}
+ ],done:1},
+ donate:{title:'Пожертвования',groups:[
+  {rows:[
+   {t:'act',fn:'donate',l:'Поддержать создателя',s:'Boosty / СБП · @nebeesny',ic:'heart'},
+   {t:'act',fn:'donate',l:'Поддержать разработчика',s:'разовые донаты и подписка',ic:'gift'},
+   {t:'act',fn:'copy',l:'Скопировать ссылку',s:'boosty.to/nebeesny',ic:'link'}
+  ]}
+ ],done:1},
+ backup:{title:'Экспорт и импорт',groups:[
+  {rows:[
+   {t:'act',fn:'export',l:'Экспорт настроек',s:'сохранить все настройки в файл JSON',ic:'dl'},
+   {t:'act',fn:'import',l:'Импорт настроек',s:'загрузить настройки из файла',ic:'file'},
+   {t:'act',fn:'reset',l:'Сбросить настройки',s:'вернуть всё к заводским значениям',ic:'trash'}
+  ]}
+ ],done:1},
+ extra:{title:'Дополнительно',groups:[
+  {rows:[
+   {t:'sw',k:'x_logs',l:'Логи',s:'писать отладочный лог',ic:'list'},
+   {t:'act',fn:'report',l:'Отчёт для разработчика',s:'собрать сведения об устройстве',ic:'file'},
+   {t:'act',fn:'update',l:'Проверить обновления',ic:'refresh'},
+   {t:'act',fn:'about',l:'О твике',ic:'info'}
+  ]}
+ ],done:1}
+};
+const CHEV='<span class="sk-chev"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span>';
+const SKY_MAIN=[['Функции','загрузки, реклама, обложки','grid','functions'],['Оформление','акцент, таббар, профиль','palette','appearance'],['Приватность','призрак, удалённые сообщения','eye','privacy'],['Огонёк','продление огоньков','flame','streak'],['Аватар','форма, обводка, кольца','user','avatar'],['Шрифт','семейство и размер','Aa','font'],['Развлечения','конаты, невесомость, блюр','sparkle','fun'],['Пожертвования','поддержать создателя и разработчика','heart','donate'],['Экспорт и импорт','все настройки в файл и обратно','swap','backup'],['Дополнительно','логи и отчёт для разработчика','info','extra']];
+
+function openTikTok(from){
+  const app=q('#app'),B=q('#body');if(!app||!B)return;
+  if(from!=='settings'&&!S.t.ttmod){note('TikTok MOD','Твик не установлен');return}
+  cur='tt';const t=q('#title');if(t)t.textContent='TikTok';
+  app.dataset.a='tt';app.classList.add('on','tt-on');app.classList.remove('jbapp-on');
+  B.innerHTML=`<div class="skwrap"><div class="sk" id="sk"></div><div class="sk-sheet" id="skSheet"></div><div class="sk-toast" id="skToast"></div><input type="file" id="skFile" accept=".json,application/json" hidden></div>`;
+  const wrap=B.querySelector('.skwrap'),root=B.querySelector('#sk'),sheet=B.querySelector('#skSheet'),toastEl=B.querySelector('#skToast'),fileEl=B.querySelector('#skFile');
+  let page='main',qstr='',toastT=0;
+  const o=sky;
+  function toast(msg){
+    toastEl.textContent=msg;toastEl.classList.add('on');clearTimeout(toastT);
+    toastT=setTimeout(()=>toastEl.classList.remove('on'),1900);
+  }
+
+  /* ================= меню настроек skytok ================= */
+  function topHTML(){
+    const title=page==='main'?'Настройки мода':page==='search'?'Поиск':'';
+    return `<div class="sk-top"><button class="sk-round" data-nav="${page==='main'?'close':'back'}" aria-label="${page==='main'?'Закрыть':'Назад'}">${page==='main'?'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>':'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'}</button>${title?`<div class="sk-title">${esc(title)}</div>`:''}</div>`;
+  }
+  function footerHTML(){
+    return `<div class="sk-foot"><div>Glow Up Update (2.1.1) · TikTok 47.8.0 · сделал @nebeesny</div><div>Защищено GPL-3 с доп. условиями</div></div><div class="sk-wave"><svg viewBox="0 0 440 46" preserveAspectRatio="none"><path d="M0 28 Q 18 12 36 28 T 72 28 T 108 28 T 144 28 T 180 28 T 216 28 T 252 28 T 288 28 T 324 28 T 360 28 T 396 28 T 432 28 T 468 28"/></svg><span class="sk-chibi">🧜‍♀️</span></div>`;
+  }
+  function mainHTML(){
+    const v=o(),upd=v.v!=='2.3.1';
+    return `<div class="sk-search"><span class="sk-sic"><svg viewBox="0 0 24 24">${IC.search}</svg></span><input id="skQ" placeholder="Поиск по настройкам" autocomplete="off" spellcheck="false" value="${esc(qstr)}"><button class="sk-find" data-act="search">Найти</button></div>
+    <div class="sk-app"><span class="sk-appicon"><img src="${TT_ICON}" alt=""></span><div class="sk-apptx"><div class="sk-appname">skytok</div><div class="sk-appmeta">версия ${esc(v.v)} · сборка ${upd?116:117} · @nebeesny</div></div></div>
+    <div class="sk-sec">Обновление</div>
+    <button class="sk-card sk-upd" data-act="${upd?'update':'noop'}"><span class="sk-icwrap">${ico('gear')}</span><div class="sk-tx"><b>${upd?'Вышла версия 2.3.1':'У тебя последняя версия'}</b><small>${upd?'у тебя '+esc(v.v)+' — нажми, чтобы обновить':'версия '+esc(v.v)+' · сборка 117'}</small></div>${CHEV}</button>
+    <div class="sk-sec">Разделы</div>
+    <div class="sk-cards">${SKY_MAIN.map(([n,s,ic,pg])=>`<button class="sk-card" data-go="${pg}"><span class="sk-icwrap">${ico(ic)}</span><div class="sk-tx"><b>${esc(n)}</b><small>${esc(s)}</small></div>${CHEV}</button>`).join('')}</div>`;
+  }
+  function rowHTML(r,v){
+    const info=r.info?INFOHTML(r.k||r.fn):'';
+    if(r.t==='sw'){
+      const on=!!v[r.k];
+      return `<div class="sk-row"><span class="sk-icwrap">${ico(r.ic)}</span><div class="sk-tx"><b>${esc(r.l)}${info}</b>${r.s?`<small>${esc(r.s)}</small>`:''}</div><button class="sk-tog${on?' on':''}" data-tog="${r.k}" role="switch" aria-checked="${on}" aria-label="${esc(r.l)}"><svg viewBox="0 0 48 48"><path class="ro" d="${ROSE}"/><path class="ck" d="M15 24.5l6 6 12-13"/></svg></button></div>`;
+    }
+    let val='';
+    if(r.t==='sel'){
+      const x=v[r.k];
+      if(r.color)val=`<span class="sk-dot" style="background:${SKY_COL[x]||SKY_ACC[x]||'#7b7ff6'}"></span><span class="sk-vtxt">${esc(x)}</span>`;
+      else if(r.flag)val=`<span class="sk-vtxt">${FLAGS[x]||''} ${esc(x)}</span>`;
+      else val=`<span class="sk-vtxt">${esc(x)}</span>`;
+      if(r.aa)val+=`<span class="sk-aa" style="color:${SKY_COL[x]||'#ff7ab8'}">Aa</span>`;
+    }
+    return `<button class="sk-row" ${r.t==='sel'?`data-sel="${r.k}"`:`data-act="${r.fn}"`}><span class="sk-icwrap">${ico(r.ic)}</span><div class="sk-tx"><b>${esc(r.l)}${info}</b>${r.s?`<small>${esc(r.s)}</small>`:''}</div><span class="sk-val">${val}</span>${CHEV}</button>`;
+  }
+  function pageHTML(v){
+    if(page==='search'){
+      const qq=qstr.trim().toLowerCase();
+      const res=[];
+      Object.keys(SKY_PAGES).forEach(pk=>{
+        SKY_PAGES[pk].groups.forEach(g=>g.rows.forEach(r=>{
+          const hay=(r.l+' '+(r.s||'')+' '+SKY_PAGES[pk].title).toLowerCase();
+          if(qq&&hay.includes(qq))res.push({pk,r});
+        }));
+      });
+      if(!res.length)return `<div class="sk-empty">Ничего не найдено по запросу «${esc(qstr)}»</div>`;
+      const by={};res.forEach(x=>{(by[x.pk]=by[x.pk]||[]).push(x.r)});
+      return `<div class="sk-sec">Найдено: ${res.length}</div>`+Object.keys(by).map(pk=>`<div class="sk-grp-t">${esc(SKY_PAGES[pk].title)}</div><div class="sk-grp">${by[pk].map(r=>rowHTML(r,v)).join('')}</div>`).join('');
+    }
+    const def=SKY_PAGES[page];if(!def)return '';
+    let h='';
+    if(def.big)h+=`<h1 class="sk-h1">${esc(def.title)}</h1>`;
+    h+=def.groups.map(g=>`<div class="sk-grp">${g.rows.map(r=>rowHTML(r,v)).join('')}</div>`).join('');
+    if(def.done)h+=`<button class="sk-done" data-nav="done">Готово</button>`;
+    return h;
+  }
+  function render(keep){
+    const v=o(),st=keep?root.scrollTop:0;
+    root.innerHTML=topHTML()+(page==='main'?mainHTML():pageHTML(v))+footerHTML();
+    applySky(wrap);root.scrollTop=st;bind();
+  }
+  function leave(){
+    const ap=q('#app');if(ap)ap.classList.remove('tt-on');
+    if(from==='settings')settings();else home();
+  }
+  function bind(){
+    root.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>{
+      const n=b.dataset.nav;
+      if(n==='close'){leave();return}
+      if(n==='back'){page='main';qstr='';render();return}
+      if(n==='done'){save();leave();return}
+    });
+    root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{page=b.dataset.go;render()});
+    root.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{
+      const k=b.dataset.tog,v=o();v[k]=v[k]?0:1;save();applySky(wrap);
+      b.classList.toggle('on',!!v[k]);b.setAttribute('aria-checked',String(!!v[k]));
+    });
+    root.querySelectorAll('[data-sel]').forEach(b=>b.onclick=e=>{
+      if(e.target.closest('.sk-i'))return;
+      const k=b.dataset.sel;
+      let found=null;for(const pk in SKY_PAGES){SKY_PAGES[pk].groups.forEach(g=>g.rows.forEach(r=>{if(r.t==='sel'&&r.k===k)found=r}))}
+      if(found)openPicker(k,found);
+    });
+    root.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>act(b.dataset.act));
+    root.querySelectorAll('[data-info]').forEach(b=>b.onclick=e=>{e.stopPropagation();toast(SKY_INFO[b.dataset.info]||'Информация о настройке')});
+    const qi=root.querySelector('#skQ');
+    if(qi){
+      qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();act('search')}};
+      qi.oninput=()=>{qstr=qi.value};
+    }
+  }
+  function openPicker(k,r){
+    const v=o()[k];
+    sheet.innerHTML=`<div class="sk-pick"><div class="sk-grab"></div><div class="sk-pick-t">${esc(r.l)}</div>${r.opts.map(op=>{
+      const extra=r.color?`<span class="sk-dot" style="background:${SKY_COL[op]||'#7b7ff6'}"></span>`:'';
+      return `<button class="sk-opt${op===v?' sel':''}" data-opt="${esc(op)}">${extra}<span>${r.flag?(FLAGS[op]||'')+' ':''}${esc(op)}</span>${op===v?'<b>✓</b>':''}</button>`;
+    }).join('')}</div>`;
+    sheet.classList.add('on');
+    sheet.onclick=e=>{if(e.target===sheet){sheet.classList.remove('on');return}
+      const ob=e.target.closest('[data-opt]');if(!ob)return;
+      setSky(k,ob.dataset.opt);sheet.classList.remove('on');render(true);
+      if(k==='ft_family'||k==='ft_size'||k==='o_accent'||k==='o_sat'||k==='ft_global')toast(r.l+': '+ob.dataset.opt);
+    };
+  }
+  function act(a){
+    if(a==='search'){
+      const qi=root.querySelector('#skQ');if(qi)qstr=qi.value;
+      if(!qstr.trim()){toast('Введите запрос для поиска');return}
+      page='search';render();
+    }
+    else if(a==='update'){
+      const v=o();
+      if(v.v==='2.3.1'){toast('У тебя последняя версия 2.3.1');return}
+      v.v='2.3.1';save();render(true);toast('Обновлено до 2.3.1 · имитация');
+    }
+    else if(a==='noop')toast('У тебя последняя версия');
+    else if(a==='export'){
+      try{
+        const data=JSON.stringify({app:'skytok',version:'2.1.1',settings:o()},null,2);
+        const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));
+        const aEl=document.createElement('a');aEl.href=url;aEl.download='skytok-settings.json';document.body.append(aEl);aEl.click();aEl.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+        toast('Файл skytok-settings.json сохранён · имитация');
+      }catch(e){toast('Не удалось сохранить файл')}
+    }
+    else if(a==='import'){
+      fileEl.value='';fileEl.onchange=()=>{
+        const f=fileEl.files&&fileEl.files[0];if(!f)return;
+        const rd=new FileReader();rd.onload=()=>{try{const j=JSON.parse(String(rd.result));S.sky=Object.assign({},SKY_DEF,j.settings||j);save();applySky(wrap);render(true);toast('Настройки импортированы')}catch(e){toast('Некорректный файл настроек')}};rd.readAsText(f);
+      };fileEl.click();
+    }
+    else if(a==='reset'){S.sky=null;save();applySky(wrap);render(true);toast('Настройки сброшены')}
+    else if(a==='donate')toast('Пожертвования — имитация, ссылка не открывается');
+    else if(a==='copy'){try{navigator.clipboard&&navigator.clipboard.writeText('https://boosty.to/nebeesny')}catch(e){}toast('Ссылка скопирована · имитация')}
+    else if(a==='custom')toast('Своё изображение — имитация, файл не выбирается');
+    else if(a==='fontimport')toast('Импорт шрифта — имитация, .ttf/.otf не загружаются');
+    else if(a==='reload')toast('TikTok перезапущен · имитация');
+    else if(a==='report')toast('Отчёт для разработчика собран · имитация');
+    else if(a==='about')toast('skytok 2.1.1 · имитация для лаунчера, не настоящий твик');
+  }
+
+  render();
+}
+
+/* ---------- подключение ---------- */
+defaults();
+const ic0=icons;icons=()=>{ic0();injectTT();decorate()};
+const ap0=apply;apply=()=>{ap0();syncUi()};
+const open0=open_;
+open_=(id,name)=>{
+  if(id==='tiktok'){openTikTok('tt');return}
+  const app=q('#app');if(app)app.classList.remove('tt-on');
+  open0(id,name);
+};
+const home0=home;home=()=>{home0();const app=q('#app');if(app)app.classList.remove('tt-on')};
+syncUi();
+})();

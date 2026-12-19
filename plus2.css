@@ -1,0 +1,68 @@
+/* ---------- Силео ---------- */
+#ph #app[data-a=store]{background:#f2f2f7;color:#000;padding:0}
+#ph #app[data-a=store] #title{display:none}
+#ph #app[data-a=store] #body{overflow:hidden;display:flex;flex-direction:column;padding:0;flex:1;min-height:0}
+#ph #app[data-a=store] #bar::after{background:#000;margin-top:6px}
+#ph #app[data-a=store] #bar{height:22px}
+.sil{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;background:#f2f2f7;color:#000;overflow:hidden}
+.sil button{font:inherit;color:inherit}
+.sil-head{flex:none;padding:calc(env(safe-area-inset-top) + 48px) 18px 10px;background:rgba(242,242,247,.86);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-bottom:.5px solid rgba(0,0,0,.09);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;z-index:3}
+.sil-head h1{font-size:32px;font-weight:800;letter-spacing:-.7px;line-height:1.1}
+.sil-head .sil-sub{font-size:12px;color:#8e8e93;margin-top:3px;font-weight:500}
+.sil-head .sil-brand{background:linear-gradient(120deg,#7c3aed,#c026d3 60%,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sil-hbtn{flex:none;display:inline-flex;align-items:center;gap:6px;background:#e9e9ef;color:#7c3aed;font-size:13px;font-weight:700;border-radius:16px;padding:7px 12px}
+.sil-hbtn:active{opacity:.6}
+.sil-hbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sil-hbtn.spin svg{animation:silspin .8s linear infinite}
+@keyframes silspin{to{transform:rotate(360deg)}}
+.sil-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:10px 16px 26px}
+.sil-scroll.dark{display:flex;flex-direction:column;padding:0;background:#0b0b10}
+.sil-back{display:inline-flex;align-items:center;gap:3px;color:#7c3aed;font-size:16px;font-weight:600;padding:4px 0 10px}
+.sil-sec{display:flex;align-items:center;justify-content:space-between;padding:16px 4px 8px}
+.sil-sec h4{font-size:19px;font-weight:800;letter-spacing:-.3px}
+.sil-sec>button{color:#7c3aed;font-size:14px;font-weight:600}
+.sil-hd{font-size:12px;font-weight:700;color:#8e8e93;text-transform:uppercase;letter-spacing:.4px;padding:16px 6px 6px}
+.sil-card{background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.sil-feat{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:4px -16px 4px;padding:4px 16px 10px;scrollbar-width:none}
+.sil-feat::-webkit-scrollbar{display:none}
+.sil-hero{flex:0 0 84%;scroll-snap-align:start;min-height:158px;border-radius:24px;padding:16px 18px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;position:relative;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.sil-hero:after{content:"";position:absolute;right:-24px;top:-24px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.16)}
+.sil-hero small{font-size:10px;font-weight:800;letter-spacing:1.2px;opacity:.8;margin-bottom:auto}
+.sil-hero span{font-size:24px;font-weight:800;letter-spacing:-.4px}
+.sil-hero p{font-size:13px;line-height:1.3;opacity:.88;margin:4px 0 8px;max-width:88%}
+.sil-hero em{font-style:normal;font-size:12px;font-weight:700;background:rgba(255,255,255,.24);border-radius:12px;padding:5px 11px;align-self:flex-start}
+.sil-pkg{display:flex;align-items:center;gap:12px;padding:11px 12px;background:#fff;border-bottom:.5px solid #ececf1;position:relative}
+.sil-card .sil-pkg:last-child,.sil-list .sil-pkg:last-child{border-bottom:0}
+.sil-list{background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.sil-pkg .av{flex:none;box-shadow:inset 0 1px 0 #ffffff5c,0 1px 3px #0002}
+.sil-pt{flex:1;min-width:0;text-align:left}
+.sil-pt b{display:block;font-size:16px;font-weight:700;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sil-pt small{display:block;font-size:11.5px;color:#8e8e93;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sil-pt p{font-size:12.5px;color:#636366;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sil-get{flex:none;background:#7c3aed;color:#fff;font-size:13px;font-weight:700;border-radius:15px;padding:6px 14px;min-width:78px;text-align:center;transition:transform .12s,opacity .12s}
+.sil-get:active{transform:scale(.94)}
+.sil-get.q{background:#ede9fe;color:#6d28d9}
+.sil-get.ins{background:#f1f1f5;color:#3a3a3c}
+.sil-get.rm{background:#ffe5e5;color:#d70015}
+.sil-dots{display:flex;justify-content:center;gap:5px;padding-bottom:6px}
+.sil-dots i{width:6px;height:6px;border-radius:50%;background:#c7c7cc}
+.sil-dots i.on{background:#7c3aed}
+.sil-cat{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-bottom:.5px solid #ececf1;text-align:left}
+.sil-cat:last-child{border-bottom:0}
+.sil-cat:active{background:#f6f6fa}
+.sil-catico{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;font-size:18px;font-weight:700}
+.sil-catn{flex:1;font-size:16px;font-weight:600}
+.sil-catn small{display:block;font-size:11.5px;color:#8e8e93;font-weight:500;margin-top:1px}
+.sil-cat>i{font-style:normal;color:#c7c7cc;font-size:22px}
+.sil-tabbar{flex:none;display:grid;grid-template-columns:repeat(4,1fr);padding:7px 6px 3px;background:rgba(249,249,246,.92);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border-top:.5px solid rgba(0,0,0,.1)}
+.sil-tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10.5px;font-weight:600;color:#8e8e93;padding:3px 0;position:relative}
+.sil-tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sil-tabbar button.on{color:#7c3aed}
+.sil-qbar{flex:none;display:flex;align-items:center;justify-content:space-between;margin:8px 12px 4px;padding:11px 16px;border-radius:17px;background:linear-gradient(120deg,#7c3aed,#a855f7);color:#fff;font-size:14px;font-weight:700;box-shadow:0 6px 18px rgba(124,58,237,.35)}
+.sil-qbar small{font-size:11px;font-weight:600;opacity:.8;margin-left:6px}
+.sil-qbar:active{transform:scale(.985)}
+.sil-toast{position:absolute;left:50%;bottom:92px;transform:translate(-50%,20px);background:#1c1c1eee;color:#fff;font-size:13px;font-weight:600;padding:10px 16px;border-radius:20px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:40;max-width:82%;text-align:center}
+.sil-toast.show{opacity:1;transform:translate(-50%,0)}
+.sil-empty{text-align:center;padding:52px 20px;color:#8e8e93}
+.sil-empty b{display:block;font-size:18px;color:#3a3a3c;margin-bottom:6px}
+.sil-empty i{display:block;font-size:46px;font-style:normal;margin-bottom:10px;opacity:.5}

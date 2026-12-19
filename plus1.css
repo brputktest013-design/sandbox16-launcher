@@ -1,0 +1,91 @@
+/* ================= iOS 16+ realism layer ================= */
+#ph{font-family:Inter,-apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif}
+#ph #dock{-webkit-backdrop-filter:blur(26px) saturate(180%)!important;backdrop-filter:blur(26px) saturate(180%)!important}
+#ph .wstack .wide,#ph #wg div{-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
+#st{padding:12px 26px 0;justify-content:flex-start;align-items:center;gap:4px}
+#ccb{margin-left:auto;order:2;display:flex;align-items:center}
+.fmark{order:3}
+#tm{font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+#ccb{gap:4px;align-items:center;padding:0;line-height:1}
+#stIcons{display:block;flex:none}
+
+/* ---------- Пункт управления iOS 16 ---------- */
+#cc{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:13px;align-content:start;padding:calc(env(safe-area-inset-top) + 64px) 16px calc(env(safe-area-inset-bottom) + 44px);overflow-y:auto;overflow-x:hidden;background:rgba(12,12,18,.58);-webkit-backdrop-filter:blur(34px) saturate(160%)!important;backdrop-filter:blur(34px) saturate(160%)!important;visibility:hidden;opacity:0;transform:translateY(-100%);transition:transform .42s cubic-bezier(.2,.9,.25,1),opacity .28s,visibility .42s;z-index:8;-webkit-overflow-scrolling:touch}
+#cc.on{visibility:visible;opacity:1;transform:none}
+.cc-t{border-radius:var(--cc-rad,26px);background:var(--cc-tile,rgba(120,120,128,.42));color:#fff;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;min-width:0;padding:0;transition:background .2s,transform .15s,color .2s;border:0;color:#fff}
+.cc-t:active{transform:scale(.95)}
+.cc-t svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cc-t.on{background:#fff;color:#111}
+.cc-net{grid-column:span 2;grid-row:span 2;border-radius:calc(var(--cc-rad,26px) + 3px);background:var(--cc-tile,rgba(120,120,128,.42));display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:12px}
+.cc-net button{width:57px;height:57px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;display:grid;place-items:center;transition:background .2s,transform .15s}
+.cc-net button:active{transform:scale(.92)}
+.cc-net button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cc-net button.on{background:var(--cc-accent,#0a84ff)}
+.cc-media{grid-column:span 2;grid-row:span 2;border-radius:calc(var(--cc-rad,26px) + 3px);background:var(--cc-tile,rgba(120,120,128,.42));padding:13px 14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.cc-mtop{display:flex;gap:10px;align-items:center;min-width:0}
+.cc-art{flex:none;width:44px;height:44px;border-radius:11px;background:linear-gradient(150deg,#ff8a3d,#d9246b 55%,#7b3fe4);display:grid;place-items:center}
+.cc-art svg{width:22px;height:22px;fill:#fff;stroke:none}
+.cc-mtop b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cc-mtop small{display:block;font-size:12px;opacity:.7;margin-top:1px}
+.cc-mctl{display:flex;justify-content:space-around;align-items:center}
+.cc-mctl button{width:38px;height:34px;display:grid;place-items:center;color:#fff;border-radius:10px}
+.cc-mctl button:active{background:rgba(255,255,255,.2)}
+.cc-mctl svg{width:20px;height:20px;fill:#fff;stroke:none}
+.cc-mctl .cc-play svg{width:24px;height:24px}
+.cc-vs{grid-row:span 2;flex-direction:column;align-items:stretch;justify-content:flex-end}
+.cc-vs .cc-vfill{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);transition:height .08s linear;border-radius:0}
+.cc-vs .cc-vico{position:relative;z-index:1;display:grid;place-items:center;padding-bottom:13px;color:#fff;mix-blend-mode:difference}
+.cc-vs .cc-vico svg{width:26px;height:26px}
+.cc-bright{grid-column:1}
+.cc-vol{grid-column:2}
+.cc-h1{grid-column:span 1;grid-row:span 1}
+.cc-col2{grid-column:span 2}
+.cc-tag{position:absolute;left:0;right:0;bottom:9px;font-size:10px;font-weight:600;text-align:center;opacity:.9;pointer-events:none}
+.cc-t.has-tag svg{transform:translateY(-8px)}
+.cc-lock{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 9px);transform:translateX(-50%);width:136px;height:5px;border-radius:3px;background:#fff;opacity:.9;pointer-events:none}
+
+/* ---------- Настройки в стиле iOS 16 (светлые) ---------- */
+#ph #app[data-a=set]{background:#f2f2f7;color:#000;padding:0}
+#ph #app[data-a=set] #title{color:#000;padding:calc(env(safe-area-inset-top) + 48px) 18px 4px;margin:0;font-size:34px;font-weight:800;letter-spacing:-.6px}
+#ph #app[data-a=set] #body{padding:8px 16px 30px;overflow-y:auto}
+#ph #app[data-a=set] #bar::after{background:#000}
+#ph #app[data-a=set] h2{color:#000}
+#ph #app[data-a=set] #body>.row,#ph #app[data-a=set] #body .row:not(.cr){background:#fff;color:#000;border-bottom:.5px solid #e3e3e8;min-height:50px;padding:10px 14px}
+#ph #app[data-a=set] #body .row:last-child{border-bottom:0}
+#ph #app[data-a=set] #body .row small{color:#8e8e93}
+#ph #app[data-a=set] #body .row.nav::after{color:#c7c7cc}
+#ph #app[data-a=set] .sw:not(.on){background:#e5e5ea}
+#ph #app[data-a=set] #body>input{background:#e3e3e8!important;color:#000!important;position:static!important;border-radius:10px!important;padding:8px 12px!important;margin:0 0 16px!important}
+#ph #app[data-a=set] .cs{background:#fff}
+#ph #app[data-a=set] .cr{background:#fff;border-color:#e3e3e8;color:#000}
+#ph #app[data-a=set] .cr small{color:#8e8e93}
+#ph #app[data-a=set] .cr em{color:#8e8e93}
+#ph #app[data-a=set] .val{color:#8e8e93}
+#ph #app[data-a=set] .hd5,#ph #app[data-a=set] .td{color:#6c6c70}
+#ph #app[data-a=set] .seg{background:#e5e5ea}
+#ph #app[data-a=set] .seg .on{background:#fff;color:#000}
+#ph #app[data-a=set] .cr input[type=text]{background:#e5e5ea!important;color:#000!important;position:static!important;border-radius:10px!important;padding:8px 12px!important;margin:0!important}
+#ph #app[data-a=set] .cr input[type=range],#ph #app[data-a=set] .cr input[type=color]{background:none!important;position:static!important;padding:0!important;margin:0!important;border-radius:8px!important}
+#ph #app[data-a=set] #body .row.nav,#ph #app[data-a=set] #body .row:not(.cr){border-radius:0}
+#ph #app[data-a=set] #body>div:not(.gap):not(.row){border-radius:11px;overflow:hidden}
+#ph #app[data-a=set] #body>.row{border-radius:11px;margin-bottom:16px}
+#ph #app[data-a=set] .me i{background:linear-gradient(#a7abb8,#70747f)}
+#ph #app[data-a=set] .am2 .cr{background:transparent!important;border-color:#ffffff1f!important;color:#fff!important}
+#ph #app[data-a=set] .am2 .cs{background:#ffffff16!important}
+#ph #app[data-a=set] .am2 .row{background:#ffffff16!important;color:#fff!important}
+#app[data-a=set] .vr{color:#fff}
+
+/* ---------- Поддерживаемые iPhone ---------- */
+.sil-iph-top{background:#fff;border-radius:11px;padding:14px 16px}
+.sil-iph-top b{font-size:20px;font-weight:800;letter-spacing:-.3px;color:#000}
+.sil-iph-top p{font-size:13.5px;color:#6c6c70;line-height:1.4;margin-top:3px}
+.sil-iph-h{font-size:12px;font-weight:700;color:#6c6c70;text-transform:uppercase;letter-spacing:.4px;padding:10px 14px 6px;background:#fff;border-bottom:.5px solid #e3e3e8}
+.sil-iph-group{border-radius:11px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+#ph #app[data-a=set] #body .sil-iph-row{min-height:44px;padding:9px 14px}
+.sil-iph-foot{font-size:12px;color:#8e8e93;line-height:1.45;padding:2px 6px 12px}
+
+#ph #nt{top:calc(env(safe-area-inset-top) + 48px);will-change:transform}
+#ph #nt:not(.on){transform:translateY(calc(-100% - env(safe-area-inset-top) - 70px))}
+#ph #nt.on{transform:none}
+
+#lock h1{font-weight:700!important;letter-spacing:-2px;font-feature-settings:"tnum"}

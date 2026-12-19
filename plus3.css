@@ -1,0 +1,100 @@
+.sil-dhead{display:flex;gap:16px;align-items:center;padding:6px 4px 16px}
+.sil-dhead h2{font-size:24px;font-weight:800;letter-spacing:-.5px;line-height:1.15}
+.sil-dhead small{display:block;font-size:12.5px;color:#8e8e93;margin-top:3px;font-weight:500}
+.sil-mainbtn{display:block;width:100%;padding:14px;border-radius:15px;background:linear-gradient(120deg,#7c3aed,#a855f7);color:#fff;font-size:17px;font-weight:700;text-align:center;box-shadow:0 6px 16px rgba(124,58,237,.3);margin-bottom:16px}
+.sil-mainbtn:active{opacity:.85}
+.sil-mainbtn.q{background:#ede9fe;color:#6d28d9;box-shadow:none}
+.sil-mainbtn.rm{background:#ffe5e5;color:#d70015;box-shadow:none}
+.sil-shots{display:flex;gap:10px;overflow-x:auto;margin:0 -16px 8px;padding:2px 16px 8px;scrollbar-width:none}
+.sil-shots::-webkit-scrollbar{display:none}
+.sil-shot{flex:0 0 62%;height:150px;border-radius:20px;padding:14px;color:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;position:relative;overflow:hidden;text-align:left}
+.sil-shot .av{position:absolute;left:14px;top:14px;box-shadow:0 4px 10px #0003}
+.sil-shot b{font-size:17px;font-weight:800}
+.sil-shot small{font-size:11px;opacity:.85;margin-top:2px}
+.sil-shot.alt{background:linear-gradient(150deg,#111827,#312e81 60%,#5b21b6);justify-content:center;gap:7px;align-items:stretch}
+.sil-shot.alt u{display:block;height:9px;border-radius:5px;background:rgba(255,255,255,.85);width:60%;text-decoration:none}
+.sil-shot.alt u:nth-child(2){width:86%;background:rgba(255,255,255,.4)}
+.sil-shot.alt u:nth-child(3){width:72%;background:rgba(255,255,255,.25)}
+.sil-desc{font-size:14.5px;line-height:1.5;color:#3a3a3c;padding:8px 4px 2px}
+.sil-rowv{display:flex;justify-content:space-between;gap:14px;padding:11px 14px;border-bottom:.5px solid #ececf1;font-size:14.5px}
+.sil-rowv:last-child{border-bottom:0}
+.sil-rowv span{color:#8e8e93;flex:none}
+.sil-rowv b{font-weight:500;text-align:right;word-break:break-word;color:#1c1c1e}
+.sil-chg{padding:13px 14px}
+.sil-chg b{display:block;font-size:14.5px;margin-bottom:4px}
+.sil-chg p{font-size:13.5px;line-height:1.45;color:#636366}
+.sil-chg .sil-ver{display:inline-block;font-size:11px;font-weight:700;color:#7c3aed;background:#ede9fe;border-radius:8px;padding:2px 8px;margin-bottom:6px}
+.sil-cs{background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.sil-cs .cr{padding:12px 14px}
+.sil-cs .cr>span{font-size:15px}
+.sil-cs .cr small{font-size:12px}
+.sil-repo{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:.5px solid #ececf1;text-align:left;width:100%}
+.sil-repo:last-child{border-bottom:0}
+.sil-repoic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-size:20px;font-weight:800}
+.sil-rpt{flex:1;min-width:0}
+.sil-rpt b{display:block;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sil-rpt small{display:block;font-size:11.5px;color:#8e8e93;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sil-del{flex:none;color:#d70015;font-size:13px;font-weight:700;padding:6px 8px}
+.sil-add{display:block;width:100%;margin-top:14px;padding:13px;border-radius:15px;background:#fff;color:#7c3aed;font-size:15px;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.sil-addform{margin-top:12px;background:#fff;border-radius:15px;padding:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.sil-addform input{width:100%;background:#f2f2f7;border-radius:11px;padding:11px 12px;font-size:15px;user-select:text;-webkit-user-select:text;margin-bottom:9px}
+.sil-addform .sil-formbtns{display:flex;gap:8px}
+.sil-addform .sil-formbtns button{flex:1;padding:10px;border-radius:11px;font-size:14px;font-weight:700;background:#f2f2f7;color:#3a3a3c}
+.sil-addform .sil-formbtns button.pri{background:#7c3aed;color:#fff}
+.sil-err{color:#d70015;font-size:12px;padding:0 4px 8px;min-height:14px}
+.sil-search{width:100%;background:#e3e3e8;border-radius:11px;padding:10px 13px;font-size:15px;user-select:text;-webkit-user-select:text;margin:2px 0 10px;display:block}
+.sil-search::placeholder{color:#8e8e93}
+.sil-ov{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.4);display:flex;align-items:flex-end;opacity:0;transition:opacity .25s}
+.sil-ov.show{opacity:1}
+.sil-sheet{width:100%;max-height:86%;overflow-y:auto;background:#f2f2f7;border-radius:22px 22px 0 0;padding:8px 16px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.9,.25,1);box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.sil-ov.show .sil-sheet{transform:none}
+.sil-grab{width:38px;height:5px;border-radius:3px;background:#c7c7cc;margin:4px auto 10px}
+.sil-sheet h3{font-size:22px;font-weight:800;letter-spacing:-.4px;margin-bottom:10px;padding:0 2px}
+.sil-qi{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:.5px solid #d9d9e0}
+.sil-qi:last-of-type{border-bottom:0}
+.sil-qi .av{flex:none}
+.sil-qi div{flex:1;min-width:0}
+.sil-qi b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sil-qi small{display:block;font-size:12px;color:#8e8e93;margin-top:1px}
+.sil-qi .sil-qrm{flex:none;width:30px;height:30px;border-radius:50%;background:#e5e5ea;color:#636366;font-size:15px;font-weight:700;display:grid;place-items:center}
+.sil-sheet .sil-mainbtn{margin-top:14px;margin-bottom:8px}
+.sil-cancel{display:block;width:100%;padding:13px;border-radius:15px;background:#e5e5ea;color:#1c1c1e;font-size:16px;font-weight:700}
+.sil-con{flex:1;min-height:0;display:flex;flex-direction:column;font:12.5px/1.65 ui-monospace,Menlo,"Roboto Mono",monospace}
+.sil-conhdr{flex:none;display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #ffffff14;color:#9ca3af;font-size:11.5px;letter-spacing:.3px}
+.sil-conhdr i{width:9px;height:9px;border-radius:50%;background:#a855f7;box-shadow:0 0 10px #a855f7}
+#silConLines{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 16px;white-space:pre-wrap;word-break:break-word;color:#d1d5db;margin:0;font:inherit}
+#silConLines .t{color:#6b7280}
+#silConLines .ok{color:#34d399}
+#silConLines .er{color:#f87171}
+#silConLines .hi{color:#c4b5fd}
+.sil-confoot{flex:none;padding:12px 16px calc(env(safe-area-inset-bottom) + 16px);border-top:1px solid #ffffff14;color:#9ca3af;font-size:11.5px}
+.sil-confoot .row1{display:flex;justify-content:space-between;margin-bottom:8px}
+.sil-bar{height:5px;border-radius:3px;background:#ffffff1f;overflow:hidden}
+.sil-bar i{display:block;height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,#7c3aed,#c084fc);transition:width .25s}
+.sil-done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 24px calc(env(safe-area-inset-bottom) + 26px);background:#f2f2f7}
+.sil-done .okring{width:84px;height:84px;border-radius:50%;background:linear-gradient(140deg,#34d399,#059669);display:grid;place-items:center;box-shadow:0 10px 26px rgba(5,150,105,.35);margin-bottom:16px;animation:sildone .45s cubic-bezier(.2,1.4,.4,1)}
+@keyframes sildone{from{transform:scale(.4);opacity:0}}
+.sil-done .okring svg{width:42px;height:42px;fill:none;stroke:#fff;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.sil-done h2{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.sil-done p{font-size:14px;color:#636366;margin:6px 0 18px;line-height:1.4}
+.sil-done .sil-changes{width:100%;text-align:left;margin-bottom:18px}
+.sil-done .sil-mainbtn{margin-bottom:9px}
+.sil-done .sil-cancel{background:#e5e5ea}
+/* тёмная тема Силео */
+#ph.s-dark #app[data-a=store],#ph.s-dark .sil{background:#000;color:#fff}
+#ph.s-dark .sil-head{background:rgba(0,0,0,.82);border-color:#ffffff1a}
+#ph.s-dark .sil-head .sil-sub,#ph.s-dark .sil-pt small,#ph.s-dark .sil-pt p,#ph.s-dark .sil-catn small,#ph.s-dark .sil-rpt small,#ph.s-dark .sil-qi small{color:#98989f}
+#ph.s-dark .sil-card,#ph.s-dark .sil-list,#ph.s-dark .sil-cs,#ph.s-dark .sil-add,#ph.s-dark .sil-addform{background:#1c1c1e}
+#ph.s-dark .sil-pkg,#ph.s-dark .sil-cat,#ph.s-dark .sil-rowv,#ph.s-dark .sil-repo,#ph.s-dark .sil-qi{border-color:#2c2c2e}
+#ph.s-dark .sil-cat:active{background:#2c2c2e}
+#ph.s-dark .sil-desc,#ph.s-dark .sil-rowv b,#ph.s-dark .sil-empty b{color:#e5e5ea}
+#ph.s-dark .sil-hbtn,#ph.s-dark .sil-search,#ph.s-dark .sil-addform input{background:#1c1c1e;color:#c4b5fd}
+#ph.s-dark .sil-empty{color:#8e8e93}
+#ph.s-dark .sil-get.ins{background:#2c2c2e;color:#e5e5ea}
+#ph.s-dark .sil-mainbtn.q,#ph.s-dark .sil-get.q{background:#2e1065;color:#c4b5fd}
+#ph.s-dark .sil-tabbar{background:rgba(18,18,20,.92);border-color:#ffffff1a}
+#ph.s-dark .sil-sheet,#ph.s-dark .sil-done{background:#1c1c1e;color:#fff}
+#ph.s-dark .sil-sheet .sil-cancel,#ph.s-dark .sil-done .sil-cancel{background:#2c2c2e;color:#fff}
+#ph.s-dark .sil-done p{color:#98989f}
+#ph.s-dark .sil-chg p{color:#b0b0b6}
+#ph.s-dark .sil-qi .sil-qrm{background:#2c2c2e;color:#b0b0b6}

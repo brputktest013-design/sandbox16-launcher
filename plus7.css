@@ -1,0 +1,195 @@
+/* ================= приложения-джейлбрейки на экране «Домой» ================= */
+#app.jbapp-on{padding:0!important;background:#000;color:#fff}
+#app.jbapp-on h2{display:none}
+#app.jbapp-on #body{overflow:hidden;padding:0;position:relative}
+/* индикатор «Домой» поверх полноэкранного приложения */
+#app.jbapp-on #bar{position:absolute;left:0;right:0;bottom:0;width:auto;height:34px;z-index:30;align-self:auto;background:transparent}
+#app.jbapp-on #bar::after{position:absolute;left:50%;bottom:8px;margin:0;transform:translateX(-50%);width:140px;height:5px;border-radius:3px;background:#fff;opacity:.95;transition:opacity .2s}
+#app.jbapp-on #bar.noind::after{opacity:0}
+
+/* ---------- Dopamine: оболочка (как в оригинальном Dopamine) ---------- */
+.jbd{position:absolute;inset:0;box-sizing:border-box;background-color:#000;background-size:cover;background-position:center;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;overflow:hidden;padding:0 30px;-webkit-font-smoothing:antialiased;--jbd-menu:rgba(63,63,63,.447);--jbd-window:rgba(76,76,76,.6)}
+.jbd-main{height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:calc(13.5vh + 34px) 0 max(44px,calc(13.5vh - 34px));box-sizing:border-box}
+.jbd-head{flex:none;padding-left:5px;transition:transform .75s cubic-bezier(.2,.9,.25,1.05)}
+.jbd-head>img{display:block;height:40px;width:auto}
+.jbd-s1{margin-top:2px;font-size:14px;font-weight:500;color:#fff;line-height:17px}
+.jbd-s2{font-size:14px;font-weight:400;color:rgba(255,255,255,.6);line-height:17px}
+.jbd.sp{flex:1;min-height:8px}
+
+/* меню действий: 4 ряда по 73px, внутренние отступы 20/5, разделители 10px */
+.jbd-menu{flex:none;border-radius:14px;overflow:hidden;background:var(--jbd-menu);padding:5px 20px;box-sizing:border-box;animation:jbdFade .3s ease}
+@keyframes jbdFade{from{opacity:0}}
+.jbd-mi{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:73px;padding:0;border:0;background:transparent;color:#fff;font:400 17px/1.15 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;text-align:left;cursor:pointer;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.jbd-mi+.jbd-mi::before{content:"";position:absolute;left:10px;right:10px;top:0;height:1px;background:rgba(153,153,153,.3)}
+.jbd-mi>svg:first-child{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.jbd-mi .jbd-chev{margin-left:auto;margin-right:10px;width:15px;height:15px;flex:none;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;opacity:.6}
+.jbd-mi:active:not(:disabled){color:rgba(255,255,255,.75)}
+.jbd-mi:disabled{opacity:.5;cursor:default}
+
+/* нижняя часть: большая кнопка «Джейлбрейк»/«Не поддерживается» */
+.jbd-bottom{flex:none;display:flex;flex-direction:column}
+.jbd-rbwrap{display:flex;justify-content:center;margin-bottom:12px}
+.jbd-rb{display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:999px;border:0;background:rgba(0,0,0,.28);color:#fff;font:500 14px/1 -apple-system,system-ui,sans-serif;cursor:pointer}
+.jbd-rb svg{width:15px;height:15px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.jbd-rb:active{background:rgba(0,0,0,.42)}
+.jbd-go{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:60px;padding:0;border:0;border-radius:14px;background:var(--jbd-menu);color:#fff;font:400 17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.jbd-go svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.jbd-go:active:not(:disabled){color:rgba(255,255,255,.75)}
+.jbd-go:disabled{opacity:.7;cursor:default}
+.jbd-fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease,transform .5s cubic-bezier(.2,.9,.25,1);z-index:9}
+.jbd-fade.on{opacity:1;transform:scale(.9)}
+
+/* ---------- Dopamine: развёрнутая панель выполнения ---------- */
+.jbd.run .jbd-head{transform:translateY(-25px)}
+.jbd.run .jbd-main{padding-top:calc(13.5vh + 34px)}
+.jbd.run.gen .jbd-main{padding:calc(env(safe-area-inset-top,0px) + 46px) 0 0}
+.jbd.run.gen .jbd-panel{top:18%}
+.jbd-panel{position:absolute;left:0;right:0;top:calc(26% + 35px);bottom:0;z-index:3;border-radius:14px 14px 0 0;background:var(--jbd-menu);overflow:hidden;animation:jbdPanel .75s cubic-bezier(.2,.9,.2,1)}
+@keyframes jbdPanel{from{transform:translateY(62%)}}
+.jbd-rtitle{position:absolute;top:20px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:10px;font:400 18px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:#fff;pointer-events:none;z-index:2}
+.jbd.run.picking .jbd-rtitle,.jbd.run.picking .jbd-log{opacity:0}
+.jbd-log{position:absolute;left:25px;right:25px;bottom:80px;display:flex;flex-direction:column;justify-content:flex-end;max-height:calc(100% - 104px);overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 30px,#000 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 30px,#000 100%)}
+.jbd-li{display:flex;align-items:center;height:40px;flex:none;opacity:0;transform:translateY(8px);animation:jbdItem .3s ease forwards;transition:opacity .2s}
+@keyframes jbdItem{to{opacity:.9;transform:none}}
+.jbd-li.done,.jbd-li.success{opacity:.5}
+.jbd-li.fail{opacity:.9}
+.jbd-ind{width:30px;height:30px;flex:none;display:grid;place-items:center;position:relative}
+.jbd-spin{display:block;width:30px;height:30px;animation:jbdSpin 1s linear infinite}
+@keyframes jbdSpin{to{transform:rotate(360deg)}}
+.jbd-ic{display:none;width:24px;height:24px;place-items:center}
+.jbd-ic svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.jbd-li.done .jbd-spin,.jbd-li.fail .jbd-spin{display:none}
+.jbd-li.done .jbd-ic,.jbd-li.fail .jbd-ic{display:grid}
+.jbd-lx{margin-left:15px;font:400 20px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:font-size .2s}
+.jbd-li.done .jbd-lx{font-size:18px}
+
+/* двойная спираль (10 точек сверху и снизу, 2.3s, задержка 0.1s) */
+.jbd-helix{position:relative;width:30px;height:12px;flex:none}
+.jbd-helix i{position:absolute;width:2px;height:2px;border-radius:1px;background:#fff;animation:jbhTop 2.3s ease-in-out infinite}
+.jbd-helix i.b{top:0;animation-name:jbhBot}
+.jbd-helix i.t{top:8px;opacity:.8}
+@keyframes jbhTop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes jbhBot{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+
+/* выбор менеджера пакетов: плитки 110×110, иконка 70×70, подпись 16 medium */
+.jbd-pick{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:0 0 10px;box-sizing:border-box;z-index:3}
+.jbd.run.picking .jbd-pick{display:flex}
+.jbd-pick h3{margin:0 0 30px;font:500 24px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;color:#fff;text-align:center}
+.jbd-sw{display:flex;gap:0}
+.jbd-swb{display:flex;flex-direction:column;align-items:center;width:110px;height:110px;background:none;border:0;padding:0;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.jbd-swi{width:70px;height:70px;flex:none}
+.jbd-swi img{display:block;width:100%;height:100%;border-radius:12.3px;object-fit:cover}
+.jbd-swb:active .jbd-swi{opacity:.75}
+.jbd-swb>span:last-child{display:flex;align-items:center;justify-content:center;gap:7px;height:40px;font:500 16px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:#fff}
+.jbd-sel{display:inline-grid;place-items:center;width:19px;height:19px;flex:none;color:rgba(255,255,255,.5)}
+.jbd-sel svg{display:block;width:19px;height:19px}
+.jbd-sel .on{display:none}
+.jbd-swb.on .jbd-sel{color:#fff}
+.jbd-swb.on .jbd-sel .on{display:block}
+.jbd-swb.on .jbd-sel .off{display:none}
+.jbd-tip{margin-top:15px;max-width:276px;text-align:center;font:400 14px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:rgba(255,255,255,.5)}
+.jbd-cont{position:absolute;left:30px;right:30px;bottom:40px;height:50px;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:14px;background:rgba(255,255,255,.2);color:#fff;font:400 17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;cursor:pointer}
+.jbd-cont svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.jbd-cont:disabled{background:rgba(255,255,255,.1);cursor:default}
+
+/* ---------- Dopamine: модальные карточки (настройки, темы, благодарности, ошибка) ---------- */
+.jbd-dim{position:absolute;inset:0;z-index:2;background:rgba(0,0,0,.6);animation:jbdFade .3s ease}
+.jbd-modal{position:absolute;left:30px;right:30px;top:15%;bottom:15%;z-index:3;border-radius:16px;overflow:hidden;background:var(--jbd-window);display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.35);animation:jbdModal .38s cubic-bezier(.2,.9,.25,1.02)}
+@keyframes jbdModal{from{opacity:0;transform:scale(.94)}}
+.jbd-mhead{position:relative;flex:none;height:60px;display:flex;align-items:center;justify-content:center;padding:0 44px;box-sizing:border-box}
+.jbd-mhead::after{content:"";position:absolute;left:20px;right:20px;bottom:2px;height:1px;background:rgba(255,255,255,.1)}
+.jbd-mhead b{font:500 17px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:#fff;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.jbd-back{position:absolute;left:10px;top:50%;width:30px;height:30px;margin-top:-22px;display:grid;place-items:center;border:0;background:none;color:rgba(255,255,255,.6);cursor:pointer;padding:0}
+.jbd-back svg{width:11px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.jbd-back:active{opacity:.6}
+.jbd-mbody{flex:1;min-height:0;overflow:auto;padding:5px 12px 14px;box-sizing:border-box;-webkit-overflow-scrolling:touch}
+.jbd-sec{margin:18px 12px 6px;font:400 13px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.1px}
+.jbd-grp{border-radius:10px;overflow:hidden;background:rgba(28,28,30,.72)}
+.jbd-row{position:relative;display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 14px;box-sizing:border-box;font:400 17px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:#fff}
+.jbd-row+.jbd-row::before{content:"";position:absolute;left:14px;right:0;top:0;height:1px;background:rgba(255,255,255,.13)}
+.jbd-row>span{flex:1;min-width:0}
+.jbd-row em{font-style:normal;color:rgba(255,255,255,.55);text-align:right}
+.jbd-row small{display:block;margin-top:2px;font-size:12px;line-height:1.25;color:rgba(255,255,255,.5)}
+.jbd-row.tap{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.jbd-row.tap:active{background:rgba(255,255,255,.08)}
+.jbd-row.danger{color:#ff453a}
+.jbd-row.danger:active{background:rgba(255,69,58,.1)}
+.jbd-chev2{flex:none;width:9px;height:15px;fill:none;stroke:rgba(255,255,255,.4);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.jbd-check2{flex:none;width:19px;height:19px;fill:none;stroke:#0a84ff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.jbd-sw2{position:relative;flex:none;width:51px;height:31px;border:0;border-radius:16px;background:rgba(120,120,128,.4);cursor:pointer;transition:background .2s;padding:0}
+.jbd-sw2::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .2s}
+.jbd-sw2.on{background:#47a987}
+.jbd-sw2.on::after{transform:translateX(20px)}
+.jbd-note{margin:12px 12px 0;font:400 12.5px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:rgba(255,255,255,.45)}
+
+/* благодарности: кнопки-ссылки и сетка имён в два столбца */
+.jbd-link{display:flex;align-items:center;justify-content:center;gap:10px;width:calc(100% - 24px);height:44px;margin:4px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:transparent;color:#fff;font:400 17px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;cursor:pointer}
+.jbd-link:active{color:rgba(255,255,255,.75)}
+.jbd-link svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.jbd-crgrid{display:grid;grid-template-columns:1fr 1fr;padding:2px 8px 0}
+.jbd-cr{display:flex;align-items:center;justify-content:center;gap:5px;height:35px;min-width:0;padding:0 3px;border:0;background:none;color:rgba(255,255,255,.65);font:400 14px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.jbd-cr span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jbd-cr svg{flex:none;width:8px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.jbd-cr:active{color:#fff}
+
+/* ошибка: как DOLogCrashViewController — заголовок «Неудачно», текст лога, кнопка «Поделиться» */
+.jbd-logtext{flex:1;min-height:0;overflow:auto;padding:0 20px 10px;box-sizing:border-box;font:400 14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:#fff;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;-webkit-overflow-scrolling:touch}
+.jbd-errbtn{flex:none;height:56px;display:flex;align-items:center;justify-content:center;padding-bottom:10px;box-sizing:border-box}
+.jbd-share{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:0;border-radius:8px;background:transparent;color:#fff;font:400 16px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;cursor:pointer}
+.jbd-share svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.jbd-share:active{color:rgba(255,255,255,.75)}
+
+/* ---------- iOS-alert внутри приложения ---------- */
+.jbal{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.35);animation:jbdFade .2s ease}
+.jbal-box{width:270px;max-width:100%;border-radius:14px;overflow:hidden;background:rgba(44,44,46,.92);backdrop-filter:blur(26px) saturate(160%);-webkit-backdrop-filter:blur(26px) saturate(160%);text-align:center;color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.5);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+.jbal-box h4{margin:0;padding:19px 16px 4px;font:600 17px/1.25 -apple-system,system-ui,sans-serif}
+.jbal-box p{margin:0;padding:0 16px 18px;font:400 13px/1.38 -apple-system,system-ui,sans-serif;color:rgba(255,255,255,.82)}
+.jbal-btns{display:flex;border-top:1px solid rgba(255,255,255,.16)}
+.jbal-btns button{flex:1;height:44px;border:0;background:transparent;color:#0a84ff;font:400 17px/1 -apple-system,system-ui,sans-serif;cursor:pointer}
+.jbal-btns button+button{border-left:1px solid rgba(255,255,255,.16)}
+.jbal-btns button.danger{color:#ff453a;font-weight:600}
+.jbal-btns button:active{background:rgba(255,255,255,.08)}
+
+/* ---------- универсальные приложения-джейлбрейки (не Dopamine) ---------- */
+.jbg{position:relative;height:100%;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding:54px 22px 20px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;color:var(--ink,#fff);background:var(--bg,#0b1020);--ink:#fff;--dim:rgba(255,255,255,.62);--card:rgba(255,255,255,.1);--line:rgba(255,255,255,.12);--menu:rgba(63,63,63,.45)}
+.jbg.light{--ink:#111;--dim:rgba(0,0,0,.52);--card:rgba(255,255,255,.72);--line:rgba(0,0,0,.09);--menu:rgba(0,0,0,.05)}
+.jbg-head{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:16px;flex:none}
+.jbg-ava{width:76px;height:76px;border-radius:18px;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.14);background:#1e293b;flex:none}
+.jbg-ava img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.jbg-ava.sm{width:46px;height:46px;border-radius:13px;box-shadow:0 6px 16px rgba(0,0,0,.3),0 0 0 1px rgba(255,255,255,.12)}
+.jbg-head h1{margin:12px 0 0;font-size:32px;font-weight:800;letter-spacing:-.6px;line-height:1.05}
+.jbg-head p{margin:4px 0 0;font-size:13px;color:var(--dim);font-weight:500}
+.jbg-card{margin-top:16px;flex:none;border-radius:14px;overflow:hidden;background:var(--card);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--line)}
+.jbg-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;font-size:13.5px;position:relative}
+.jbg-row+.jbg-row::before{content:"";position:absolute;left:14px;right:0;top:0;height:1px;background:var(--line)}
+.jbg-row span{color:var(--dim);font-weight:500}
+.jbg-row em{font-style:normal;font-weight:600;text-align:right}
+.jbg-row em.ok{color:#30d158}
+.jbg-row em.warn{color:#ffb020}
+.jbg-warn{display:flex;align-items:flex-start;gap:10px;margin-top:12px;padding:11px 12px;border-radius:14px;background:rgba(255,176,32,.14);box-shadow:inset 0 0 0 1px rgba(255,176,32,.32);font-size:12.5px;line-height:1.38;color:#ffe2a8;flex:none}
+.jbg-warn>svg{flex:none;width:18px;height:18px;margin-top:1px;fill:none;stroke:#ffb020;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.jbg-warn b{display:block;color:var(--ink);font-size:13px;margin-bottom:1px}
+.jbg-warn small{display:block;font-size:12px;color:inherit;opacity:.9}
+.jbg-sp{flex:1;min-height:14px}
+.jbg-go{flex:none;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:56px;border:0;border-radius:14px;font:600 17px/1 -apple-system,system-ui,sans-serif;cursor:pointer;background:var(--go,#2563eb);color:var(--goInk,#fff);box-shadow:0 10px 24px rgba(0,0,0,.28);-webkit-tap-highlight-color:transparent}
+.jbg-go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.jbg-go:active:not(:disabled){filter:brightness(1.1);transform:scale(.985)}
+.jbg-go:disabled{opacity:.55;cursor:default}
+.jbg-go.sec{margin-top:10px;height:48px;font-size:15px;font-weight:500;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.jbg-go.danger{background:rgba(255,69,58,.16);color:#ff453a;box-shadow:inset 0 0 0 1px rgba(255,69,58,.35)}
+.jbg-foot{margin-top:12px;text-align:center;font-size:11px;line-height:1.4;color:var(--dim);opacity:.7;flex:none}
+.jbg-runhead{position:relative;z-index:2;display:flex;align-items:center;gap:11px;padding:10px 2px 0;flex:none}
+.jbg-runhead>div:nth-child(2){min-width:0}
+.jbg-runhead b{display:block;font-size:19px;font-weight:800;letter-spacing:-.3px;line-height:1.1}
+.jbg-runhead small{display:block;margin-top:2px;font-size:12px;color:var(--dim)}
+
+@media (max-height:640px){
+ .jbd-menu{padding:10px;border-radius:14px}
+ .jbd-mi{height:52px}
+ .jbd-main{padding-top:calc(13.5vh + 20px);padding-bottom:max(34px,calc(13.5vh - 24px))}
+ .jbd.run .jbd-main{padding-top:calc(13.5vh + 20px)}
+ .jbd-rtitle{top:16px}
+ .jbd-log{bottom:56px}
+ .jbd-pick h3{margin-bottom:20px}
+ .jbd-cont{bottom:28px}
+}
