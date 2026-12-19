@@ -211,3 +211,18 @@
 .ts-ipa-main b{display:flex;align-items:center;gap:6px}
 .ts-ipa-tag{font-style:normal;flex:none;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:6px;background:#f59e0b24;color:#fbbf24;letter-spacing:.2px}
 .ts-ipa-ico{background:#ffffff10}
+
+/* ---------- экран восстановления / обновления iOS ---------- */
+.rb-run{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;background:#000;color:#fff;padding:calc(env(safe-area-inset-top) + 54px) 26px 30px;box-sizing:border-box;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif}
+.rb-apple{width:68px;height:80px;margin-top:6vh}
+.rb-apple svg{width:100%;height:100%;fill:#fff;filter:drop-shadow(0 0 12px #ffffff30)}
+.rb-title{font-size:22px;font-weight:700;margin-top:26px;text-align:center;letter-spacing:-.3px}
+.rb-sub{font-size:14px;color:#ffffff8c;margin-top:6px}
+.rb-bar{width:100%;max-width:320px;height:7px;border-radius:4px;background:#ffffff24;overflow:hidden;margin-top:34px}
+.rb-bar i{display:block;height:100%;width:0;border-radius:4px;background:#fff}
+.rb-row{width:100%;max-width:320px;display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:13px;color:#ffffffb0}
+.rb-row b{font-variant-numeric:tabular-nums;font-weight:600;color:#fff}
+.rb-log{width:100%;max-width:320px;height:118px;overflow:hidden;margin-top:22px;font:11px/1.55 ui-monospace,Menlo,monospace;color:#9ca3af;display:flex;flex-direction:column;justify-content:flex-end;mask-image:linear-gradient(#0000,#000 38%)}
+.rb-log .ts-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-log .ts-lt{color:#6b7280}.rb-log .ts-lm.ok{color:#4ade80}.rb-log .ts-lm.hi{color:#93c5fd}.rb-log .ts-lm.dim{color:#9ca3af}
+.rb-foot{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 16px);text-align:center;font-size:11px;color:#ffffff59}

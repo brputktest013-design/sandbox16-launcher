@@ -211,3 +211,10 @@
 .cr-bar{height:4px;border-radius:2px;background:#ffffff1f;margin-top:12px;overflow:hidden;flex:none}
 .cr-bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
 .cr-foot{flex:none;text-align:center;font-size:11px;opacity:.45;margin-top:10px}
+
+/* ---------- прогресс выполнения джейлбрейка и анимация checkra1n ---------- */
+.jbd-prog{height:4px;border-radius:2px;background:#ffffff26;overflow:hidden;margin:2px 0 14px}
+.jbd-prog i{display:block;height:100%;width:0;border-radius:2px;background:linear-gradient(90deg,#60a5fa,#a78bfa,#f472b6);transition:width 1.2s ease}
+.cr-applewrap.busy svg{animation:crbreathe 3.4s ease-in-out infinite}
+@keyframes crbreathe{0%,100%{opacity:.86;transform:scale(1)}50%{opacity:1;transform:scale(1.035)}}
+.cr-bar i{transition:width 1.6s linear}

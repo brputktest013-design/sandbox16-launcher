@@ -66,3 +66,10 @@
 .sil-empty{text-align:center;padding:52px 20px;color:#8e8e93}
 .sil-empty b{display:block;font-size:18px;color:#3a3a3c;margin-bottom:6px}
 .sil-empty i{display:block;font-size:46px;font-style:normal;margin-bottom:10px;opacity:.5}
+.sil-htitle{display:flex;align-items:center;gap:10px}
+.sil-logo{width:36px;height:36px;border-radius:9px;box-shadow:0 2px 8px rgba(0,0,0,.16);display:block;flex:none}
+.sil-pt p{white-space:normal!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.28;max-height:2.56em}
+.sil-pt small{white-space:normal!important;line-height:1.25}
+.sil-pkg{padding:12px 12px;align-items:center}
+.sil-catico svg{display:block}
+.sil-head .sil-brand{background:linear-gradient(120deg,#0ea5b7,#4f46e5 65%,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}

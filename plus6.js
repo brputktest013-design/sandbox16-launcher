@@ -180,7 +180,7 @@ settings=p=>{
   setPrev(p);
   if(p==='Об устройстве'&&window.__tsVersion){
     const tv=window.__tsVersion(),B=q('#body');
-    B&&B.querySelectorAll('.row').forEach(r=>{const e=r.lastChild;if(e&&e.tagName==='EM'&&/^iOS 16\.0/.test(e.textContent))e.textContent=tv.v+(tv.rolled?' (откат)':'')});
+    B&&B.querySelectorAll('.row').forEach(r=>{const e=r.lastChild;if(e&&e.tagName==='EM'&&/^iOS \d/.test(e.textContent))e.textContent=tv.v+(tv.rolled?' (откат)':'')});
     return;
   }
   if(p)return;

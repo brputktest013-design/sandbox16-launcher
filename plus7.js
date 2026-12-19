@@ -31,7 +31,7 @@ const I={
  selOn:'<svg class="on" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.3 12.4 3.1 3.1 6.3-6.7" fill="none" stroke="#3a3a3c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 const helixHTML=Array.from({length:10},(_,i)=>`<i class="t" style="left:${i*3}px;animation-delay:${(i*0.1).toFixed(1)}s"></i><i class="b" style="left:${i*3}px;animation-delay:${(i*0.1).toFixed(1)}s"></i>`).join('');
-const JB_NAMES={'Аметист':'amethyst',Dopamine:'dopamine',Fugu15:'fugu15',palera1n:'palera1n',Serotonin:'serotonin',Bootstrap:'bootstrap',unc0ver:'unc0ver',Taurine:'taurine',checkra1n:'checkra1n'};
+const JB_NAMES={'Dopamine 3':'dopamine3',SparseBox:'sparsebox','Аметист':'amethyst',Dopamine:'dopamine',Fugu15:'fugu15',palera1n:'palera1n',Serotonin:'serotonin',Bootstrap:'bootstrap',unc0ver:'unc0ver',Taurine:'taurine',checkra1n:'checkra1n'};
 const jbName=n=>String(n||'').slice(0,12);
 let curJbName='';
 const toast=m=>note(curJbName||'Джейлбрейк',m);
@@ -43,6 +43,8 @@ const DOP_THEMES=[['green','Dopamine'],['ellekit','ElleKit'],['blue','Deep Blue 
 const MENU_COL={green:'rgba(63,63,63,.447)',ellekit:'rgba(97,12,113,.247)',blue:'rgba(12,37,113,.247)',red:'rgba(86,8,8,.373)',purple:'rgba(21,12,113,.31)'};
 const WIN_COL={green:'rgba(76,76,76,.6)',ellekit:'rgba(9,4,10,.376)',blue:'rgba(5,5,10,.376)',red:'rgba(10,4,4,.376)',purple:'rgba(8,4,10,.376)'};
 const APPCFG={
+ dopamine3:{bg:'radial-gradient(90% 55% at 50% 0%,#0ea5e966,transparent 68%),linear-gradient(180deg,#071528,#02060d)',go:'linear-gradient(135deg,#0ea5e9,#6366f1)',goInk:'#fff',btn:'Джейлбрейк'},
+ sparsebox:{bg:'radial-gradient(90% 50% at 50% 0%,#f9731666,transparent 66%),linear-gradient(180deg,#1a0b06,#000)',go:'linear-gradient(135deg,#f97316,#db2777)',goInk:'#fff',btn:'Запустить'},
  amethyst:{bg:'radial-gradient(90% 55% at 50% 0%,#7c3aed66,transparent 68%),linear-gradient(180deg,#12081f,#05020a)',go:'linear-gradient(135deg,#7c3aed,#a855f7)',goInk:'#fff',btn:'Джейлбрейк'},
  fugu15:{bg:'radial-gradient(95% 55% at 82% 0%,#3b82f666,transparent 64%),linear-gradient(180deg,#0a1026,#04060f)',go:'linear-gradient(135deg,#2563eb,#4338ca)',goInk:'#fff',btn:'Джейлбрейк'},
  palera1n:{light:true,bg:'linear-gradient(180deg,#f7f7fb 0%,#e9e9f0 100%)',go:'#0a84ff',goInk:'#fff',btn:'Запустить'},
@@ -56,7 +58,7 @@ const dopPrefs=()=>{S.dop=Object.assign({theme:'green',verbose:false,pkgs:null,j
 const dopThemeName=k=>{const t=DOP_THEMES.find(x=>x[0]===k);return t?t[1]:'Dopamine'};
 const dopRootStyle=p=>{const k=A.bg[p.theme]?p.theme:'green';return `background-image:url(${A.bg[k]});--jbd-menu:${MENU_COL[k]};--jbd-window:${WIN_COL[k]}`};
 const dopHead=d=>`<div class="jbd-head"><img src="${A.logo}" alt="Dopamine"><div class="jbd-s1">${esc(d.support)} (arm64e)</div><div class="jbd-s2">Сделано opa334, évelyne</div></div>`;
-const exploitName=d=>d.cur.k==='16.0'?'kfd':d.cur.k==='15.4.1'?'Smith':d.cur.k.indexOf('15')===0?'PhysPuppet':'Landa';
+const exploitName=d=>d.cur.k==='18.0'?'DarkSword':d.cur.k==='16.0'?'kfd':d.cur.k==='15.4.1'?'Smith':d.cur.k.indexOf('15')===0?'PhysPuppet':'Landa';
 const REAL_DEL_MSG='Удаление джейлбрейка приведёт к удалению всех файлов, связанных с джейлбрейком, но все обычные приложения, файлы и данные будут сохранены. Вы уверены, что хотите продолжить? Вы не сможете отменить это действие.';
 const REAL_HIDE_MSG='Нажимая "Удаление джейлбрейка", все файлы, связанные с джейлбрейком, будут удалены до следующего джейлбрейка. Все обычные приложения, файлы и данные будут сохранены. Вы уверены, что хотите продолжить? Вы не сможете отменить это действие.';
 const CREDITS={
@@ -286,34 +288,34 @@ function renderGenMain(name,d,cfg){
 /* ---------- выполнение джейлбрейка по времени ---------- */
 function buildLines(name,d,isDop){
   if(isDop){
-    const p=dopPrefs(),exp=exploitName(d);
+    const p=d.id==='dopamine'?dopPrefs():{pkgs:['sileo']},exp=exploitName(d);
     const pk=(p.pkgs&&p.pkgs.length?p.pkgs:['sileo']).map(k=>k==='zebra'?'Zebra':'Sileo').join(' и ');
     return [
-      {t:'Инициализация среды',d:850},
-      {t:'Инициализация защиты',d:800},
-      {t:'Получение кэша доверия BaseBin',d:950},
-      {t:'Создание R/W примитива',d:1150},
-      {t:'Поиск патчей',d:1500},
-      {t:`Эксплуатация ядра (${exp})`,d:1400},
-      {t:`Обход PAC (${exp})`,d:1050},
-      {t:`Обход PPL (${exp})`,d:1100},
-      {t:'Повышение прав',d:850},
-      {t:'Применение монтирования с привязкой',d:1000},
-      {t:`Установка ${pk}`,d:1200},
-      {t:'Очистка эксплоитов',d:750},
-      {t:'Перезагрузка Userspace',d:850},
-      {t:'Done',d:600}
+      {t:'Инициализация среды',d:1800},
+      {t:'Инициализация защиты',d:1700},
+      {t:'Получение кэша доверия BaseBin',d:2300},
+      {t:'Создание R/W примитива',d:3300},
+      {t:'Поиск патчей',d:4300},
+      {t:`Эксплуатация ядра (${exp})`,d:4700},
+      {t:`Обход PAC (${exp})`,d:3100},
+      {t:`Обход PPL (${exp})`,d:3500},
+      {t:'Повышение прав',d:2500},
+      {t:'Применение монтирования с привязкой',d:2900},
+      {t:`Установка ${pk}`,d:3700},
+      {t:'Очистка эксплоитов',d:1900},
+      {t:'Перезагрузка Userspace',d:2500},
+      {t:'Done',d:1400}
     ];
   }
-  const out=d.stages.map(s=>({t:s.n,d:950+Math.random()*750}));
-  out.push({t:'Done',d:650});
+  const out=d.stages.map(s=>({t:s.n,d:3200+Math.random()*2200}));
+  out.push({t:'Done',d:1300});
   return out;
 }
 
 function renderRun(name,retry){
   const id=JB_NAMES[name],d=window.__tsAppData(id);if(!d)return;
   if(id==='checkra1n'){renderCrRun(name,retry);return}
-  const isDop=id==='dopamine',p=isDop?dopPrefs():null,cfg=isDop?null:(APPCFG[id]||{});
+  const isDopUI=id==='dopamine',isDop=isDopUI||id==='dopamine3',p=isDopUI?dopPrefs():null,cfg=isDopUI?null:(APPCFG[id]||{});
   const app=q('#app'),B=q('#body');if(!B)return;
   const my=++appJob;
   app.dataset.a='ame';app.classList.add('jbapp-on');
@@ -323,15 +325,16 @@ function renderRun(name,retry){
   const mkErr=!retry&&r1<0.3,errKey=mkErr?list[Math.floor(r2*list.length)%list.length]:null;
   const errAt=mkErr?Math.max(2,Math.min(lines.length-4,Math.floor(lines.length*(0.3+r3*0.4)))):-1;
   const panel='rgba(43,43,47,.62)';
-  const rootStyle=isDop?dopRootStyle(p):`${cfg.light?'background:linear-gradient(180deg,rgba(0,0,0,.58),rgba(0,0,0,.78)),'+cfg.bg+';':'background:'+cfg.bg+';'}--jbd-menu:${panel};color:#fff;--jbd-dim:rgba(255,255,255,.6)`;
+  const rootStyle=isDopUI?dopRootStyle(p):`${cfg.light?'background:linear-gradient(180deg,rgba(0,0,0,.58),rgba(0,0,0,.78)),'+cfg.bg+';':'background:'+cfg.bg+';'}--jbd-menu:${panel};color:#fff;--jbd-dim:rgba(255,255,255,.6)`;
   const img=appIcon(name);
-  const head=isDop?dopHead(d):`<div class="jbg-runhead">${img?`<div class="jbg-ava sm">${img}</div>`:''}<div><b>${esc(d.name)}</b><small>v${esc(d.ver)} · ${esc(d.cur.v)}${d.rolled?' · откат':''}</small></div></div>`;
-  const needPick=isDop&&(!p.pkgs||!p.pkgs.length)&&!retry;
+  const head=isDopUI?dopHead(d):`<div class="jbg-runhead">${img?`<div class="jbg-ava sm">${img}</div>`:''}<div><b>${esc(d.name)}</b><small>v${esc(d.ver)} · ${esc(d.cur.v)}${d.rolled?' · откат':''}</small></div></div>`;
+  const needPick=isDopUI&&(!p.pkgs||!p.pkgs.length)&&!retry;
   const pkSel=(p&&p.pkgs&&p.pkgs.length)?p.pkgs:['sileo'];
-  B.innerHTML=`<div class="jbd run dop${isDop?'':' gen'}${needPick?' picking':''}" style="${rootStyle}">
+  B.innerHTML=`<div class="jbd run dop${isDopUI?'':' gen'}${needPick?' picking':''}" style="${rootStyle}">
    <div class="jbd-main">${head}</div>
    <div class="jbd-panel">
-    <div class="jbd-rtitle"><span class="jbd-helix">${helixHTML}</span><span>Выполнение джейлбрейка</span></div>
+    <div class="jbd-rtitle"><span class="jbd-helix">${helixHTML}</span><span>${esc(d.name)}: выполнение джейлбрейка</span></div>
+    <div class="jbd-prog"><i id="jbProg"></i></div>
     <div class="jbd-log" id="jbLog"></div>
     <div class="jbd-pick">
      <h3>Выберите менеджер(ы) пакетов</h3>
@@ -357,6 +360,7 @@ function renderRun(name,retry){
       const li=document.createElement('div');li.className='jbd-li';
       li.innerHTML=`<span class="jbd-ind"><img class="jbd-spin" src="${A.load}" alt=""><span class="jbd-ic">${I.check}</span></span><span class="jbd-lx">${esc(L.t)}</span>`;
       logEl.append(li);logTxt.push(L.t);
+      const prog=B.querySelector('#jbProg');if(prog)prog.style.width=Math.round((idx+1)/lines.length*100)+'%';
       if(last){
         setTimeout(()=>{
           if(my!==appJob)return;
@@ -371,9 +375,9 @@ function renderRun(name,retry){
                 S.jb=true;S.jbn=id;S.safe=false;S.tsave=null;save();
                 setTimeout(()=>toast(`${d.name}: джейлбрейк активирован · Sileo установлен`),900);
               });
-            },520);
-          },950);
-        },520);
+            },700);
+          },1700);
+        },700);
         return;
       }
       if(idx===errAt){
@@ -391,7 +395,7 @@ function renderRun(name,retry){
       idx++;
       setTimeout(push,L.d);
     };
-    setTimeout(push,420);
+    setTimeout(push,700);
   };
   if(needPick){
     const sel=new Set(pkSel),sws=[...B.querySelectorAll('.jbd-swb')],cont=B.querySelector('[data-cont]');
@@ -411,17 +415,17 @@ function renderCrRun(name,retry){
   const bar=q('#bar');if(bar)bar.classList.add('noind');
   const img=appIcon(name)||d.ico||'';
   const steps=[
-   '[checkra1n] checkra1n 0.12.4 · imitation · iPhone 8 (A11)',
-   '[checkra1n] '+d.cur.v+' ('+d.cur.b+') · checkm8',
-   '[checkra1n] waiting for device in DFU mode...',
-   '[checkra1n] usb: checkm8 device found (cpID 0x8015)',
-   '[checkra1n] sending pongoOS...',
-   '[checkra1n] pongoOS booted · booting kernel',
-   '[checkra1n] mounting rootfs read-write...',
-   '[checkra1n] installing bootstrap and Procursus...',
-   '[checkra1n] installing Cydia and Sileo...',
-   '[checkra1n] injecting loaderd / ellekit...',
-   '[checkra1n] all done · rebooting userspace...'
+   ['[checkra1n] checkra1n 0.12.4 · imitation · iPhone 8 (A11)',1200],
+   ['[checkra1n] '+d.cur.v+' ('+d.cur.b+') · checkm8',1400],
+   ['[checkra1n] waiting for device in DFU mode...',2600],
+   ['[checkra1n] usb: checkm8 device found (cpID 0x8015)',2200],
+   ['[checkra1n] sending pongoOS...',4200],
+   ['[checkra1n] pongoOS booted · booting kernel',4600],
+   ['[checkra1n] mounting rootfs read-write...',3600],
+   ['[checkra1n] installing bootstrap and Procursus...',8500],
+   ['[checkra1n] installing Cydia and Sileo...',7500],
+   ['[checkra1n] injecting loaderd / ellekit...',4800],
+   ['[checkra1n] all done · rebooting userspace...',4500]
   ];
   B.innerHTML=`<div class="cr-run" id="crRun">
     <div class="cr-top">${img?`<span class="cr-ava">${img}</span>`:''}<div><b>checkra1n</b><small>v${esc(d.ver)} · iPhone 8 (имитация)</small></div><span class="cr-pct" id="crPct">0%</span></div>
@@ -442,29 +446,31 @@ function renderCrRun(name,retry){
       setTimeout(()=>{
         if(my!==appJob)return;
         respring(()=>{S.jb=true;S.jbn='checkra1n';S.safe=false;S.tsave=null;save();setTimeout(()=>toast('checkra1n: джейлбрейк активирован · Sileo установлен'),900)});
-      },650);
+      },1100);
       return;
     }
-    const line=document.createElement('div');line.className='cr-line'+(i===steps.length-1?' ok':'');line.textContent=steps[i];term.append(line);term.scrollTop=term.scrollHeight;
+    const [txt,delay]=steps[i];
+    const line=document.createElement('div');line.className='cr-line'+(i===steps.length-1?' ok':'');line.textContent=txt;term.append(line);term.scrollTop=term.scrollHeight;
     i++;const p=Math.round(i/steps.length*100);pct.textContent=p+'%';barEl.style.width=p+'%';
-    setTimeout(step,i===1?260:480+Math.random()*240);
+    const wr=B.querySelector('.cr-applewrap');if(wr)wr.classList.toggle('busy',i<steps.length);
+    setTimeout(step,delay);
   };
-  setTimeout(step,350);
+  setTimeout(step,500);
 }
 
 /* ---------- ошибка: экран как DOLogCrashViewController ---------- */
 function renderErr(name,o){
   const id=JB_NAMES[name],d=window.__tsAppData(id)||{name:name,ver:'',cur:{v:'',b:''},support:''};
-  const isDop=id==='dopamine',p=isDop?dopPrefs():null,cfg=isDop?null:(APPCFG[id]||{});
+  const isDopUI=id==='dopamine',isDop=isDopUI||id==='dopamine3',p=isDopUI?dopPrefs():null,cfg=isDopUI?null:(APPCFG[id]||{});
   const B=q('#body');if(!B)return;
   ++appJob;
   const bar=q('#bar');if(bar)bar.classList.remove('noind');
   const panel='rgba(43,43,47,.62)';
-  const rootStyle=isDop?dopRootStyle(p):`${cfg.light?'background:linear-gradient(180deg,rgba(0,0,0,.58),rgba(0,0,0,.78)),'+cfg.bg+';':'background:'+cfg.bg+';'}--jbd-menu:${panel};--jbd-window:rgba(28,28,30,.72);color:#fff;--jbd-dim:rgba(255,255,255,.6)`;
+  const rootStyle=isDopUI?dopRootStyle(p):`${cfg.light?'background:linear-gradient(180deg,rgba(0,0,0,.58),rgba(0,0,0,.78)),'+cfg.bg+';':'background:'+cfg.bg+';'}--jbd-menu:${panel};--jbd-window:rgba(28,28,30,.72);color:#fff;--jbd-dim:rgba(255,255,255,.6)`;
   const raw=(o.log||[]).slice().reverse();
   const first=`${o.title||'Ошибка джейлбрейка'}. ${o.text||''} (${o.code||'ERR'})`;
   const text=[first,...raw].join('\n');
-  B.innerHTML=`<div class="jbd err${isDop?'':' gen'}" style="${rootStyle}">
+  B.innerHTML=`<div class="jbd err${isDopUI?'':' gen'}" style="${rootStyle}">
    <div class="jbd-dim"></div>
    <div class="jbd-modal">
     <div class="jbd-mhead"><button class="jbd-back" data-eb="1" aria-label="Назад">${I.chevL}</button><b>Неудачно</b></div>

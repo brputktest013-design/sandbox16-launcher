@@ -7,7 +7,7 @@
         </intent>
     </queries>
     <application
-        android:label="Песочница 16"
+        android:label="Sandbox 16"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="true"
         android:hardwareAccelerated="true"

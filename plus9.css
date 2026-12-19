@@ -254,3 +254,36 @@ button.sk-row:active{background:rgba(255,255,255,.05)}
 /* значок приложения в баннере уведомлений */
 #nt i{overflow:hidden;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff}
 #nt i img,#nt i svg{width:100%;height:100%;object-fit:cover;display:block;border-radius:7px}
+
+/* ---------- часы экрана блокировки как в iOS 18 ---------- */
+#lock[data-v=''] #big,#lock:not([data-v]) #big{font-family:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;font-size:106px!important;font-weight:800;letter-spacing:-3.2px;line-height:.96;opacity:.97;margin-top:0;text-shadow:0 2px 18px rgba(0,0,0,.22)}
+#lock[data-v=''] #date,#lock:not([data-v]) #date{font-family:-apple-system,"SF Pro Text",system-ui,sans-serif;font-size:19px;font-weight:600;letter-spacing:-.2px;opacity:.95}
+
+/* ================= iOS 18: экран блокировки, иконки, настройки ================= */
+.ic i>svg{width:100%;height:100%;display:block;border-radius:inherit}
+#rs svg{width:82px;height:82px}
+#lock[data-v=''] #big,#lock:not([data-v]) #big{font-family:"SF Pro Rounded",ui-rounded,"Nunito",-apple-system,"Inter",system-ui,sans-serif;font-size:104px!important;font-weight:800!important;letter-spacing:-2.4px;line-height:.98;opacity:.98;margin-top:0;color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.28)}
+#lock[data-v=''] #date,#lock:not([data-v]) #date{font-family:-apple-system,"SF Pro Text","Inter",system-ui,sans-serif;font-size:20px;font-weight:700;letter-spacing:-.2px;opacity:.96;text-transform:none!important;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+#lock[data-v=''] #date::first-letter,#lock:not([data-v]) #date::first-letter{text-transform:uppercase}
+#lock #date::after{content:none!important}
+#unlock.btn{font-size:0!important;color:transparent!important;bottom:6px!important;width:220px;height:34px;background:none!important;padding:0!important;display:flex;align-items:flex-end;justify-content:center}
+#unlock::after{content:""!important;display:block;width:140px;height:5px;border-radius:3px;background:#fff;opacity:.95;margin:0 auto 6px}
+#lock .lb{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);bottom:calc(env(safe-area-inset-bottom) + 42px)}
+#lock .lb svg{width:26px;height:26px;display:block;margin:auto}
+#lock .lb:active{background:rgba(255,255,255,.34)}
+
+/* Настройки в светлом оформлении iOS 18 */
+#ph:not(.ecl-d) #app[data-a=set]{background:#f2f2f7!important;color:#000!important}
+#ph:not(.ecl-d) #app[data-a=set] #title{color:#000!important;font-weight:800;letter-spacing:-.6px;text-align:left;padding:calc(env(safe-area-inset-top) + 46px) 18px 4px!important;margin:0!important}
+#ph:not(.ecl-d) #app[data-a=set] #body .row,#ph:not(.ecl-d) #app[data-a=set] #body .cs,#ph:not(.ecl-d) #app[data-a=set] #body>div:not(.gap):not(.row){background:#fff!important;color:#000!important;border-color:#e5e5ea!important}
+#ph:not(.ecl-d) #app[data-a=set] #body .row{border-bottom:1px solid #e5e5ea;margin-bottom:0}
+#ph:not(.ecl-d) #app[data-a=set] #body>div.gap{background:none!important}
+#ph:not(.ecl-d) #app[data-a=set] #body>.row,#ph:not(.ecl-d) #app[data-a=set] #body>input{border-radius:12px!important;margin-bottom:14px;border-bottom:0}
+#ph:not(.ecl-d) #app[data-a=set] small,#ph:not(.ecl-d) #app[data-a=set] .val{color:#8e8e93!important}
+#ph:not(.ecl-d) #app[data-a=set] #bar::after{background:#000!important}
+#ph:not(.ecl-d) #app[data-a=set] .si{border-radius:7px;font-size:15px}
+#ph:not(.ecl-d) #app[data-a=set] .row.nav::after{color:#c7c7cc!important;font-size:22px;font-weight:600}
+#ph:not(.ecl-d) #app[data-a=set] .seg{background:#e9e9ee!important}
+#ph:not(.ecl-d) #app[data-a=set] .seg .on{background:#fff!important;color:#000!important}
+#ph:not(.ecl-d) #app[data-a=set] .sw{background:#e9e9ef}
+#ph:not(.ecl-d) #app[data-a=set] .sw.on{background:#34c759}

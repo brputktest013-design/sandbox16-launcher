@@ -32,14 +32,36 @@ const GLYPH_OVERRIDE={
  xenhtml:'<path d="M17 14l-8 10 8 10M31 14l8 10-8 10M27 10l-6 28"/>',
  ccx:'<rect x="7" y="8" width="15" height="15" rx="5"/><rect x="26" y="8" width="15" height="15" rx="5"/><rect class="f" x="7" y="27" width="34" height="13" rx="5"/>'
 };
-const glyphFor=(k,cat)=>{const o=GLYPH_OVERRIDE[k];if(o)return typeof o==='function'?o():o;return GLYPH_BY_CAT[cat]||'<rect x="8" y="8" width="32" height="32" rx="10"/><path d="M16 24h16M24 16v16"/>'};
+const EXTRA_GLYPHS=[
+ '<path d="M24 7a11 11 0 0 0-11 11v7l-4 5h30l-4-5v-7A11 11 0 0 0 24 7z"/><path d="M20 35a4 4 0 0 0 8 0"/>',
+ '<path d="M34 10a14 14 0 1 0 4 15 11 11 0 0 1-4-15z"/>',
+ '<path d="M24 6l5.4 11.6L42 19l-9 8.4L35.4 40 24 33.6 12.6 40 15 27.4 6 19l12.6-1.4z"/>',
+ '<path d="M26 5 11 27h10l-3 16 17-24H25z"/>',
+ '<circle cx="24" cy="24" r="8"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11.3 11.3l4.2 4.2M32.5 32.5l4.2 4.2M36.7 11.3l-4.2 4.2M15.5 32.5l-4.2 4.2"/>',
+ '<circle cx="24" cy="24" r="17"/><path d="M24 6v36M6 24h36"/>',
+ '<path d="M10 38l4-10 18-18 6 6-18 18z"/><path d="M28 14l6 6"/>',
+ '<circle cx="24" cy="24" r="17"/><path d="M24 15v10l7 4"/>',
+ '<path d="M24 5 39 11v11c0 9-6.4 15.8-15 18-8.6-2.2-15-9-15-18V11z"/><path d="M18 24l4.5 4.5L30 19"/>',
+ '<path d="M8 12h32M8 24h32M8 36h32"/><circle cx="16" cy="12" r="4" class="f"/><circle cx="32" cy="24" r="4" class="f"/><circle cx="20" cy="36" r="4" class="f"/>',
+ '<rect x="14" y="6" width="20" height="36" rx="5"/><path d="M19 12h10M19 36h10"/><circle cx="24" cy="33" r="1.6" class="f"/>',
+ '<path d="M12 10l8 8M36 10l-8 8M24 6v10"/><path d="M24 20l-4 8h8l-4 8"/><path d="M14 40h20"/>',
+ '<path d="M6 24c6-8 12-8 18 0s12 8 18 0"/><circle cx="24" cy="24" r="4" class="f"/>',
+ '<path d="M24 6l14 8v20l-14 8-14-8V14z"/><path d="M24 6v20M10 14l14 12 14-12"/>',
+ '<path d="M24 40S9 30 9 19a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 11-15 21-15 21z"/>',
+ '<path d="M12 34c6-2 8-8 9-14M36 34c-6-2-8-8-9-14"/><circle cx="24" cy="34" r="4" class="f"/><circle cx="20" cy="14" r="3"/><circle cx="28" cy="14" r="3"/>',
+ '<rect x="6" y="10" width="36" height="28" rx="5"/><path d="M6 20h36M18 20v18M30 20v18"/>',
+ '<circle cx="17" cy="24" r="10"/><circle cx="31" cy="24" r="10"/>',
+ '<path d="M24 8l12 6v10c0 8-5 13-12 16-7-3-12-8-12-16V14z"/><circle cx="24" cy="23" r="4" class="f"/>',
+ '<path d="M10 30c0-8 6-14 14-14s14 6 14 14"/><rect x="6" y="30" width="10" height="10" rx="3"/><rect x="32" y="30" width="10" height="10" rx="3"/>'
+];
+const glyphFor=(k,cat)=>{const o=GLYPH_OVERRIDE[k];if(o)return typeof o==='function'?o():o;const h=k.split('').reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);if(h%3===0)return GLYPH_BY_CAT[cat]||'<rect x="8" y="8" width="32" height="32" rx="10"/><path d="M16 24h16M24 16v16"/>';return EXTRA_GLYPHS[(h>>2)%EXTRA_GLYPHS.length]};
 const addT=(k,n,d,cat,c1,c2)=>{
   if(!TW.some(t=>t[0]===k))TW.push([k,n,d]);
   CAT[k]=cat;AVC[k]=[c1,c2];if(!GL[k])GL[k]=glyphFor(k,cat);
   if(window.__PM&&!window.__PM[k]){
     const AU=['Havoc Team','Sileo Team','Сообщество Sileo'];
     const h=k.split('').reduce((a,c)=>a+c.charCodeAt(0),0);
-    window.__PM[k]={id:'com.sandbox.'+k,ver:'1.'+(1+h%8)+'.'+(h%7),author:AU[h%3],repo:'Havoc',size:14+h%96,long:d+'. Твик для iOS 16 (arm64e). Меняет интерфейс в этой имитации и никак не затрагивает настоящий iPhone.'};
+    window.__PM[k]={id:'com.sandbox.'+k,ver:'1.'+(1+h%8)+'.'+(h%7),author:AU[h%3],repo:'Havoc',size:14+h%96,long:d+'. Твик для iOS 18 (arm64e). Меняет интерфейс в этой имитации и никак не затрагивает настоящий iPhone.'};
   }
 };
 addT('locksnow','LockPlus Pro','Снежная тема экрана блокировки: крупные часы, дата и падающие частицы','Экран блокировки','#dbeafe','#5b8bbd');
@@ -186,7 +208,8 @@ function applyXen(){
 }
 const defaults=()=>{
   S.t=S.t||{};
-  ['locksnow','passfx','setbg'].forEach(k=>{if(S.t[k]===undefined)S.t[k]=true});
+  if(!S.mig18){S.mig18=true;['locksnow','passfx','setbg'].forEach(k=>{S.t[k]=false})}
+  ['locksnow','passfx','setbg'].forEach(k=>{if(S.t[k]===undefined)S.t[k]=false});
   if(S.t.ttmod===undefined)S.t.ttmod=false;
   ui();sky();
 };
