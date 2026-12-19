@@ -1015,6 +1015,24 @@ body.lpm #ccb svg{filter:sepia(1) saturate(7) hue-rotate(5deg)}
  .jbd-cont{bottom:28px}
 }
 
+/* checkra1n: экран с яблоком, терминал и логи */
+.cr-run{position:absolute;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) 16px 24px;overflow:hidden}
+.cr-top{display:flex;align-items:center;gap:12px;flex:none}
+.cr-ava{width:46px;height:46px;border-radius:12px;overflow:hidden;flex:none;box-shadow:0 4px 14px #0008;background:#111;display:block}
+.cr-ava img{width:100%;height:100%;object-fit:cover;display:block}
+.cr-top b{display:block;font-size:17px;font-weight:700}
+.cr-top small{display:block;font-size:12px;opacity:.6;margin-top:2px}
+.cr-pct{margin-left:auto;font:700 15px ui-monospace,Menlo,monospace;opacity:.85}
+.cr-applewrap{flex:none;display:grid;place-items:center;padding:24px 0 16px}
+.cr-applewrap svg{width:74px;height:auto;fill:#fff;filter:drop-shadow(0 0 14px #ffffff30)}
+.cr-term{flex:1;min-height:0;overflow:auto;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#d4d4d8;background:#0a0a0a;border:1px solid #ffffff1a;border-radius:14px;padding:12px;white-space:pre-wrap;word-break:break-word}
+.cr-line{opacity:.55}
+.cr-line:last-child{opacity:1;color:#fff}
+.cr-line.ok{color:#4ade80;opacity:1}
+.cr-bar{height:4px;border-radius:2px;background:#ffffff1f;margin-top:12px;overflow:hidden;flex:none}
+.cr-bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+.cr-foot{flex:none;text-align:center;font-size:11px;opacity:.45;margin-top:10px}
+
 /* ================= твики: снежная блокировка, анимация кода, фон настроек, значки, TikTok MOD ================= */
 
 /* ---------- LockPlus Pro: снежная тема экрана блокировки ---------- */
@@ -1268,6 +1286,10 @@ button.sk-row:active{background:rgba(255,255,255,.05)}
 /* система */
 #ph.t-noslow *, #ph.t-fakeclock *{animation-duration:.01s!important;transition-duration:.01s!important}
 
+/* значок приложения в баннере уведомлений */
+#nt i{overflow:hidden;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff}
+#nt i img,#nt i svg{width:100%;height:100%;object-fit:cover;display:block;border-radius:7px}
+
 .sil-scroll.nopad{padding:0;display:flex;flex-direction:column}
 
 </style>
@@ -1309,7 +1331,7 @@ const v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(v<0){const q=v*(1+GC.b);if(!a.drag){a.v
 for(const a of o){a.x=clamp(a.x,a.L,a.R);a.y=clamp(a.y,a.T,a.D);a.e.style.transform=`translate(${a.x-a.X}px,${a.y-a.Y}px)`;a.e.firstChild.style.rotate=cf('grav','rot')?a.an+'deg':''}
 gr=requestAnimationFrame(f)})()}
 let end=0,cur='';
-const APPS={notes:['Заметки','✎','#e6a100'],calc:['Калькулятор','±','#333'],timer:['Таймер','◔','#ff7a00'],light:['Фонарик','✦','#5856d6'],store:['Силео','▤','#7b3fe4'],sign:['Подпись','✓','#1f9d55'],set:['Настройки','⚙','#6b6b70']};
+const APPS={notes:['Заметки','✎','#e6a100'],calc:['Калькулятор','±','#333'],store:['Силео','▤','#7b3fe4'],set:['Настройки','⚙','#6b6b70']};
 function icons(){const g=$('#grid');g.innerHTML='';$('#dock').innerHTML='';
  [...Object.entries(APPS),...S.apps.map(n=>['x',[n,n[0]||'?','#0a84ff']])].forEach(([id,[n,s,c]])=>{const b=document.createElement('button');b.className='ic';const i=document.createElement('i');if(s.startsWith('<svg')||s.startsWith('<img'))i.innerHTML=s;else i.textContent=s;i.style.setProperty('--c',c);b.append(i,n);b.onclick=()=>{const r=i.getBoundingClientRect(),P=$('#ph').getBoundingClientRect();$('#app').style.transformOrigin=`${r.left-P.left+30}px ${r.top-P.top+30}px`;open_(id,n)};(['calc','notes','set','store'].includes(id)?$('#dock'):g).append(b)})}
 function apply(){const t=S.t;$('#ph').style.setProperty('--r',t.round?'50%':'22.5%');$('#grid').style.gridTemplateColumns=`repeat(${t.five?5:4},1fr)`;$('#isl').style.display=t.island?'block':'none';$('#ph').style.filter=t.night?'sepia(.45)':'';if(S.wall)$('#ph').style.backgroundImage=`url(${S.wall})`;TW.forEach(([k])=>$('#ph').classList.toggle('t-'+k,!!S.t[k]));snow();grav()}
@@ -1385,7 +1407,7 @@ let icon;if(best){const h=new DataView(await f.slice(best.o,best.o+30).arrayBuff
 $('#ipa').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#body').textContent='Читаю файл…';let r={n:0};try{r=await pkg(f)}catch(x){}const name=f.name.replace(/\.[^.]*$/,'').slice(0,12);S.apps.push(name);S.info={...S.info,[name]:{icon:r.icon,text:`${(f.size/1048576).toFixed(1)} МБ, файлов: ${r.n}`}};save();icons();grav();home()};
 const baseIcons=icons;icons=()=>{baseIcons();const a=[...$('#grid').children].slice(-S.apps.length);if(S.apps.length)a.forEach((b,i)=>{const p=S.info?.[S.apps[i]]?.icon;if(p){const q=b.firstChild;q.textContent='';q.style.background=`url(${p}) center/cover`}})};
 const base6=open_;open_=(id,name)=>{base6(id,name);if(id=='set')settings();if(id=='x')$('#body').textContent=(S.info?.[name]?.text||'')+'. Значок добавлен, но запустить APK или IPA браузер не может.'};
-if(!S.jb)S.t={};APPS.sign[0]='Импорт APK';
+if(!S.jb)S.t={};
 const icons0=icons;icons=()=>{icons0();if(!S.jb)[...$('#dock').children].forEach(b=>{if(b.lastChild.textContent=='Силео')b.remove()})};
 const pick=$('#ipa').onchange;$('#ipa').onchange=e=>{const f=e.target.files[0];if(f&&!/\.apk$/i.test(f.name)){$('#body').textContent='Нужен файл .apk';e.target.value='';return}pick(e)};
 const APPLE='<svg viewBox="0 0 100 118"><path d="M50 42C45.5 35 38 31 29.5 31C14 31 3 45 3 64C3 88 19 113 34 113C40.5 113 45 109.5 50 109.5C55 109.5 59.5 113 66 113C81 113 97 88 97 64C97 45 86 31 70.5 31C62 31 54.5 35 50 42Z"/><path d="M49 29C46 15 55 3 74 0C77 16 67 28 49 29Z"/></svg>';
@@ -1398,7 +1420,7 @@ go.onclick=()=>{if(!o.inj||!o.pm){log.textContent='Включите оба пу�
 const set0=settings;settings=page=>{set0(page);const M={'Мой телефон':['#8e8e93','👤'],'Обои':['#32ade6','▦'],'Экран':['#007aff','☀'],'Рабочий стол':['#5856d6','▤'],'Твики':['#9333ea','✦']};
 $('#body').querySelectorAll('.nav').forEach(r=>{const n=r.firstChild.firstChild.textContent;if(!S.jb&&(n=='Твики'||n=='Рабочий стол')){r.remove();return}if(M[n]){const i=document.createElement('i');i.className='si';i.style.background=M[n][0];i.textContent=M[n][1];r.prepend(i)}});
 if(!page){const q=document.createElement('input');q.placeholder='Поиск';q.style.cssText='width:100%;background:#e3e3e8;border-radius:10px;padding:8px 12px;margin-bottom:16px';q.oninput=()=>$('#body').querySelectorAll('.nav').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q.value.toLowerCase())?'':'none');$('#body').prepend(q)}};
-const base7=open_;open_=(id,name)=>{base7(id,name);if(id=='sign'){const B=$('#body');B.innerHTML='';B.append(row('Импорт APK','Добавит значок, но не запустит','Выбрать',()=>$('#ipa').click()));if(S.apps.length)B.append(row('Значки',S.apps.length+' шт.','Убрать',()=>{S.apps=[];save();icons();grav();open_(id,name)}))}};
+
 const set1=settings;let air=false;settings=page=>{if(page){set1(page);return}const B=$('#body');B.innerHTML='';$('#title').textContent='Настройки';
 const cell=(ic,c,n,v,fn)=>{const r=document.createElement('div');r.className='row nav';r.innerHTML=`<i class="si" style="background:${c}">${ic}</i><span>${n}</span><span class="val">${v}</span>`;r.onclick=fn||(()=>note(n,'Только имитация'));return r};
 const grp=a=>{const g=document.createElement('div');g.append(...a);B.append(g,Object.assign(document.createElement('div'),{className:'gap'}))},go=p=>()=>settings(p);
@@ -1433,7 +1455,7 @@ V.forEach(([ic,n,fn])=>{const b=document.createElement('button');b.innerHTML=`<i
 const pages=add('pages','div',hm,$('#wg')),p1=document.createElement('div'),p2=document.createElement('div');p1.className=p2.className='page';p1.append($('#wg'),$('#grid'));pages.append(p1,p2);
 const dots=add('dots','div',hm);dots.innerHTML='<b class="on">●</b><b>●</b>';pages.onscroll=()=>{const n=Math.round(pages.scrollLeft/pages.clientWidth);[...dots.children].forEach((d,i)=>d.classList.toggle('on',i==n))};
 const fd=add('fd','div',$('#ph'));fd.innerHTML='<h3>Утилиты</h3><div></div>';fd.onclick=()=>fd.classList.remove('on');
-const inF=['calc','timer','light','notes'];inF.forEach(id=>{const[n,s,c]=APPS[id],b=document.createElement('button');b.className='ic';b.innerHTML=`<i style="--c:${c}">${s}</i>${n}`;b.onclick=()=>open_(id,n);fd.lastChild.append(b)});
+const inF=['notes','calc'];inF.forEach(id=>{const[n,s,c]=APPS[id],b=document.createElement('button');b.className='ic';b.innerHTML=`<i style="--c:${c}">${s}</i>${n}`;b.onclick=()=>open_(id,n);fd.lastChild.append(b)});
 const folder=document.createElement('button');folder.className='ic';folder.style.cssText='margin:58px 0 0 14px';folder.innerHTML='<i class="mini" style="background:#ffffff40">'+inF.map(id=>`<u style="background:${APPS[id][2]}"></u>`).join('')+'</i>Утилиты';folder.onclick=e=>{e.stopPropagation();fd.classList.add('on')};p2.append(folder);
 const lock=$('#lock'),nl=document.createElement('div');nl.style.marginTop='30px';nl.innerHTML='<div class="ntf"><b>iPhone</b><br>Смахните вверх, чтобы открыть</div><div class="ntf"><b>TrollStore</b><br>Готов к запуску (имитация)</div>';nl.onclick=()=>nl.remove();lock.append(nl);
 const cam=document.createElement('input');cam.type='file';cam.accept='image/*';cam.setAttribute('capture','environment');
@@ -1685,7 +1707,7 @@ Object.assign(RUN,{
 'Журнал':B=>list(B,'jr','Что было сегодня'),
 'Дом':B=>{['Свет','Чайник','Кондиционер'].forEach(n=>{const k='h'+n,r=row(n,'Виртуальное устройство',n,()=>{S[k]=!S[k];save();r.lastChild.classList.toggle('on',S[k])});r.lastChild.className='sw'+(S[k]?' on':'');B.append(r)})},
 'Команды':B=>{B.append(row('Фонарик','Белый экран','Пуск',()=>$('#torch').style.display='block'),row('Заблокировать','Экран блокировки','Пуск',()=>{home();lock.classList.remove('off')}),row('Таймер','5 минут','Пуск',()=>{end=Date.now()+3e5;note('Таймер','5 минут')}))},
-'Магазин':B=>{if(S.jb)B.append(row('Твики','Открыть Силео','Открыть',()=>open_('store','Силео')));B.append(row('Импорт APK','Добавит значок','Открыть',()=>open_('sign','Импорт APK')))},
+'Магазин':B=>{if(S.jb)B.append(row('Твики','Открыть Силео','Открыть',()=>open_('store','Силео')))},
 'Пароли':B=>{const o=bigT(B);const gen=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#%';o.textContent=[...crypto.getRandomValues(new Uint32Array(16))].map(n=>a[n%a.length]).join('')};btn(B,'Новый пароль',gen);btn(B,'Копировать',()=>navigator.clipboard?.writeText(o.textContent).then(()=>note('Пароли','Скопировано')).catch(()=>{}));gen()},
 'Доска':B=>{const c=el('canvas',B,{width:340,height:460}),x=c.getContext('2d');c.style.cssText='width:100%;background:#fff;border-radius:14px;touch-action:none';x.lineWidth=3;x.lineCap='round';let p;const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);p=at(e)};c.onpointermove=e=>{if(!p)return;const q=at(e);x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke();p=q};c.onpointerup=()=>p=null;btn(B,'Очистить',()=>x.clearRect(0,0,c.width,c.height))},
 'Советы':B=>['Свайпните влево или вправо, чтобы листать столы','Свайп вниз от строки состояния открывает пункт управления','Твики берутся в Силео после джейлбрейка'].forEach(t=>el('p',B,{textContent:t}).style.marginBottom='14px')});
@@ -1845,7 +1867,8 @@ const srch=()=>{pg.innerHTML='';const q=inp(pg,'Поиск пакетов'),w=el
 const lw=el('div',null,{className:'lw'});$('#big').after(lw);
 const ring=(v,t,c)=>`<div class="lc"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#ffffff40" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${v*1.13} 113" transform="rotate(-90 22 22)"/></svg><b>${t}</b></div>`;
 const drawLW=()=>{const n=new Date(),l=bat?Math.round(bat.level*100):bl,r=(S.rem||[])[0];lw.innerHTML=ring(l,l,'#fff')+ring(n.getHours()/24*100,n.getDate(),'#ffd60a')+`<div class="lr"><small>Напоминание</small><b>${r?r.slice(0,22):'Дел нет'}</b></div>`};drawLW();setInterval(drawLW,5000);
-note=(a,b)=>{nt.innerHTML='<i></i><div><b></b><span></span></div>';nt.querySelector('b').textContent=a;nt.querySelector('span').textContent=b;nt.classList.add('on');clearTimeout(nto);nto=setTimeout(()=>nt.classList.remove('on'),(S.sys?.bt?[1.8,3.5,6][S.sys.bt]:2.6)*1000);log=[[a,b],...log].slice(0,20)};
+const notifIconFor=a=>{try{if(/TrollStore/i.test(a))return{html:APPS.ame[1],bg:'#fff'};if(/Силео|Sileo/i.test(a))return{html:APPS.store[1],bg:'linear-gradient(145deg,#ff8a3d,#d9246b)'};if(S.info&&S.info[a]&&S.info[a].icon)return{html:`<img src="${S.info[a].icon}" alt="">`,bg:'#fff'};const jb={'Аметист':'amethyst','Dopamine':'dopamine','Fugu15':'fugu15','palera1n':'palera1n','Serotonin':'serotonin','Bootstrap':'bootstrap','unc0ver':'unc0ver','Taurine':'taurine','checkra1n':'checkra1n'};if(jb[a]&&typeof window.__jbIcon==='function'){const u=window.__jbIcon(jb[a]);if(u)return{html:`<img src="${u}" alt="">`,bg:'#fff'}}}catch(e){}return{html:'',bg:''}};
+note=(a,b)=>{const ic=notifIconFor(a);nt.innerHTML='<i></i><div><b></b><span></span></div>';const ni=nt.querySelector('i');if(ic.html){ni.innerHTML=ic.html;ni.style.background=ic.bg||'#fff'}else{ni.style.background='';ni.textContent=(a||'?').trim().charAt(0).toUpperCase()}nt.querySelector('b').textContent=a;nt.querySelector('span').textContent=b;nt.classList.add('on');clearTimeout(nto);nto=setTimeout(()=>nt.classList.remove('on'),(S.sys?.bt?[1.8,3.5,6][S.sys.bt]:2.6)*1000);log=[[a,b],...log].slice(0,20)};
 /* ---------- часы и шрифты по образцу настоящих твиков ---------- */
 const FNX=[['Системный',''],['Nunito','"Nunito",sans-serif'],['Poppins','"Poppins",sans-serif'],['Montserrat','"Montserrat",sans-serif'],['Raleway','"Raleway",sans-serif'],['Rubik','"Rubik",sans-serif'],['Comfortaa','"Comfortaa",cursive'],['Righteous','"Righteous",sans-serif'],['Orbitron','"Orbitron",sans-serif'],['Oswald','"Oswald",sans-serif'],['Bebas Neue','"Bebas Neue",sans-serif'],['Anton','"Anton",sans-serif'],['Playfair Display','"Playfair Display",serif'],['Merriweather','"Merriweather",serif'],['Lobster','"Lobster",cursive'],['Pacifico','"Pacifico",cursive'],['Caveat','"Caveat",cursive'],['Dancing Script','"Dancing Script",cursive'],['Roboto Mono','"Roboto Mono",monospace']];
 const FNN=FNX.map(f=>f[0]),ffx=i=>FNX[i]?.[1]||'';
@@ -2004,12 +2027,16 @@ const homeW=home;home=()=>{const was=app.classList.contains('on');homeW();if(was
 new MutationObserver(()=>{if(lock.classList.contains('off'))setTimeout(wave,60)}).observe(lock,{attributes:true,attributeFilter:['class']});
 dock.querySelectorAll?0:0;$('#dock').addEventListener('pointerdown',e=>{const b=e.target.closest('.ic');if(b)b.firstChild.animate([{transform:'scale(.86)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:420,easing:springE})});
 /* режим Android-лаунчера */
-if(window.Android){MORE.length=0;folder.remove();[...grids].forEach(g=>g.innerHTML='');p4.remove();dots.querySelectorAll('b').forEach((b,i)=>i>1&&b.remove());
-const L=JSON.parse(Android.apps()),per=24;let host=grids;L.forEach((a,i)=>{const pi=Math.floor(i/per);while(!host[pi]){const pg=el('div',pages,{className:'page'});const g=el('div',pg,{className:'xg'});host.push(g);el('b',dots,{textContent:'●'})}
-const b=el('button',host[pi],{className:'ic',onclick:()=>Android.launch(a.p)});b.innerHTML=`<i><img alt=""></i>${a.n}`;b.querySelector('i').style.background='none';b.dataset.p=a.p;setTimeout(()=>{b.querySelector('img').src=Android.icon(a.p)},i*8)});
+MORE.length=0;if(folder.parentNode)folder.remove();if(fd.parentNode)fd.remove();[...grids].forEach(g=>g.innerHTML='');if(p4.parentNode)p4.remove();
+if(window.Android){
+const L=JSON.parse(Android.apps()),per=24;const host=grids;
+L.forEach((a,i)=>{const pi=Math.floor(i/per);while(!host[pi]){const pg=el('div',pages,{className:'page'});const g=el('div',pg,{className:'xg'});host.push(g)}
+const b=el('button',host[pi],{className:'ic',onclick:()=>Android.launch(a.p)});b.innerHTML=`<i><img alt=""></i>${a.n}`;b.querySelector('i').style.background='none';b.dataset.p=a.p;setTimeout(()=>{const im=b.querySelector('img');if(im)im.src=Android.icon(a.p)},i*8)});
+while(host.length&&!host[host.length-1].children.length){const g=host.pop();if(g.parentNode&&g.parentNode.parentNode===pages)pages.removeChild(g.parentNode)}
+dots.innerHTML=Array.from({length:Math.max(1,pages.children.length)},(_,i)=>`<b${i?'':' class="on"'}>●</b>`).join('');
 document.querySelectorAll('.ic img').forEach(i=>i.style.cssText='width:100%;height:100%;border-radius:22.5%');
 window.onBack=()=>{if(spot.style.display=='block')spot.style.display='none';else if(app.classList.contains('on'))home();else pages.scrollTo({left:0,behavior:'smooth'})};window.onHome=()=>{home();spot.style.display='none';pages.scrollTo({left:0,behavior:'smooth'})};
-$('#grid').innerHTML+='';if(Android.battery)setInterval(()=>{bl=Android.battery();},20000)}
+$('#grid').innerHTML+='';if(Android.battery)setInterval(()=>{bl=Android.battery();},20000)}else{grids.length=0;if(p2.parentNode)p2.remove();if(p3.parentNode)p3.remove();dots.style.display='none'}
 /* ===== iOS 16+ launcher layer (start) ===== */
 /* ================= iOS 16+ realism layer ================= */
 (function(){
@@ -2095,9 +2122,7 @@ const buildCC=()=>{
   h+=tile('focus',CI.focus,S.focus>0);
   h+=tile('lpm',CI.lpm,!!S.lpm);
   if(opt('f',true))h+=tile('flash',CI.flash,flashOn);
-  h+=tile('timer',CI.timer,!!end);
   h+=tile('calc',CI.calc,false);
-  h+=tile('cam',CI.cam,false);
   h+=tile('dark',CI.dark,!!S.sys?.dark);
   if(opt('n',true))h+=tile('night',CI.night,!!S.t.night);
   if(opt('k',true))h+=tile('lock',CI.lock,false);
@@ -2118,9 +2143,7 @@ const buildCC=()=>{
     else if(k=='focus'){S.focus=((S.focus||0)+1)%FOC.length;save();showF();buildCC()}
     else if(k=='lpm'){S.lpm=!S.lpm;save();document.body.classList.toggle('lpm',!!S.lpm);buildCC()}
     else if(k=='flash'){closeCC();q('#torch').style.display='block'}
-    else if(k=='timer'){closeCC();open_('timer','Таймер')}
     else if(k=='calc'){closeCC();open_('calc','Калькулятор')}
-    else if(k=='cam'){closeCC();open_('more','Камера')}
     else if(k=='dark'){S.sys.dark=!S.sys.dark;save();apply()}
     else if(k=='night'){S.t.night=!S.t.night;save();apply()}
     else if(k=='lock'){closeCC();home();lock.classList.remove('off')}
@@ -2456,6 +2479,7 @@ const IMG=n=>'<img src="'+IC[n]+'" alt="">';
 const TS_SVG=IMG('trollstore');
 if(typeof APPS!=='undefined'){APPS.ame[1]=IMG('trollstore');APPS.ame[2]='#fff'}
 const GEM='<svg viewBox="0 0 40 40"><path fill="#e9d5ff" d="M20 2 34 13 20 38 6 13Z"/><path fill="#a855f7" d="M20 2 26 14 20 38 14 14Z"/></svg>';
+const GEM_URI='data:image/svg+xml,'+encodeURIComponent(GEM.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'));
 const I={
 home:'<svg viewBox="0 0 24 24"><path d="M3.5 11.2 12 3.6l8.5 7.6M5.8 9.8V20h12.4V9.8M9.8 20v-5.6h4.4V20"/></svg>',
 shield:'<svg viewBox="0 0 24 24"><path d="M12 3 19 6v5.5c0 4.4-3 7.9-7 9.5-4-1.6-7-5.1-7-9.5V6z"/><path d="M9 12.2l2.1 2.1L15 10"/></svg>',
@@ -2649,6 +2673,7 @@ function viewExp(){
 }
 
 const IPA_APPS=[
+ {n:'Аметист',bid:'com.amethyst.jb',d:'Бескорневой джейлбрейк с установкой Sileo для iOS 16.0–16.6.1',img:GEM_URI,jb:'amethyst'},
  {n:'Dopamine',bid:'com.opa334.dopamine',d:'Джейлбрейк для iOS 15.0–16.6.1 на базе kfd. Открывается как настоящее приложение',img:IC.dopamine,jb:'dopamine'},
  {n:'Fugu15',bid:'com.opa334.fugu15',d:'Rootless-джейлбрейк с обходом PPL для iOS 15.0–15.4.1',img:IC.fugu15,jb:'fugu15'},
  {n:'palera1n',bid:'com.palera1n.palera1n',d:'Джейлбрейк на checkm8 для iPhone 8, 8 Plus и X',img:IC.palera1n,jb:'palera1n'},
@@ -2710,11 +2735,21 @@ function viewMethod(id){
   if(!on){
     if(!ok){
       h+=`<button class="ts-run rblock" data-rbgo="1">${I.rb}Доступ через откат iOS</button>`;
-      h+=`<div class="ts-foot" style="padding-top:10px">${m.name} не поддерживает ${cur.v}. Откройте вкладку «Откат», выберите ${m.fw[0]} и запустите метод снова.</div>`;
+      h+=`<div class="ts-foot" style="padding-top:10px">${m.name} не поддерживает ${cur.v}. Откройте вкладку «Откат», выберите ${m.fw[0]} и установите приложение заново.</div>`;
     }else{
-      const blocked=!!act;
-      h+=`<button class="ts-run${blocked?' dim':''}" data-jb="${m.id}">${blocked?I.shield:'<svg viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H11l-1 8L19.5 10H13z"/></svg>'}${blocked?'Сначала удалите активный джейлбрейк':'Запустить джейлбрейк'}</button>`;
-      if(blocked)h+=`<div class="ts-foot" style="padding-top:10px">Сейчас активен «${byId(act).name}». Два джейлбрейка одновременно не ставятся — удалите текущий, чтобы выбрать другой.</div>`;
+      const blocked=!!act,idx=IPA_APPS.findIndex(a=>a.jb===m.id),nm=idx>=0?ipaName(IPA_APPS[idx].n):'',inst=idx>=0&&(S.apps||[]).includes(nm);
+      if(blocked){
+        h+=`<button class="ts-run dim" disabled>${I.shield}Сначала удалите активный джейлбрейк</button>`;
+        h+=`<div class="ts-foot" style="padding-top:10px">Сейчас активен «${byId(act).name}». Два джейлбрейка одновременно не ставятся — удалите текущий, чтобы выбрать другой.</div>`;
+      }else if(idx>=0&&!inst){
+        h+=`<button class="ts-run" data-ipajb="${idx}">${I.download}Установить приложение на экран «Домой»</button>`;
+        h+=`<div class="ts-foot" style="padding-top:10px">Сначала приложение ${m.name} устанавливается на экран «Домой». Затем откройте его значок и запустите джейлбрейк из приложения — с журналом этапов и перезагрузкой SpringBoard, как в оригинале.</div>`;
+      }else if(idx>=0&&inst){
+        h+=`<button class="ts-run" data-gohome="1">${I.lockOpen}Открыть «${m.name}» на экране «Домой»</button>`;
+        h+=`<div class="ts-foot" style="padding-top:10px">Приложение уже установлено на экране «Домой». Откройте его значок и запустите джейлбрейк — с журналом этапов и перезагрузкой SpringBoard, как в оригинале.</div>`;
+      }else{
+        h+=`<button class="ts-run" data-jb="${m.id}">${I.bolt}Запустить джейлбрейк</button>`;
+      }
     }
   }else{
     h+=`<div class="ts-grid"><button class="ts-act" data-respring="1">${I.refresh}<b>Перезапустить SpringBoard</b></button>`;
@@ -2945,6 +2980,8 @@ function bindView(B){
   v.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{view=null;renderView(B);B.scrollTop=0});
   v.querySelectorAll('[data-about]').forEach(b=>b.onclick=()=>aboutSheet(B));
   v.querySelectorAll('[data-ipa]').forEach(b=>b.onclick=()=>installIpa(B,+b.dataset.ipa));
+  v.querySelectorAll('[data-ipajb]').forEach(b=>b.onclick=()=>installIpa(B,+b.dataset.ipajb));
+  v.querySelectorAll('[data-gohome]').forEach(b=>b.onclick=()=>{const m=view?byId(view):null;home();setTimeout(()=>toast(m?'Откройте «'+m.name+'» на экране «Домой»':'Откройте приложение на экране «Домой»'),260)});
   v.querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>askRollback(B,b.dataset.rb));
   v.querySelectorAll('[data-rbgo]').forEach(b=>b.onclick=()=>{tab='rb';view=null;syncTabs(B);renderView(B);B.scrollTop=0});
   const jb=v.querySelector('[data-jb]');
@@ -2978,6 +3015,7 @@ amethyst=()=>{
 };
 window.__tsVersion=()=>({v:curFW().v,b:curFW().b,rolled:rolled()});
 window.__tsToast=m=>toast(m);
+window.__jbIcon=id=>IC[id]||null;
 window.__tsTab=k=>{const B=q('#body');if(!B)return;tab=k;view=null;render(B)};
 window.__tsAppData=id=>{
   const m=byId(id);if(!m)return null;
@@ -3039,8 +3077,10 @@ const ntsEl=q('#nts');
 let ncRendering=false;
 function appIcon(name){
   try{
+    if(S.info&&S.info[name]&&S.info[name].icon)return `<img src="${S.info[name].icon}" alt="">`;
     if(/TrollStore/i.test(name)){const m=/src="([^"]+)"/.exec(APPS.ame[1]||'');if(m)return `<img src="${m[1]}" alt="">`}
     if(/Силео|Sileo/i.test(name))return APPS.store[1]||'С';
+    if(/TikTok/i.test(name))return '♪';
   }catch(e){}
   return esc((name||'?').trim().charAt(0).toUpperCase());
 }
@@ -3212,9 +3252,10 @@ const I={
  selOn:'<svg class="on" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.3 12.4 3.1 3.1 6.3-6.7" fill="none" stroke="#3a3a3c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 const helixHTML=Array.from({length:10},(_,i)=>`<i class="t" style="left:${i*3}px;animation-delay:${(i*0.1).toFixed(1)}s"></i><i class="b" style="left:${i*3}px;animation-delay:${(i*0.1).toFixed(1)}s"></i>`).join('');
-const JB_NAMES={Dopamine:'dopamine',Fugu15:'fugu15',palera1n:'palera1n',Serotonin:'serotonin',Bootstrap:'bootstrap',unc0ver:'unc0ver',Taurine:'taurine',checkra1n:'checkra1n'};
+const JB_NAMES={'Аметист':'amethyst',Dopamine:'dopamine',Fugu15:'fugu15',palera1n:'palera1n',Serotonin:'serotonin',Bootstrap:'bootstrap',unc0ver:'unc0ver',Taurine:'taurine',checkra1n:'checkra1n'};
 const jbName=n=>String(n||'').slice(0,12);
-const toast=m=>window.__tsToast?window.__tsToast(m):note('Джейлбрейк',m);
+let curJbName='';
+const toast=m=>note(curJbName||'Джейлбрейк',m);
 const appIcon=name=>{const info=S.info&&S.info[name];return info&&info.icon?`<img src="${info.icon}" alt="">`:''};
 let appJob=0;
 
@@ -3223,6 +3264,7 @@ const DOP_THEMES=[['green','Dopamine'],['ellekit','ElleKit'],['blue','Deep Blue 
 const MENU_COL={green:'rgba(63,63,63,.447)',ellekit:'rgba(97,12,113,.247)',blue:'rgba(12,37,113,.247)',red:'rgba(86,8,8,.373)',purple:'rgba(21,12,113,.31)'};
 const WIN_COL={green:'rgba(76,76,76,.6)',ellekit:'rgba(9,4,10,.376)',blue:'rgba(5,5,10,.376)',red:'rgba(10,4,4,.376)',purple:'rgba(8,4,10,.376)'};
 const APPCFG={
+ amethyst:{bg:'radial-gradient(90% 55% at 50% 0%,#7c3aed66,transparent 68%),linear-gradient(180deg,#12081f,#05020a)',go:'linear-gradient(135deg,#7c3aed,#a855f7)',goInk:'#fff',btn:'Джейлбрейк'},
  fugu15:{bg:'radial-gradient(95% 55% at 82% 0%,#3b82f666,transparent 64%),linear-gradient(180deg,#0a1026,#04060f)',go:'linear-gradient(135deg,#2563eb,#4338ca)',goInk:'#fff',btn:'Джейлбрейк'},
  palera1n:{light:true,bg:'linear-gradient(180deg,#f7f7fb 0%,#e9e9f0 100%)',go:'#0a84ff',goInk:'#fff',btn:'Запустить'},
  serotonin:{bg:'radial-gradient(85% 50% at 50% 0%,#4b556366,transparent 70%),linear-gradient(180deg,#12151c,#050608)',go:'linear-gradient(135deg,#374151,#111827)',goInk:'#fff',btn:'Джейлбрейк'},
@@ -3269,7 +3311,7 @@ function respringWithFade(msg){
 function renderMain(name,keepRetry){
   const id=JB_NAMES[name],d=window.__tsAppData(id);if(!d)return;
   const app=q('#app'),B=q('#body');if(!B)return;
-  ++appJob;
+  ++appJob;curJbName=name;
   if(!keepRetry)window.__jbRetry=false;
   app.dataset.a='ame';app.classList.add('jbapp-on');
   const bar=q('#bar');if(bar)bar.classList.remove('noind');
@@ -3491,6 +3533,7 @@ function buildLines(name,d,isDop){
 
 function renderRun(name,retry){
   const id=JB_NAMES[name],d=window.__tsAppData(id);if(!d)return;
+  if(id==='checkra1n'){renderCrRun(name,retry);return}
   const isDop=id==='dopamine',p=isDop?dopPrefs():null,cfg=isDop?null:(APPCFG[id]||{});
   const app=q('#app'),B=q('#body');if(!B)return;
   const my=++appJob;
@@ -3580,6 +3623,56 @@ function renderRun(name,retry){
   }else startLog();
 }
 
+/* ---------- checkra1n: экран с яблоком, терминалом и логами ---------- */
+function renderCrRun(name,retry){
+  const d=window.__tsAppData('checkra1n');if(!d)return;
+  const app=q('#app'),B=q('#body');if(!B)return;
+  const my=++appJob;curJbName=name;
+  app.dataset.a='ame';app.classList.add('jbapp-on');
+  const bar=q('#bar');if(bar)bar.classList.add('noind');
+  const img=appIcon(name)||d.ico||'';
+  const steps=[
+   '[checkra1n] checkra1n 0.12.4 · imitation · iPhone 8 (A11)',
+   '[checkra1n] '+d.cur.v+' ('+d.cur.b+') · checkm8',
+   '[checkra1n] waiting for device in DFU mode...',
+   '[checkra1n] usb: checkm8 device found (cpID 0x8015)',
+   '[checkra1n] sending pongoOS...',
+   '[checkra1n] pongoOS booted · booting kernel',
+   '[checkra1n] mounting rootfs read-write...',
+   '[checkra1n] installing bootstrap and Procursus...',
+   '[checkra1n] installing Cydia and Sileo...',
+   '[checkra1n] injecting loaderd / ellekit...',
+   '[checkra1n] all done · rebooting userspace...'
+  ];
+  B.innerHTML=`<div class="cr-run" id="crRun">
+    <div class="cr-top">${img?`<span class="cr-ava">${img}</span>`:''}<div><b>checkra1n</b><small>v${esc(d.ver)} · iPhone 8 (имитация)</small></div><span class="cr-pct" id="crPct">0%</span></div>
+    <div class="cr-applewrap">${APPLE}</div>
+    <div class="cr-term" id="crTerm"></div>
+    <div class="cr-bar"><i id="crBar"></i></div>
+    <div class="cr-foot">checkra1n · имитация · реальный iPhone не изменяется</div>
+    <div class="jbd-fade"></div>
+  </div>`;
+  B.scrollTop=0;
+  const term=B.querySelector('#crTerm'),barEl=B.querySelector('#crBar'),pct=B.querySelector('#crPct'),logEl=B.querySelector('#crRun');
+  let i=0;
+  const step=()=>{
+    if(my!==appJob||!logEl.isConnected)return;
+    if(i>=steps.length){
+      pct.textContent='100%';barEl.style.width='100%';
+      const f=B.querySelector('.jbd-fade');if(f)f.classList.add('on');
+      setTimeout(()=>{
+        if(my!==appJob)return;
+        respring(()=>{S.jb=true;S.jbn='checkra1n';S.safe=false;S.tsave=null;save();setTimeout(()=>toast('checkra1n: джейлбрейк активирован · Sileo установлен'),900)});
+      },650);
+      return;
+    }
+    const line=document.createElement('div');line.className='cr-line'+(i===steps.length-1?' ok':'');line.textContent=steps[i];term.append(line);term.scrollTop=term.scrollHeight;
+    i++;const p=Math.round(i/steps.length*100);pct.textContent=p+'%';barEl.style.width=p+'%';
+    setTimeout(step,i===1?260:480+Math.random()*240);
+  };
+  setTimeout(step,350);
+}
+
 /* ---------- ошибка: экран как DOLogCrashViewController ---------- */
 function renderErr(name,o){
   const id=JB_NAMES[name],d=window.__tsAppData(id)||{name:name,ver:'',cur:{v:'',b:''},support:''};
@@ -3615,8 +3708,10 @@ open_=(id,name)=>{
   if(id==='x'&&S.apps&&S.apps.includes(nm)&&JB_NAMES[nm]){
     app.classList.add('jbapp-on');
     app.dataset.a='ame';
+    curJbName=name;
     renderMain(nm);
   }else{
+    curJbName='';
     app.classList.remove('jbapp-on');
     const bar=q('#bar');if(bar)bar.classList.remove('noind');
   }
@@ -3632,9 +3727,35 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const ui=()=>{S.ui=Object.assign({bg:'auto',acc:'#007aff',badge:'auto',badges:true,lockname:''},S.ui||{});if(!['auto','dark','grad','snow'].includes(S.ui.bg))S.ui.bg='auto';return S.ui};
 
 /* ---------- новые твики в каталоге Sileo ---------- */
+const GLYPH_BY_CAT={
+ 'Шрифты':'<text x="24" y="33" text-anchor="middle" font-size="25" font-weight="800" font-family="Inter,Arial,sans-serif" fill="#fff" stroke="none">Aa</text>',
+ 'Экран блокировки':'<rect x="10" y="6" width="28" height="36" rx="6"/><path d="M24 13v11l6 4"/><circle cx="24" cy="24" r="14" opacity=".35"/>',
+ 'Строка состояния':'<path d="M6 11h36"/><path d="M6 24h25"/><path d="M6 37h31"/><circle cx="39" cy="24" r="4" class="f"/>',
+ 'Рабочий стол':'<rect x="7" y="7" width="14" height="14" rx="4"/><rect x="27" y="7" width="14" height="14" rx="4"/><rect x="7" y="27" width="14" height="14" rx="4"/><rect class="f" x="27" y="27" width="14" height="14" rx="4"/>',
+ 'Пункт управления':'<rect x="7" y="8" width="34" height="12" rx="6"/><circle cx="36" cy="14" r="3.5" class="f"/><rect x="7" y="28" width="34" height="12" rx="6"/><circle cx="12" cy="34" r="3.5" class="f"/>',
+ 'Уведомления':'<path d="M12 34V22a12 12 0 0 1 24 0v12l4 4H8z"/><path d="M19 40a5 5 0 0 0 10 0"/>',
+ 'Клавиатура':'<rect x="5" y="12" width="38" height="24" rx="6"/><path d="M12 20h.1M20 20h.1M28 20h.1M36 20h.1M12 28h24"/>',
+ 'Система':'<circle cx="24" cy="24" r="7"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M37.4 10.6l-4.2 4.2M14.8 33.2l-4.2 4.2"/>',
+ 'Приложения':'<rect x="7" y="7" width="15" height="15" rx="4"/><rect x="26" y="7" width="15" height="15" rx="4"/><rect x="7" y="26" width="15" height="15" rx="4"/><rect x="26" y="26" width="15" height="15" rx="4"/>',
+ 'Обои':'<rect x="5" y="9" width="38" height="30" rx="6"/><circle cx="16" cy="19" r="4"/><path d="M8 34l11-11 8 8 6-6 9 9"/>',
+ 'Темы':'<path d="M24 6a18 18 0 1 0 0 36c3 0 4-2 4-4s-1-3-1-5 2-4 5-4h3c3 0 5-2 5-5 0-10-8-18-16-18z"/><circle cx="15" cy="20" r="2" class="f"/><circle cx="22" cy="13" r="2" class="f"/><circle cx="31" cy="16" r="2" class="f"/>',
+ 'Док':'<rect x="6" y="26" width="36" height="15" rx="6"/><rect class="f" x="11" y="30" width="7" height="7" rx="2"/><rect x="20" y="30" width="7" height="7" rx="2"/><rect x="29" y="30" width="7" height="7" rx="2"/><path d="M15 10v10M24 7v13M33 10v10"/>',
+ 'Значки':'<rect x="8" y="8" width="32" height="32" rx="10"/><circle cx="24" cy="24" r="7" class="f"/>',
+ 'Анимации':'<path d="M10 34c8-2 12-8 14-16M38 14c-8 2-12 8-14 16"/><path d="M34 8l6 6-8 2M14 40l-6-6 8-2"/>'
+};
+const GLYPH_OVERRIDE={
+ locksnow:()=>flake,
+ passfx:'<circle cx="13" cy="24" r="4.5" class="f"/><circle cx="24" cy="24" r="4.5" class="f"/><circle cx="35" cy="24" r="4.5" class="f"/>',
+ setbg:'<path d="M24 5c-9 0-17 6-17 15 0 6 5 10 11 10h2c2 0 3 1 3 3 0 3 2 5 5 5 7 0 13-7 13-16 0-10-7-17-17-17z"/><circle cx="16" cy="19" r="3" class="f"/><circle cx="25" cy="13" r="3" class="f"/><circle cx="34" cy="20" r="3" class="f"/>',
+ ttmod:'<path d="M20 8v22a6 6 0 1 1-4-5.6V13l18-4v17a6 6 0 1 1-4-5.6V13z"/>',
+ emoji:'<circle cx="24" cy="24" r="18"/><path d="M15 20h.1M33 20h.1M15 30c4 5 14 5 18 0"/>',
+ xenhtml:'<path d="M17 14l-8 10 8 10M31 14l8 10-8 10M27 10l-6 28"/>',
+ ccx:'<rect x="7" y="8" width="15" height="15" rx="5"/><rect x="26" y="8" width="15" height="15" rx="5"/><rect class="f" x="7" y="27" width="34" height="13" rx="5"/>'
+};
+const glyphFor=(k,cat)=>{const o=GLYPH_OVERRIDE[k];if(o)return typeof o==='function'?o():o;return GLYPH_BY_CAT[cat]||'<rect x="8" y="8" width="32" height="32" rx="10"/><path d="M16 24h16M24 16v16"/>'};
 const addT=(k,n,d,cat,c1,c2)=>{
   if(!TW.some(t=>t[0]===k))TW.push([k,n,d]);
-  CAT[k]=cat;AVC[k]=[c1,c2];
+  CAT[k]=cat;AVC[k]=[c1,c2];if(!GL[k])GL[k]=glyphFor(k,cat);
   if(window.__PM&&!window.__PM[k]){
     const AU=['Havoc Team','Sileo Team','Сообщество Sileo'];
     const h=k.split('').reduce((a,c)=>a+c.charCodeAt(0),0);
@@ -3644,7 +3765,7 @@ const addT=(k,n,d,cat,c1,c2)=>{
 addT('locksnow','LockPlus Pro','Снежная тема экрана блокировки: крупные часы, дата и падающие частицы','Экран блокировки','#dbeafe','#5b8bbd');
 addT('passfx','LockAnimations','Анимация ввода кода-пароля: пружинные точки и волна по клавишам','Экран блокировки','#a5f3fc','#0e7490');
 addT('setbg','SkinnySettings','Свой фон и акцент для приложения Настройки','Система','#c7d2fe','#4338ca');
-addT('ttmod','TikTok MOD','Твик для TikTok: добавляет иконку в лаунчер и при открытии показывает интерфейс с MOD-меню и гибкими настройками','Приложения','#25f4ee','#fe2c55');
+addT('ttmod','TikTok MOD','Твик для TikTok: открывает меню настроек skytok из Настроек лаунчера','Приложения','#25f4ee','#fe2c55');
 /* ---------- 100 популярных твиков Sileo для кастомизации (имитация) ---------- */
 const MORE_TW=[
 ['afont','A-Font','Системный шрифт и отдельный шрифт часов на экране блокировки','Шрифты','#f0abfc','#86198f'],
@@ -3749,6 +3870,7 @@ const MORE_TW=[
 ['colorflow','ColorFlow','Цвета интерфейса Музыки под обложку','Приложения','#f0abfc','#86198f']
 ];
 MORE_TW.forEach(t=>addT(t[0],t[1],t[2],t[3],t[4],t[5]));
+TW.forEach(t=>{if(!GL[t[0]])GL[t[0]]=glyphFor(t[0],CAT[t[0]]||'Система')});
 /* настройки шрифтовых твиков */
 TS.afont=[Fp('f','Системный шрифт'),Fp('clk','Шрифт часов',0),Sw('b','Полужирный')];
 TS.wdbfont=[Fp('f','Шрифт')];
@@ -3794,12 +3916,6 @@ const defaults=()=>{
 function injectTT(){
   const g=q('#grid');if(!g)return;
   const old=g.querySelector('.ic[data-tt]');if(old)old.remove();
-  if(!S.t.ttmod)return;
-  const b=document.createElement('button');b.className='ic';b.dataset.tt='1';
-  const i=document.createElement('i');i.style.setProperty('--c','#fe2c55');i.innerHTML=`<img src="${TT_ICON}" alt="">`;
-  b.append(i,'TikTok');
-  b.onclick=()=>{const r=i.getBoundingClientRect(),P=q('#ph').getBoundingClientRect();const app=q('#app');if(app)app.style.transformOrigin=`${r.left-P.left+30}px ${r.top-P.top+30}px`;open_('tiktok','TikTok')};
-  g.append(b);
 }
 
 /* ---------- значки уведомлений на иконках ---------- */

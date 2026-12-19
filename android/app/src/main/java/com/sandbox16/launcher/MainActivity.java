@@ -3,13 +3,19 @@ package com.sandbox16.launcher;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Color;
+import android.content.IntentFilter;
+import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.Base64;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -17,10 +23,119 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
 public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_REQ = 1001;
+    private final Map<String, String> iconCache = new HashMap<>();
+
+    /** Мост между лаунчером и Android: список приложений, значки, запуск, заряд. */
+    private class Bridge {
+        @JavascriptInterface
+        public String apps() {
+            JSONArray arr = new JSONArray();
+            try {
+                Intent main = new Intent(Intent.ACTION_MAIN, null);
+                main.addCategory(Intent.CATEGORY_LAUNCHER);
+                List<ResolveInfo> list = getPackageManager().queryIntentActivities(main, 0);
+                Set<String> seen = new HashSet<>();
+                List<ResolveInfo> filtered = new ArrayList<>();
+                for (ResolveInfo ri : list) {
+                    if (ri.activityInfo == null) continue;
+                    String pkg = ri.activityInfo.packageName;
+                    if (pkg.equals(getPackageName())) continue;
+                    if (!seen.add(pkg)) continue;
+                    filtered.add(ri);
+                }
+                Collections.sort(filtered, new Comparator<ResolveInfo>() {
+                    @Override
+                    public int compare(ResolveInfo a, ResolveInfo b) {
+                        CharSequence la = a.loadLabel(getPackageManager());
+                        CharSequence lb = b.loadLabel(getPackageManager());
+                        return String.valueOf(la).compareToIgnoreCase(String.valueOf(lb));
+                    }
+                });
+                for (ResolveInfo ri : filtered) {
+                    JSONObject o = new JSONObject();
+                    o.put("n", String.valueOf(ri.loadLabel(getPackageManager())));
+                    o.put("p", ri.activityInfo.packageName);
+                    arr.put(o);
+                }
+            } catch (Exception ignored) {
+            }
+            return arr.toString();
+        }
+
+        @JavascriptInterface
+        public String icon(String pkg) {
+            synchronized (iconCache) {
+                String c = iconCache.get(pkg);
+                if (c != null) return c;
+            }
+            String uri = "";
+            try {
+                Drawable d = getPackageManager().getApplicationIcon(pkg);
+                int size = 144;
+                Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+                Canvas canvas = new Canvas(bmp);
+                d.setBounds(0, 0, size, size);
+                d.draw(canvas);
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
+                uri = "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+                bmp.recycle();
+            } catch (Exception ignored) {
+            }
+            synchronized (iconCache) {
+                iconCache.put(pkg, uri);
+            }
+            return uri;
+        }
+
+        @JavascriptInterface
+        public void launch(final String pkg) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+                        if (i != null) {
+                            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+                            startActivity(i);
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public int battery() {
+            try {
+                Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                if (b == null) return 100;
+                int level = b.getIntExtra("level", -1);
+                int scale = b.getIntExtra("scale", 100);
+                if (level < 0 || scale <= 0) return 100;
+                return Math.max(0, Math.min(100, Math.round(level * 100f / scale)));
+            } catch (Exception e) {
+                return 100;
+            }
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -28,8 +143,8 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         Window w = getWindow();
         w.addFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS);
-        w.setStatusBarColor(Color.TRANSPARENT);
-        w.setNavigationBarColor(Color.TRANSPARENT);
+        w.setStatusBarColor(android.graphics.Color.TRANSPARENT);
+        w.setNavigationBarColor(android.graphics.Color.TRANSPARENT);
         if (Build.VERSION.SDK_INT >= 28) {
             w.getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         }
@@ -40,7 +155,7 @@ public class MainActivity extends Activity {
 
         FrameLayout root = new FrameLayout(this);
         web = new WebView(this);
-        web.setBackgroundColor(Color.BLACK);
+        web.setBackgroundColor(android.graphics.Color.BLACK);
         root.addView(web, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         setContentView(root);
@@ -59,6 +174,7 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);
         if (Build.VERSION.SDK_INT >= 26) s.setSafeBrowsingEnabled(false);
 
+        web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -75,6 +191,14 @@ public class MainActivity extends Activity {
             }
         });
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (web != null) {
+            web.evaluateJavascript("window.onHome&&window.onHome()", null);
+        }
     }
 
     @Override
@@ -95,8 +219,16 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+        if (web != null) {
+            web.evaluateJavascript("(function(){try{if(window.onBack){window.onBack();return true;}}catch(e){}return false;})()", new ValueCallback<String>() {
+                @Override
+                public void onReceiveValue(String value) {
+                    if (!"true".equals(value)) moveTaskToBack(true);
+                }
+            });
+        } else {
+            super.onBackPressed();
+        }
     }
 
     @Override

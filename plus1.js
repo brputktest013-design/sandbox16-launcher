@@ -82,9 +82,7 @@ const buildCC=()=>{
   h+=tile('focus',CI.focus,S.focus>0);
   h+=tile('lpm',CI.lpm,!!S.lpm);
   if(opt('f',true))h+=tile('flash',CI.flash,flashOn);
-  h+=tile('timer',CI.timer,!!end);
   h+=tile('calc',CI.calc,false);
-  h+=tile('cam',CI.cam,false);
   h+=tile('dark',CI.dark,!!S.sys?.dark);
   if(opt('n',true))h+=tile('night',CI.night,!!S.t.night);
   if(opt('k',true))h+=tile('lock',CI.lock,false);
@@ -105,9 +103,7 @@ const buildCC=()=>{
     else if(k=='focus'){S.focus=((S.focus||0)+1)%FOC.length;save();showF();buildCC()}
     else if(k=='lpm'){S.lpm=!S.lpm;save();document.body.classList.toggle('lpm',!!S.lpm);buildCC()}
     else if(k=='flash'){closeCC();q('#torch').style.display='block'}
-    else if(k=='timer'){closeCC();open_('timer','Таймер')}
     else if(k=='calc'){closeCC();open_('calc','Калькулятор')}
-    else if(k=='cam'){closeCC();open_('more','Камера')}
     else if(k=='dark'){S.sys.dark=!S.sys.dark;save();apply()}
     else if(k=='night'){S.t.night=!S.t.night;save();apply()}
     else if(k=='lock'){closeCC();home();lock.classList.remove('off')}

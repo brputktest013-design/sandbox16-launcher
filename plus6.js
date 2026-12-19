@@ -52,8 +52,10 @@ const ntsEl=q('#nts');
 let ncRendering=false;
 function appIcon(name){
   try{
+    if(S.info&&S.info[name]&&S.info[name].icon)return `<img src="${S.info[name].icon}" alt="">`;
     if(/TrollStore/i.test(name)){const m=/src="([^"]+)"/.exec(APPS.ame[1]||'');if(m)return `<img src="${m[1]}" alt="">`}
     if(/Силео|Sileo/i.test(name))return APPS.store[1]||'С';
+    if(/TikTok/i.test(name))return '♪';
   }catch(e){}
   return esc((name||'?').trim().charAt(0).toUpperCase());
 }

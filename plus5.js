@@ -10,6 +10,7 @@ const IMG=n=>'<img src="'+IC[n]+'" alt="">';
 const TS_SVG=IMG('trollstore');
 if(typeof APPS!=='undefined'){APPS.ame[1]=IMG('trollstore');APPS.ame[2]='#fff'}
 const GEM='<svg viewBox="0 0 40 40"><path fill="#e9d5ff" d="M20 2 34 13 20 38 6 13Z"/><path fill="#a855f7" d="M20 2 26 14 20 38 14 14Z"/></svg>';
+const GEM_URI='data:image/svg+xml,'+encodeURIComponent(GEM.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"'));
 const I={
 home:'<svg viewBox="0 0 24 24"><path d="M3.5 11.2 12 3.6l8.5 7.6M5.8 9.8V20h12.4V9.8M9.8 20v-5.6h4.4V20"/></svg>',
 shield:'<svg viewBox="0 0 24 24"><path d="M12 3 19 6v5.5c0 4.4-3 7.9-7 9.5-4-1.6-7-5.1-7-9.5V6z"/><path d="M9 12.2l2.1 2.1L15 10"/></svg>',
@@ -203,6 +204,7 @@ function viewExp(){
 }
 
 const IPA_APPS=[
+ {n:'Аметист',bid:'com.amethyst.jb',d:'Бескорневой джейлбрейк с установкой Sileo для iOS 16.0–16.6.1',img:GEM_URI,jb:'amethyst'},
  {n:'Dopamine',bid:'com.opa334.dopamine',d:'Джейлбрейк для iOS 15.0–16.6.1 на базе kfd. Открывается как настоящее приложение',img:IC.dopamine,jb:'dopamine'},
  {n:'Fugu15',bid:'com.opa334.fugu15',d:'Rootless-джейлбрейк с обходом PPL для iOS 15.0–15.4.1',img:IC.fugu15,jb:'fugu15'},
  {n:'palera1n',bid:'com.palera1n.palera1n',d:'Джейлбрейк на checkm8 для iPhone 8, 8 Plus и X',img:IC.palera1n,jb:'palera1n'},
@@ -264,11 +266,21 @@ function viewMethod(id){
   if(!on){
     if(!ok){
       h+=`<button class="ts-run rblock" data-rbgo="1">${I.rb}Доступ через откат iOS</button>`;
-      h+=`<div class="ts-foot" style="padding-top:10px">${m.name} не поддерживает ${cur.v}. Откройте вкладку «Откат», выберите ${m.fw[0]} и запустите метод снова.</div>`;
+      h+=`<div class="ts-foot" style="padding-top:10px">${m.name} не поддерживает ${cur.v}. Откройте вкладку «Откат», выберите ${m.fw[0]} и установите приложение заново.</div>`;
     }else{
-      const blocked=!!act;
-      h+=`<button class="ts-run${blocked?' dim':''}" data-jb="${m.id}">${blocked?I.shield:'<svg viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H11l-1 8L19.5 10H13z"/></svg>'}${blocked?'Сначала удалите активный джейлбрейк':'Запустить джейлбрейк'}</button>`;
-      if(blocked)h+=`<div class="ts-foot" style="padding-top:10px">Сейчас активен «${byId(act).name}». Два джейлбрейка одновременно не ставятся — удалите текущий, чтобы выбрать другой.</div>`;
+      const blocked=!!act,idx=IPA_APPS.findIndex(a=>a.jb===m.id),nm=idx>=0?ipaName(IPA_APPS[idx].n):'',inst=idx>=0&&(S.apps||[]).includes(nm);
+      if(blocked){
+        h+=`<button class="ts-run dim" disabled>${I.shield}Сначала удалите активный джейлбрейк</button>`;
+        h+=`<div class="ts-foot" style="padding-top:10px">Сейчас активен «${byId(act).name}». Два джейлбрейка одновременно не ставятся — удалите текущий, чтобы выбрать другой.</div>`;
+      }else if(idx>=0&&!inst){
+        h+=`<button class="ts-run" data-ipajb="${idx}">${I.download}Установить приложение на экран «Домой»</button>`;
+        h+=`<div class="ts-foot" style="padding-top:10px">Сначала приложение ${m.name} устанавливается на экран «Домой». Затем откройте его значок и запустите джейлбрейк из приложения — с журналом этапов и перезагрузкой SpringBoard, как в оригинале.</div>`;
+      }else if(idx>=0&&inst){
+        h+=`<button class="ts-run" data-gohome="1">${I.lockOpen}Открыть «${m.name}» на экране «Домой»</button>`;
+        h+=`<div class="ts-foot" style="padding-top:10px">Приложение уже установлено на экране «Домой». Откройте его значок и запустите джейлбрейк — с журналом этапов и перезагрузкой SpringBoard, как в оригинале.</div>`;
+      }else{
+        h+=`<button class="ts-run" data-jb="${m.id}">${I.bolt}Запустить джейлбрейк</button>`;
+      }
     }
   }else{
     h+=`<div class="ts-grid"><button class="ts-act" data-respring="1">${I.refresh}<b>Перезапустить SpringBoard</b></button>`;
@@ -499,6 +511,8 @@ function bindView(B){
   v.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{view=null;renderView(B);B.scrollTop=0});
   v.querySelectorAll('[data-about]').forEach(b=>b.onclick=()=>aboutSheet(B));
   v.querySelectorAll('[data-ipa]').forEach(b=>b.onclick=()=>installIpa(B,+b.dataset.ipa));
+  v.querySelectorAll('[data-ipajb]').forEach(b=>b.onclick=()=>installIpa(B,+b.dataset.ipajb));
+  v.querySelectorAll('[data-gohome]').forEach(b=>b.onclick=()=>{const m=view?byId(view):null;home();setTimeout(()=>toast(m?'Откройте «'+m.name+'» на экране «Домой»':'Откройте приложение на экране «Домой»'),260)});
   v.querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>askRollback(B,b.dataset.rb));
   v.querySelectorAll('[data-rbgo]').forEach(b=>b.onclick=()=>{tab='rb';view=null;syncTabs(B);renderView(B);B.scrollTop=0});
   const jb=v.querySelector('[data-jb]');
@@ -532,6 +546,7 @@ amethyst=()=>{
 };
 window.__tsVersion=()=>({v:curFW().v,b:curFW().b,rolled:rolled()});
 window.__tsToast=m=>toast(m);
+window.__jbIcon=id=>IC[id]||null;
 window.__tsTab=k=>{const B=q('#body');if(!B)return;tab=k;view=null;render(B)};
 window.__tsAppData=id=>{
   const m=byId(id);if(!m)return null;

@@ -31,9 +31,10 @@ const I={
  selOn:'<svg class="on" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.3 12.4 3.1 3.1 6.3-6.7" fill="none" stroke="#3a3a3c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 const helixHTML=Array.from({length:10},(_,i)=>`<i class="t" style="left:${i*3}px;animation-delay:${(i*0.1).toFixed(1)}s"></i><i class="b" style="left:${i*3}px;animation-delay:${(i*0.1).toFixed(1)}s"></i>`).join('');
-const JB_NAMES={Dopamine:'dopamine',Fugu15:'fugu15',palera1n:'palera1n',Serotonin:'serotonin',Bootstrap:'bootstrap',unc0ver:'unc0ver',Taurine:'taurine',checkra1n:'checkra1n'};
+const JB_NAMES={'Аметист':'amethyst',Dopamine:'dopamine',Fugu15:'fugu15',palera1n:'palera1n',Serotonin:'serotonin',Bootstrap:'bootstrap',unc0ver:'unc0ver',Taurine:'taurine',checkra1n:'checkra1n'};
 const jbName=n=>String(n||'').slice(0,12);
-const toast=m=>window.__tsToast?window.__tsToast(m):note('Джейлбрейк',m);
+let curJbName='';
+const toast=m=>note(curJbName||'Джейлбрейк',m);
 const appIcon=name=>{const info=S.info&&S.info[name];return info&&info.icon?`<img src="${info.icon}" alt="">`:''};
 let appJob=0;
 
@@ -42,6 +43,7 @@ const DOP_THEMES=[['green','Dopamine'],['ellekit','ElleKit'],['blue','Deep Blue 
 const MENU_COL={green:'rgba(63,63,63,.447)',ellekit:'rgba(97,12,113,.247)',blue:'rgba(12,37,113,.247)',red:'rgba(86,8,8,.373)',purple:'rgba(21,12,113,.31)'};
 const WIN_COL={green:'rgba(76,76,76,.6)',ellekit:'rgba(9,4,10,.376)',blue:'rgba(5,5,10,.376)',red:'rgba(10,4,4,.376)',purple:'rgba(8,4,10,.376)'};
 const APPCFG={
+ amethyst:{bg:'radial-gradient(90% 55% at 50% 0%,#7c3aed66,transparent 68%),linear-gradient(180deg,#12081f,#05020a)',go:'linear-gradient(135deg,#7c3aed,#a855f7)',goInk:'#fff',btn:'Джейлбрейк'},
  fugu15:{bg:'radial-gradient(95% 55% at 82% 0%,#3b82f666,transparent 64%),linear-gradient(180deg,#0a1026,#04060f)',go:'linear-gradient(135deg,#2563eb,#4338ca)',goInk:'#fff',btn:'Джейлбрейк'},
  palera1n:{light:true,bg:'linear-gradient(180deg,#f7f7fb 0%,#e9e9f0 100%)',go:'#0a84ff',goInk:'#fff',btn:'Запустить'},
  serotonin:{bg:'radial-gradient(85% 50% at 50% 0%,#4b556366,transparent 70%),linear-gradient(180deg,#12151c,#050608)',go:'linear-gradient(135deg,#374151,#111827)',goInk:'#fff',btn:'Джейлбрейк'},
@@ -88,7 +90,7 @@ function respringWithFade(msg){
 function renderMain(name,keepRetry){
   const id=JB_NAMES[name],d=window.__tsAppData(id);if(!d)return;
   const app=q('#app'),B=q('#body');if(!B)return;
-  ++appJob;
+  ++appJob;curJbName=name;
   if(!keepRetry)window.__jbRetry=false;
   app.dataset.a='ame';app.classList.add('jbapp-on');
   const bar=q('#bar');if(bar)bar.classList.remove('noind');
@@ -310,6 +312,7 @@ function buildLines(name,d,isDop){
 
 function renderRun(name,retry){
   const id=JB_NAMES[name],d=window.__tsAppData(id);if(!d)return;
+  if(id==='checkra1n'){renderCrRun(name,retry);return}
   const isDop=id==='dopamine',p=isDop?dopPrefs():null,cfg=isDop?null:(APPCFG[id]||{});
   const app=q('#app'),B=q('#body');if(!B)return;
   const my=++appJob;
@@ -399,6 +402,56 @@ function renderRun(name,retry){
   }else startLog();
 }
 
+/* ---------- checkra1n: экран с яблоком, терминалом и логами ---------- */
+function renderCrRun(name,retry){
+  const d=window.__tsAppData('checkra1n');if(!d)return;
+  const app=q('#app'),B=q('#body');if(!B)return;
+  const my=++appJob;curJbName=name;
+  app.dataset.a='ame';app.classList.add('jbapp-on');
+  const bar=q('#bar');if(bar)bar.classList.add('noind');
+  const img=appIcon(name)||d.ico||'';
+  const steps=[
+   '[checkra1n] checkra1n 0.12.4 · imitation · iPhone 8 (A11)',
+   '[checkra1n] '+d.cur.v+' ('+d.cur.b+') · checkm8',
+   '[checkra1n] waiting for device in DFU mode...',
+   '[checkra1n] usb: checkm8 device found (cpID 0x8015)',
+   '[checkra1n] sending pongoOS...',
+   '[checkra1n] pongoOS booted · booting kernel',
+   '[checkra1n] mounting rootfs read-write...',
+   '[checkra1n] installing bootstrap and Procursus...',
+   '[checkra1n] installing Cydia and Sileo...',
+   '[checkra1n] injecting loaderd / ellekit...',
+   '[checkra1n] all done · rebooting userspace...'
+  ];
+  B.innerHTML=`<div class="cr-run" id="crRun">
+    <div class="cr-top">${img?`<span class="cr-ava">${img}</span>`:''}<div><b>checkra1n</b><small>v${esc(d.ver)} · iPhone 8 (имитация)</small></div><span class="cr-pct" id="crPct">0%</span></div>
+    <div class="cr-applewrap">${APPLE}</div>
+    <div class="cr-term" id="crTerm"></div>
+    <div class="cr-bar"><i id="crBar"></i></div>
+    <div class="cr-foot">checkra1n · имитация · реальный iPhone не изменяется</div>
+    <div class="jbd-fade"></div>
+  </div>`;
+  B.scrollTop=0;
+  const term=B.querySelector('#crTerm'),barEl=B.querySelector('#crBar'),pct=B.querySelector('#crPct'),logEl=B.querySelector('#crRun');
+  let i=0;
+  const step=()=>{
+    if(my!==appJob||!logEl.isConnected)return;
+    if(i>=steps.length){
+      pct.textContent='100%';barEl.style.width='100%';
+      const f=B.querySelector('.jbd-fade');if(f)f.classList.add('on');
+      setTimeout(()=>{
+        if(my!==appJob)return;
+        respring(()=>{S.jb=true;S.jbn='checkra1n';S.safe=false;S.tsave=null;save();setTimeout(()=>toast('checkra1n: джейлбрейк активирован · Sileo установлен'),900)});
+      },650);
+      return;
+    }
+    const line=document.createElement('div');line.className='cr-line'+(i===steps.length-1?' ok':'');line.textContent=steps[i];term.append(line);term.scrollTop=term.scrollHeight;
+    i++;const p=Math.round(i/steps.length*100);pct.textContent=p+'%';barEl.style.width=p+'%';
+    setTimeout(step,i===1?260:480+Math.random()*240);
+  };
+  setTimeout(step,350);
+}
+
 /* ---------- ошибка: экран как DOLogCrashViewController ---------- */
 function renderErr(name,o){
   const id=JB_NAMES[name],d=window.__tsAppData(id)||{name:name,ver:'',cur:{v:'',b:''},support:''};
@@ -434,8 +487,10 @@ open_=(id,name)=>{
   if(id==='x'&&S.apps&&S.apps.includes(nm)&&JB_NAMES[nm]){
     app.classList.add('jbapp-on');
     app.dataset.a='ame';
+    curJbName=name;
     renderMain(nm);
   }else{
+    curJbName='';
     app.classList.remove('jbapp-on');
     const bar=q('#bar');if(bar)bar.classList.remove('noind');
   }

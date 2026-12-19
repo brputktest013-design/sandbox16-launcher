@@ -214,7 +214,7 @@ const v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(v<0){const q=v*(1+GC.b);if(!a.drag){a.v
 for(const a of o){a.x=clamp(a.x,a.L,a.R);a.y=clamp(a.y,a.T,a.D);a.e.style.transform=`translate(${a.x-a.X}px,${a.y-a.Y}px)`;a.e.firstChild.style.rotate=cf('grav','rot')?a.an+'deg':''}
 gr=requestAnimationFrame(f)})()}
 let end=0,cur='';
-const APPS={notes:['Заметки','✎','#e6a100'],calc:['Калькулятор','±','#333'],timer:['Таймер','◔','#ff7a00'],light:['Фонарик','✦','#5856d6'],store:['Силео','▤','#7b3fe4'],sign:['Подпись','✓','#1f9d55'],set:['Настройки','⚙','#6b6b70']};
+const APPS={notes:['Заметки','✎','#e6a100'],calc:['Калькулятор','±','#333'],store:['Силео','▤','#7b3fe4'],set:['Настройки','⚙','#6b6b70']};
 function icons(){const g=$('#grid');g.innerHTML='';$('#dock').innerHTML='';
  [...Object.entries(APPS),...S.apps.map(n=>['x',[n,n[0]||'?','#0a84ff']])].forEach(([id,[n,s,c]])=>{const b=document.createElement('button');b.className='ic';const i=document.createElement('i');if(s.startsWith('<svg')||s.startsWith('<img'))i.innerHTML=s;else i.textContent=s;i.style.setProperty('--c',c);b.append(i,n);b.onclick=()=>{const r=i.getBoundingClientRect(),P=$('#ph').getBoundingClientRect();$('#app').style.transformOrigin=`${r.left-P.left+30}px ${r.top-P.top+30}px`;open_(id,n)};(['calc','notes','set','store'].includes(id)?$('#dock'):g).append(b)})}
 function apply(){const t=S.t;$('#ph').style.setProperty('--r',t.round?'50%':'22.5%');$('#grid').style.gridTemplateColumns=`repeat(${t.five?5:4},1fr)`;$('#isl').style.display=t.island?'block':'none';$('#ph').style.filter=t.night?'sepia(.45)':'';if(S.wall)$('#ph').style.backgroundImage=`url(${S.wall})`;TW.forEach(([k])=>$('#ph').classList.toggle('t-'+k,!!S.t[k]));snow();grav()}
@@ -290,7 +290,7 @@ let icon;if(best){const h=new DataView(await f.slice(best.o,best.o+30).arrayBuff
 $('#ipa').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#body').textContent='Читаю файл…';let r={n:0};try{r=await pkg(f)}catch(x){}const name=f.name.replace(/\.[^.]*$/,'').slice(0,12);S.apps.push(name);S.info={...S.info,[name]:{icon:r.icon,text:`${(f.size/1048576).toFixed(1)} МБ, файлов: ${r.n}`}};save();icons();grav();home()};
 const baseIcons=icons;icons=()=>{baseIcons();const a=[...$('#grid').children].slice(-S.apps.length);if(S.apps.length)a.forEach((b,i)=>{const p=S.info?.[S.apps[i]]?.icon;if(p){const q=b.firstChild;q.textContent='';q.style.background=`url(${p}) center/cover`}})};
 const base6=open_;open_=(id,name)=>{base6(id,name);if(id=='set')settings();if(id=='x')$('#body').textContent=(S.info?.[name]?.text||'')+'. Значок добавлен, но запустить APK или IPA браузер не может.'};
-if(!S.jb)S.t={};APPS.sign[0]='Импорт APK';
+if(!S.jb)S.t={};
 const icons0=icons;icons=()=>{icons0();if(!S.jb)[...$('#dock').children].forEach(b=>{if(b.lastChild.textContent=='Силео')b.remove()})};
 const pick=$('#ipa').onchange;$('#ipa').onchange=e=>{const f=e.target.files[0];if(f&&!/\.apk$/i.test(f.name)){$('#body').textContent='Нужен файл .apk';e.target.value='';return}pick(e)};
 const APPLE='<svg viewBox="0 0 100 118"><path d="M50 42C45.5 35 38 31 29.5 31C14 31 3 45 3 64C3 88 19 113 34 113C40.5 113 45 109.5 50 109.5C55 109.5 59.5 113 66 113C81 113 97 88 97 64C97 45 86 31 70.5 31C62 31 54.5 35 50 42Z"/><path d="M49 29C46 15 55 3 74 0C77 16 67 28 49 29Z"/></svg>';
@@ -303,7 +303,7 @@ go.onclick=()=>{if(!o.inj||!o.pm){log.textContent='Включите оба пу�
 const set0=settings;settings=page=>{set0(page);const M={'Мой телефон':['#8e8e93','👤'],'Обои':['#32ade6','▦'],'Экран':['#007aff','☀'],'Рабочий стол':['#5856d6','▤'],'Твики':['#9333ea','✦']};
 $('#body').querySelectorAll('.nav').forEach(r=>{const n=r.firstChild.firstChild.textContent;if(!S.jb&&(n=='Твики'||n=='Рабочий стол')){r.remove();return}if(M[n]){const i=document.createElement('i');i.className='si';i.style.background=M[n][0];i.textContent=M[n][1];r.prepend(i)}});
 if(!page){const q=document.createElement('input');q.placeholder='Поиск';q.style.cssText='width:100%;background:#e3e3e8;border-radius:10px;padding:8px 12px;margin-bottom:16px';q.oninput=()=>$('#body').querySelectorAll('.nav').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q.value.toLowerCase())?'':'none');$('#body').prepend(q)}};
-const base7=open_;open_=(id,name)=>{base7(id,name);if(id=='sign'){const B=$('#body');B.innerHTML='';B.append(row('Импорт APK','Добавит значок, но не запустит','Выбрать',()=>$('#ipa').click()));if(S.apps.length)B.append(row('Значки',S.apps.length+' шт.','Убрать',()=>{S.apps=[];save();icons();grav();open_(id,name)}))}};
+
 const set1=settings;let air=false;settings=page=>{if(page){set1(page);return}const B=$('#body');B.innerHTML='';$('#title').textContent='Настройки';
 const cell=(ic,c,n,v,fn)=>{const r=document.createElement('div');r.className='row nav';r.innerHTML=`<i class="si" style="background:${c}">${ic}</i><span>${n}</span><span class="val">${v}</span>`;r.onclick=fn||(()=>note(n,'Только имитация'));return r};
 const grp=a=>{const g=document.createElement('div');g.append(...a);B.append(g,Object.assign(document.createElement('div'),{className:'gap'}))},go=p=>()=>settings(p);
@@ -338,7 +338,7 @@ V.forEach(([ic,n,fn])=>{const b=document.createElement('button');b.innerHTML=`<i
 const pages=add('pages','div',hm,$('#wg')),p1=document.createElement('div'),p2=document.createElement('div');p1.className=p2.className='page';p1.append($('#wg'),$('#grid'));pages.append(p1,p2);
 const dots=add('dots','div',hm);dots.innerHTML='<b class="on">●</b><b>●</b>';pages.onscroll=()=>{const n=Math.round(pages.scrollLeft/pages.clientWidth);[...dots.children].forEach((d,i)=>d.classList.toggle('on',i==n))};
 const fd=add('fd','div',$('#ph'));fd.innerHTML='<h3>Утилиты</h3><div></div>';fd.onclick=()=>fd.classList.remove('on');
-const inF=['calc','timer','light','notes'];inF.forEach(id=>{const[n,s,c]=APPS[id],b=document.createElement('button');b.className='ic';b.innerHTML=`<i style="--c:${c}">${s}</i>${n}`;b.onclick=()=>open_(id,n);fd.lastChild.append(b)});
+const inF=['notes','calc'];inF.forEach(id=>{const[n,s,c]=APPS[id],b=document.createElement('button');b.className='ic';b.innerHTML=`<i style="--c:${c}">${s}</i>${n}`;b.onclick=()=>open_(id,n);fd.lastChild.append(b)});
 const folder=document.createElement('button');folder.className='ic';folder.style.cssText='margin:58px 0 0 14px';folder.innerHTML='<i class="mini" style="background:#ffffff40">'+inF.map(id=>`<u style="background:${APPS[id][2]}"></u>`).join('')+'</i>Утилиты';folder.onclick=e=>{e.stopPropagation();fd.classList.add('on')};p2.append(folder);
 const lock=$('#lock'),nl=document.createElement('div');nl.style.marginTop='30px';nl.innerHTML='<div class="ntf"><b>iPhone</b><br>Смахните вверх, чтобы открыть</div><div class="ntf"><b>TrollStore</b><br>Готов к запуску (имитация)</div>';nl.onclick=()=>nl.remove();lock.append(nl);
 const cam=document.createElement('input');cam.type='file';cam.accept='image/*';cam.setAttribute('capture','environment');
@@ -590,7 +590,7 @@ Object.assign(RUN,{
 'Журнал':B=>list(B,'jr','Что было сегодня'),
 'Дом':B=>{['Свет','Чайник','Кондиционер'].forEach(n=>{const k='h'+n,r=row(n,'Виртуальное устройство',n,()=>{S[k]=!S[k];save();r.lastChild.classList.toggle('on',S[k])});r.lastChild.className='sw'+(S[k]?' on':'');B.append(r)})},
 'Команды':B=>{B.append(row('Фонарик','Белый экран','Пуск',()=>$('#torch').style.display='block'),row('Заблокировать','Экран блокировки','Пуск',()=>{home();lock.classList.remove('off')}),row('Таймер','5 минут','Пуск',()=>{end=Date.now()+3e5;note('Таймер','5 минут')}))},
-'Магазин':B=>{if(S.jb)B.append(row('Твики','Открыть Силео','Открыть',()=>open_('store','Силео')));B.append(row('Импорт APK','Добавит значок','Открыть',()=>open_('sign','Импорт APK')))},
+'Магазин':B=>{if(S.jb)B.append(row('Твики','Открыть Силео','Открыть',()=>open_('store','Силео')))},
 'Пароли':B=>{const o=bigT(B);const gen=()=>{const a='abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#%';o.textContent=[...crypto.getRandomValues(new Uint32Array(16))].map(n=>a[n%a.length]).join('')};btn(B,'Новый пароль',gen);btn(B,'Копировать',()=>navigator.clipboard?.writeText(o.textContent).then(()=>note('Пароли','Скопировано')).catch(()=>{}));gen()},
 'Доска':B=>{const c=el('canvas',B,{width:340,height:460}),x=c.getContext('2d');c.style.cssText='width:100%;background:#fff;border-radius:14px;touch-action:none';x.lineWidth=3;x.lineCap='round';let p;const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);p=at(e)};c.onpointermove=e=>{if(!p)return;const q=at(e);x.beginPath();x.moveTo(...p);x.lineTo(...q);x.stroke();p=q};c.onpointerup=()=>p=null;btn(B,'Очистить',()=>x.clearRect(0,0,c.width,c.height))},
 'Советы':B=>['Свайпните влево или вправо, чтобы листать столы','Свайп вниз от строки состояния открывает пункт управления','Твики берутся в Силео после джейлбрейка'].forEach(t=>el('p',B,{textContent:t}).style.marginBottom='14px')});
@@ -750,7 +750,8 @@ const srch=()=>{pg.innerHTML='';const q=inp(pg,'Поиск пакетов'),w=el
 const lw=el('div',null,{className:'lw'});$('#big').after(lw);
 const ring=(v,t,c)=>`<div class="lc"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" fill="none" stroke="#ffffff40" stroke-width="4"/><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-dasharray="${v*1.13} 113" transform="rotate(-90 22 22)"/></svg><b>${t}</b></div>`;
 const drawLW=()=>{const n=new Date(),l=bat?Math.round(bat.level*100):bl,r=(S.rem||[])[0];lw.innerHTML=ring(l,l,'#fff')+ring(n.getHours()/24*100,n.getDate(),'#ffd60a')+`<div class="lr"><small>Напоминание</small><b>${r?r.slice(0,22):'Дел нет'}</b></div>`};drawLW();setInterval(drawLW,5000);
-note=(a,b)=>{nt.innerHTML='<i></i><div><b></b><span></span></div>';nt.querySelector('b').textContent=a;nt.querySelector('span').textContent=b;nt.classList.add('on');clearTimeout(nto);nto=setTimeout(()=>nt.classList.remove('on'),(S.sys?.bt?[1.8,3.5,6][S.sys.bt]:2.6)*1000);log=[[a,b],...log].slice(0,20)};
+const notifIconFor=a=>{try{if(/TrollStore/i.test(a))return{html:APPS.ame[1],bg:'#fff'};if(/Силео|Sileo/i.test(a))return{html:APPS.store[1],bg:'linear-gradient(145deg,#ff8a3d,#d9246b)'};if(S.info&&S.info[a]&&S.info[a].icon)return{html:`<img src="${S.info[a].icon}" alt="">`,bg:'#fff'};const jb={'Аметист':'amethyst','Dopamine':'dopamine','Fugu15':'fugu15','palera1n':'palera1n','Serotonin':'serotonin','Bootstrap':'bootstrap','unc0ver':'unc0ver','Taurine':'taurine','checkra1n':'checkra1n'};if(jb[a]&&typeof window.__jbIcon==='function'){const u=window.__jbIcon(jb[a]);if(u)return{html:`<img src="${u}" alt="">`,bg:'#fff'}}}catch(e){}return{html:'',bg:''}};
+note=(a,b)=>{const ic=notifIconFor(a);nt.innerHTML='<i></i><div><b></b><span></span></div>';const ni=nt.querySelector('i');if(ic.html){ni.innerHTML=ic.html;ni.style.background=ic.bg||'#fff'}else{ni.style.background='';ni.textContent=(a||'?').trim().charAt(0).toUpperCase()}nt.querySelector('b').textContent=a;nt.querySelector('span').textContent=b;nt.classList.add('on');clearTimeout(nto);nto=setTimeout(()=>nt.classList.remove('on'),(S.sys?.bt?[1.8,3.5,6][S.sys.bt]:2.6)*1000);log=[[a,b],...log].slice(0,20)};
 /* ---------- часы и шрифты по образцу настоящих твиков ---------- */
 const FNX=[['Системный',''],['Nunito','"Nunito",sans-serif'],['Poppins','"Poppins",sans-serif'],['Montserrat','"Montserrat",sans-serif'],['Raleway','"Raleway",sans-serif'],['Rubik','"Rubik",sans-serif'],['Comfortaa','"Comfortaa",cursive'],['Righteous','"Righteous",sans-serif'],['Orbitron','"Orbitron",sans-serif'],['Oswald','"Oswald",sans-serif'],['Bebas Neue','"Bebas Neue",sans-serif'],['Anton','"Anton",sans-serif'],['Playfair Display','"Playfair Display",serif'],['Merriweather','"Merriweather",serif'],['Lobster','"Lobster",cursive'],['Pacifico','"Pacifico",cursive'],['Caveat','"Caveat",cursive'],['Dancing Script','"Dancing Script",cursive'],['Roboto Mono','"Roboto Mono",monospace']];
 const FNN=FNX.map(f=>f[0]),ffx=i=>FNX[i]?.[1]||'';
@@ -909,11 +910,15 @@ const homeW=home;home=()=>{const was=app.classList.contains('on');homeW();if(was
 new MutationObserver(()=>{if(lock.classList.contains('off'))setTimeout(wave,60)}).observe(lock,{attributes:true,attributeFilter:['class']});
 dock.querySelectorAll?0:0;$('#dock').addEventListener('pointerdown',e=>{const b=e.target.closest('.ic');if(b)b.firstChild.animate([{transform:'scale(.86)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:420,easing:springE})});
 /* режим Android-лаунчера */
-if(window.Android){MORE.length=0;folder.remove();[...grids].forEach(g=>g.innerHTML='');p4.remove();dots.querySelectorAll('b').forEach((b,i)=>i>1&&b.remove());
-const L=JSON.parse(Android.apps()),per=24;let host=grids;L.forEach((a,i)=>{const pi=Math.floor(i/per);while(!host[pi]){const pg=el('div',pages,{className:'page'});const g=el('div',pg,{className:'xg'});host.push(g);el('b',dots,{textContent:'●'})}
-const b=el('button',host[pi],{className:'ic',onclick:()=>Android.launch(a.p)});b.innerHTML=`<i><img alt=""></i>${a.n}`;b.querySelector('i').style.background='none';b.dataset.p=a.p;setTimeout(()=>{b.querySelector('img').src=Android.icon(a.p)},i*8)});
+MORE.length=0;if(folder.parentNode)folder.remove();if(fd.parentNode)fd.remove();[...grids].forEach(g=>g.innerHTML='');if(p4.parentNode)p4.remove();
+if(window.Android){
+const L=JSON.parse(Android.apps()),per=24;const host=grids;
+L.forEach((a,i)=>{const pi=Math.floor(i/per);while(!host[pi]){const pg=el('div',pages,{className:'page'});const g=el('div',pg,{className:'xg'});host.push(g)}
+const b=el('button',host[pi],{className:'ic',onclick:()=>Android.launch(a.p)});b.innerHTML=`<i><img alt=""></i>${a.n}`;b.querySelector('i').style.background='none';b.dataset.p=a.p;setTimeout(()=>{const im=b.querySelector('img');if(im)im.src=Android.icon(a.p)},i*8)});
+while(host.length&&!host[host.length-1].children.length){const g=host.pop();if(g.parentNode&&g.parentNode.parentNode===pages)pages.removeChild(g.parentNode)}
+dots.innerHTML=Array.from({length:Math.max(1,pages.children.length)},(_,i)=>`<b${i?'':' class="on"'}>●</b>`).join('');
 document.querySelectorAll('.ic img').forEach(i=>i.style.cssText='width:100%;height:100%;border-radius:22.5%');
 window.onBack=()=>{if(spot.style.display=='block')spot.style.display='none';else if(app.classList.contains('on'))home();else pages.scrollTo({left:0,behavior:'smooth'})};window.onHome=()=>{home();spot.style.display='none';pages.scrollTo({left:0,behavior:'smooth'})};
-$('#grid').innerHTML+='';if(Android.battery)setInterval(()=>{bl=Android.battery();},20000)}
+$('#grid').innerHTML+='';if(Android.battery)setInterval(()=>{bl=Android.battery();},20000)}else{grids.length=0;if(p2.parentNode)p2.remove();if(p3.parentNode)p3.remove();dots.style.display='none'}
 onresize=snow;icons();apply();tick();setInterval(tick,500);
 </script></body></html>

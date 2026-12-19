@@ -7,9 +7,35 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 const ui=()=>{S.ui=Object.assign({bg:'auto',acc:'#007aff',badge:'auto',badges:true,lockname:''},S.ui||{});if(!['auto','dark','grad','snow'].includes(S.ui.bg))S.ui.bg='auto';return S.ui};
 
 /* ---------- новые твики в каталоге Sileo ---------- */
+const GLYPH_BY_CAT={
+ 'Шрифты':'<text x="24" y="33" text-anchor="middle" font-size="25" font-weight="800" font-family="Inter,Arial,sans-serif" fill="#fff" stroke="none">Aa</text>',
+ 'Экран блокировки':'<rect x="10" y="6" width="28" height="36" rx="6"/><path d="M24 13v11l6 4"/><circle cx="24" cy="24" r="14" opacity=".35"/>',
+ 'Строка состояния':'<path d="M6 11h36"/><path d="M6 24h25"/><path d="M6 37h31"/><circle cx="39" cy="24" r="4" class="f"/>',
+ 'Рабочий стол':'<rect x="7" y="7" width="14" height="14" rx="4"/><rect x="27" y="7" width="14" height="14" rx="4"/><rect x="7" y="27" width="14" height="14" rx="4"/><rect class="f" x="27" y="27" width="14" height="14" rx="4"/>',
+ 'Пункт управления':'<rect x="7" y="8" width="34" height="12" rx="6"/><circle cx="36" cy="14" r="3.5" class="f"/><rect x="7" y="28" width="34" height="12" rx="6"/><circle cx="12" cy="34" r="3.5" class="f"/>',
+ 'Уведомления':'<path d="M12 34V22a12 12 0 0 1 24 0v12l4 4H8z"/><path d="M19 40a5 5 0 0 0 10 0"/>',
+ 'Клавиатура':'<rect x="5" y="12" width="38" height="24" rx="6"/><path d="M12 20h.1M20 20h.1M28 20h.1M36 20h.1M12 28h24"/>',
+ 'Система':'<circle cx="24" cy="24" r="7"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M37.4 10.6l-4.2 4.2M14.8 33.2l-4.2 4.2"/>',
+ 'Приложения':'<rect x="7" y="7" width="15" height="15" rx="4"/><rect x="26" y="7" width="15" height="15" rx="4"/><rect x="7" y="26" width="15" height="15" rx="4"/><rect x="26" y="26" width="15" height="15" rx="4"/>',
+ 'Обои':'<rect x="5" y="9" width="38" height="30" rx="6"/><circle cx="16" cy="19" r="4"/><path d="M8 34l11-11 8 8 6-6 9 9"/>',
+ 'Темы':'<path d="M24 6a18 18 0 1 0 0 36c3 0 4-2 4-4s-1-3-1-5 2-4 5-4h3c3 0 5-2 5-5 0-10-8-18-16-18z"/><circle cx="15" cy="20" r="2" class="f"/><circle cx="22" cy="13" r="2" class="f"/><circle cx="31" cy="16" r="2" class="f"/>',
+ 'Док':'<rect x="6" y="26" width="36" height="15" rx="6"/><rect class="f" x="11" y="30" width="7" height="7" rx="2"/><rect x="20" y="30" width="7" height="7" rx="2"/><rect x="29" y="30" width="7" height="7" rx="2"/><path d="M15 10v10M24 7v13M33 10v10"/>',
+ 'Значки':'<rect x="8" y="8" width="32" height="32" rx="10"/><circle cx="24" cy="24" r="7" class="f"/>',
+ 'Анимации':'<path d="M10 34c8-2 12-8 14-16M38 14c-8 2-12 8-14 16"/><path d="M34 8l6 6-8 2M14 40l-6-6 8-2"/>'
+};
+const GLYPH_OVERRIDE={
+ locksnow:()=>flake,
+ passfx:'<circle cx="13" cy="24" r="4.5" class="f"/><circle cx="24" cy="24" r="4.5" class="f"/><circle cx="35" cy="24" r="4.5" class="f"/>',
+ setbg:'<path d="M24 5c-9 0-17 6-17 15 0 6 5 10 11 10h2c2 0 3 1 3 3 0 3 2 5 5 5 7 0 13-7 13-16 0-10-7-17-17-17z"/><circle cx="16" cy="19" r="3" class="f"/><circle cx="25" cy="13" r="3" class="f"/><circle cx="34" cy="20" r="3" class="f"/>',
+ ttmod:'<path d="M20 8v22a6 6 0 1 1-4-5.6V13l18-4v17a6 6 0 1 1-4-5.6V13z"/>',
+ emoji:'<circle cx="24" cy="24" r="18"/><path d="M15 20h.1M33 20h.1M15 30c4 5 14 5 18 0"/>',
+ xenhtml:'<path d="M17 14l-8 10 8 10M31 14l8 10-8 10M27 10l-6 28"/>',
+ ccx:'<rect x="7" y="8" width="15" height="15" rx="5"/><rect x="26" y="8" width="15" height="15" rx="5"/><rect class="f" x="7" y="27" width="34" height="13" rx="5"/>'
+};
+const glyphFor=(k,cat)=>{const o=GLYPH_OVERRIDE[k];if(o)return typeof o==='function'?o():o;return GLYPH_BY_CAT[cat]||'<rect x="8" y="8" width="32" height="32" rx="10"/><path d="M16 24h16M24 16v16"/>'};
 const addT=(k,n,d,cat,c1,c2)=>{
   if(!TW.some(t=>t[0]===k))TW.push([k,n,d]);
-  CAT[k]=cat;AVC[k]=[c1,c2];
+  CAT[k]=cat;AVC[k]=[c1,c2];if(!GL[k])GL[k]=glyphFor(k,cat);
   if(window.__PM&&!window.__PM[k]){
     const AU=['Havoc Team','Sileo Team','Сообщество Sileo'];
     const h=k.split('').reduce((a,c)=>a+c.charCodeAt(0),0);
@@ -19,7 +45,7 @@ const addT=(k,n,d,cat,c1,c2)=>{
 addT('locksnow','LockPlus Pro','Снежная тема экрана блокировки: крупные часы, дата и падающие частицы','Экран блокировки','#dbeafe','#5b8bbd');
 addT('passfx','LockAnimations','Анимация ввода кода-пароля: пружинные точки и волна по клавишам','Экран блокировки','#a5f3fc','#0e7490');
 addT('setbg','SkinnySettings','Свой фон и акцент для приложения Настройки','Система','#c7d2fe','#4338ca');
-addT('ttmod','TikTok MOD','Твик для TikTok: добавляет иконку в лаунчер и при открытии показывает интерфейс с MOD-меню и гибкими настройками','Приложения','#25f4ee','#fe2c55');
+addT('ttmod','TikTok MOD','Твик для TikTok: открывает меню настроек skytok из Настроек лаунчера','Приложения','#25f4ee','#fe2c55');
 /* ---------- 100 популярных твиков Sileo для кастомизации (имитация) ---------- */
 const MORE_TW=[
 ['afont','A-Font','Системный шрифт и отдельный шрифт часов на экране блокировки','Шрифты','#f0abfc','#86198f'],
@@ -124,6 +150,7 @@ const MORE_TW=[
 ['colorflow','ColorFlow','Цвета интерфейса Музыки под обложку','Приложения','#f0abfc','#86198f']
 ];
 MORE_TW.forEach(t=>addT(t[0],t[1],t[2],t[3],t[4],t[5]));
+TW.forEach(t=>{if(!GL[t[0]])GL[t[0]]=glyphFor(t[0],CAT[t[0]]||'Система')});
 /* настройки шрифтовых твиков */
 TS.afont=[Fp('f','Системный шрифт'),Fp('clk','Шрифт часов',0),Sw('b','Полужирный')];
 TS.wdbfont=[Fp('f','Шрифт')];
@@ -169,12 +196,6 @@ const defaults=()=>{
 function injectTT(){
   const g=q('#grid');if(!g)return;
   const old=g.querySelector('.ic[data-tt]');if(old)old.remove();
-  if(!S.t.ttmod)return;
-  const b=document.createElement('button');b.className='ic';b.dataset.tt='1';
-  const i=document.createElement('i');i.style.setProperty('--c','#fe2c55');i.innerHTML=`<img src="${TT_ICON}" alt="">`;
-  b.append(i,'TikTok');
-  b.onclick=()=>{const r=i.getBoundingClientRect(),P=q('#ph').getBoundingClientRect();const app=q('#app');if(app)app.style.transformOrigin=`${r.left-P.left+30}px ${r.top-P.top+30}px`;open_('tiktok','TikTok')};
-  g.append(b);
 }
 
 /* ---------- значки уведомлений на иконках ---------- */
