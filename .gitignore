@@ -1,2 +1,6 @@
 t_*.html
 p9check.js
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
