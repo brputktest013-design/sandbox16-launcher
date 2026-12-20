@@ -249,12 +249,13 @@ const IPA_APPS=[
  {n:'TrollFools',bid:'com.lessica.trollfools',d:'Внедрение твиков в приложения без джейлбрейка',img:IC.trollfools}
 ];
 function ipaName(n){return n.slice(0,12)}
-/* предустановленные приложения на экране «Домой» при первом запуске */
+/* миграция: убрать приложения, которые прошлая версия ставила на стол автоматически */
 (function(){
-  if(S.seen&&S.seen.apps)return;
-  S.apps=S.apps||[];S.info=S.info||{};
-  IPA_APPS.forEach(a=>{const nm=ipaName(a.n);if(!S.apps.includes(nm))S.apps.push(nm);if(!S.info[nm])S.info[nm]={icon:a.img,text:a.n+' · '+a.bid+'\nУстановлено при первом запуске (имитация).'}});
-  S.seen=Object.assign({},S.seen||{},{apps:1});save();
+  if(!S.seen||S.seen.apps!==1)return;
+  const info=S.info||{},auto=n=>!!(info[n]&&/при первом запуске/.test(info[n].text||''));
+  S.apps=(S.apps||[]).filter(n=>!auto(n));
+  Object.keys(info).forEach(n=>{if(auto(n))delete info[n]});
+  S.seen.apps=2;save();
 })();
 function viewIpa(){
   const list=IPA_APPS.map((a,i)=>{
