@@ -863,16 +863,17 @@ const renderMain=()=>{
   if(!S.cc)S.cc={wifi:true,bt:true,cell:true};if(!S.sys)S.sys={};
   const B=q('#body');B.innerHTML='';q('#title').textContent='Настройки';
   const batt=(bat&&typeof bat.level==='number')?Math.round(bat.level*100):(typeof bl==='number'?bl:87);
-  const wifiOn=S.cc?S.cc.wifi!==false:true,btOn=S.cc?S.cc.bt!==false:true;
+  const wifiOn=S.cc?S.cc.wifi!==false:true,btOn=S.cc?S.cc.bt!==false:true;const netName=S.cc.net||'Дома',btDev=S.cc.btDev||'';
   let h='<div class="s18">';
   h+='<div class="s18-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="s18q" placeholder="Поиск" autocomplete="off"></div>';
-  h+='<div class="s18-grp"><div class="s18-row s18-id" data-t="Apple ID аккаунт"><span class="s18-ava"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="4.1" fill="#fff"/><path d="M4.2 20.2c1.2-4 4.2-6 7.8-6s6.6 2 7.8 6z" fill="#fff"/></svg></span><span class="s18-lbl"><b>Войдите в аккаунт Apple ID</b><small>Войдите, чтобы пользоваться службами Apple.</small></span>'+chev+'</div></div>';
+  const ap=(S.sys&&S.sys.apple)||null;
+  h+='<div class="s18-grp"><div class="s18-row s18-id" data-t="Apple ID аккаунт"><span class="s18-ava"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="4.1" fill="#fff"/><path d="M4.2 20.2c1.2-4 4.2-6 7.8-6s6.6 2 7.8 6z" fill="#fff"/></svg></span><span class="s18-lbl"><b>'+(ap?'<span class="s18-username">'+esc(ap.name)+'</span>':'Войдите в аккаунт Apple ID')+'</b><small>'+(ap?'Apple ID, iCloud, медиа и покупки':'Войдите, чтобы пользоваться службами Apple.')+'</small></span>'+chev+'</div></div>';
   h+='<div class="s18-grp">';
   h+=rowHtml({icon:I.air,title:'Авиарежим',right:swHtml(air,'air'),data:'Авиарежим'});
-  h+=rowHtml({icon:I.wifi,title:'Wi‑Fi',right:`<span class="s18-val">${wifiOn?(air?'Выкл.':'Дома'):'Выкл.'}</span>`,nav:true,data:'Wi‑Fi'});
-  h+=rowHtml({icon:I.bt,title:'Bluetooth',right:`<span class="s18-val">${btOn?(air?'Выкл.':'Вкл.') :'Выкл.'}</span>`,nav:true,data:'Bluetooth'});
+  h+=rowHtml({icon:I.wifi,title:'Wi‑Fi',right:`<span class="s18-val">${wifiOn?(air?'Выкл.':netName):'Выкл.'}</span>`,nav:true,data:'Wi‑Fi'});
+  h+=rowHtml({icon:I.bt,title:'Bluetooth',right:`<span class="s18-val">${btOn?(air?'Выкл.':(btDev||'Вкл.')) :'Выкл.'}</span>`,nav:true,data:'Bluetooth'});
   h+=rowHtml({icon:I.cell,title:'Сотовая связь',right:'<span class="s18-val">Нет SIM</span>',nav:true,data:'Сотовая связь'});
-  h+=rowHtml({icon:I.hot,title:'Режим модема',right:'<span class="s18-val">Выкл.</span>',nav:true,data:'Режим модема'});
+  h+=rowHtml({icon:I.hot,title:'Режим модема',right:`<span class="s18-val">${S.cc.hotspot?'Вкл.':'Выкл.'}</span>`,nav:true,data:'Режим модема'});
   h+=rowHtml({icon:I.batt,title:'Аккумулятор',right:`<span class="s18-val">${batt}%</span>`,nav:true,data:'Аккумулятор'});
   h+='</div>';
   h+='<div class="s18-grp">';
@@ -892,15 +893,15 @@ const renderMain=()=>{
   on('s18Home',()=>settings('Рабочий стол'));
   on('s18Tw',()=>open_('store','Силео'));
   B.querySelectorAll('.s18-row[data-t]').forEach(r=>{
-    if(r.classList.contains('s18-id')){r.onclick=()=>note('Apple ID','Вход в аккаунт — имитация');return}
+    if(r.classList.contains('s18-id')){r.onclick=()=>settings('Apple ID');return}
     if(r.querySelector('.s18-sw')||(r.id&&r.id.startsWith('s18')))return;
     r.onclick=()=>{
       const t=r.dataset.t;
-      if(t==='Wi‑Fi'){S.cc.wifi=!wifiOn;save();note('Wi‑Fi',S.cc.wifi?'Подключено: Дома':'Wi‑Fi выключен');settings()}
-      else if(t==='Bluetooth'){S.cc.bt=!btOn;save();note('Bluetooth',S.cc.bt?'Bluetooth включён':'Bluetooth выключен');settings()}
-      else if(t==='Сотовая связь')note('Сотовая связь','SIM-карта не обнаружена — имитация');
-      else if(t==='Режим модема')note('Режим модема','Недоступно в браузере');
-      else if(t==='Аккумулятор')note('Аккумулятор','Заряд '+batt+'%');
+      if(t==='Wi‑Fi')settings('Wi‑Fi');
+      else if(t==='Bluetooth')settings('Bluetooth');
+      else if(t==='Сотовая связь')settings('Сотовая связь');
+      else if(t==='Режим модема')settings('Режим модема');
+      else if(t==='Аккумулятор')settings('Аккумулятор');
     };
   });
   const sq=q('#s18q');if(sq)sq.oninput=()=>{const v=sq.value.trim().toLowerCase();B.querySelectorAll('.s18-grp').forEach(g=>{let any=false;g.querySelectorAll('.s18-row').forEach(r=>{const m=!v||(r.dataset.t||r.textContent).toLowerCase().includes(v);r.style.display=m?'':'none';if(m)any=true});g.style.display=any?'':'none'})};
@@ -996,4 +997,198 @@ settings=p=>{
   }catch(e){console.error('settings18',e)}
 };
 applyIcons();
+})();
+
+/* ================= Настройки iOS 18: подстраницы ================= */
+(function(){
+'use strict';
+const q=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const chev='<span class="s18-chev">›</span>';
+const sw=(on,act)=>`<button class="s18-sw${on?' on':''}" data-act="${act}" aria-label="Переключатель"></button>`;
+const row=o=>`<div class="s18-row${o.nav?' nav':''}" ${o.id?'id="'+o.id+'"':''} ${o.t?'data-t="'+esc(o.t)+'"':''}><span class="s18-lbl">${o.title}${o.sub?'<small>'+esc(o.sub)+'</small>':''}</span>${o.right||''}${o.nav?chev:''}</div>`;
+const cc=()=>{S.cc=Object.assign({wifi:true,bt:true,cell:true,net:'Дома',btDev:'',hotspot:false},S.cc||{});return S.cc};
+const sys=()=>{S.sys=Object.assign({icons:'light',bd:true,lowpower:false,apple:null},S.sys||{});return S.sys};
+const page=(title,backTo,html)=>{const B=q('#body');B.innerHTML='<div class="s18"><div class="s18-bk"><div class="s18-back" id="s18Back"><span>‹</span> '+(backTo||'Настройки')+'</div></div>'+html+'</div>';B.scrollTop=0;q('#title').textContent=title;const b=q('#s18Back');if(b)b.onclick=()=>settings(backTo||undefined)};
+const bindSw=(root,fn)=>{root.querySelectorAll('.s18-sw').forEach(b=>b.onclick=e=>{e.stopPropagation();fn(b.dataset.act,b)})};
+const bindT=(root,fn)=>{root.querySelectorAll('[data-t]').forEach(r=>{if(r.querySelector('.s18-sw'))return;r.onclick=()=>fn(r.dataset.t,r)})};
+const chk='<span class="s18-check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+const sig='<span class="s18-sig"><i style="height:30%"></i><i style="height:50%"></i><i style="height:72%"></i><i style="height:100%"></i></span>';
+const lockIc='<span class="s18-lock"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></span>';
+
+/* ---------- Wi‑Fi ---------- */
+const renderWifi=()=>{
+  const c=cc(),on=c.wifi!==false,net=c.net||'Дома';
+  let h=`<div class="s18-grp">${row({title:'Wi‑Fi',right:sw(on,'wifi'),t:'wifi'})}</div>`;
+  if(on){
+    h+='<div class="s18-sect">МОИ СЕТИ</div><div class="s18-grp">';
+    h+=row({title:'Дома',sub:'Защищено WPA3',t:'net:Дома',right:(net==='Дома'?chk:'')+sig+chev});
+    h+='</div><div class="s18-sect">ДРУГИЕ СЕТИ</div><div class="s18-grp">';
+    ['MTS_5G','Beeline_WiFi','MosMetro_Free'].forEach(n=>{h+=row({title:n,t:'net:'+n,right:(net===n?chk:'')+lockIc+sig+chev})});
+    h+='</div><div class="s18-foot">Известные сети подключаются автоматически. Это имитация: настоящий Wi‑Fi на устройстве не переключается.</div>';
+  }else h+='<div class="s18-foot">Wi‑Fi выключен. Включите переключатель, чтобы увидеть доступные сети.</div>';
+  page('Wi‑Fi',null,h);
+  const B=q('#body');
+  bindSw(B,act=>{if(act==='wifi'){c.wifi=!on;save();settings('Wi‑Fi')}});
+  bindT(B,t=>{if(t&&t.startsWith('net:')){c.wifi=true;c.net=t.slice(4);save();settings('Wi‑Fi');note('Wi‑Fi','Подключено: '+c.net)}});
+};
+
+/* ---------- Bluetooth ---------- */
+const renderBt=()=>{
+  const c=cc(),on=c.bt!==false,dev=c.btDev||'';
+  let h=`<div class="s18-grp">${row({title:'Bluetooth',right:sw(on,'bt'),t:'bt'})}</div>`;
+  if(on){
+    h+='<div class="s18-sect">МОИ УСТРОЙСТВА</div><div class="s18-grp">';
+    ['AirPods Pro','Apple Watch'].forEach(n=>{const con=dev===n;h+=row({title:n,sub:con?'Подключено':undefined,t:'bt:'+n,right:(con?chk+'<span class="s18-val">Подключено</span>':'<span class="s18-val">Не подключено</span>')})});
+    h+='</div><div class="s18-sect">ДРУГИЕ УСТРОЙСТВА</div><div class="s18-grp">';
+    ['JBL Flip 6','MI Band 8'].forEach(n=>{h+=row({title:n,t:'bt:'+n,right:(dev===n?chk:'')+chev})});
+    h+='</div><div class="s18-foot">Чтобы подключить новое устройство, включите Bluetooth на нём и выберите его в списке. В имитации устройства не ищутся.</div>';
+  }else h+='<div class="s18-foot">Bluetooth выключен. Включите переключатель, чтобы увидеть устройства.</div>';
+  page('Bluetooth',null,h);
+  const B=q('#body');
+  bindSw(B,act=>{if(act==='bt'){c.bt=!on;if(!c.bt)c.btDev='';save();settings('Bluetooth')}});
+  bindT(B,t=>{if(t&&t.startsWith('bt:')){const n=t.slice(3);c.bt=true;c.btDev=dev===n?'':n;save();settings('Bluetooth');note('Bluetooth',c.btDev?('Подключено: '+n):'Устройство отключено')}});
+};
+
+/* ---------- Сотовая связь ---------- */
+const renderCell=()=>{
+  const c=cc(),on=c.cell!==false;
+  let h=`<div class="s18-grp">${row({title:'Сотовые данные',right:sw(on,'cell'),t:'cell'})}${row({title:'SIM-карта',right:'<span class="s18-val">Нет SIM</span>',t:'sim'})}${row({title:'Параметры данных',nav:true,t:'apn'})}</div>`;
+  h+='<div class="s18-sect">СОТОВАЯ СЕТЬ</div><div class="s18-grp">'+row({title:'Оператор',right:'<span class="s18-val">—</span>'})+row({title:'Роуминг данных',right:sw(false,'roam'),t:'roam'})+'</div>';
+  h+='<div class="s18-foot">В этой имитации SIM-карта не используется, поэтому сотовые данные и звонки недоступны.</div>';
+  page('Сотовая связь',null,h);
+  bindSw(q('#body'),act=>{if(act==='cell'){c.cell=!on;save();settings('Сотовая связь')}else if(act==='roam')note('Роуминг данных','Нет SIM — имитация')});
+  bindT(q('#body'),t=>{if(t==='sim')note('SIM-карта','SIM-карта не обнаружена — имитация');else if(t==='apn')note('Параметры данных','Нет SIM — настраивать нечего')});
+};
+
+/* ---------- Режим модема ---------- */
+const renderHotspot=()=>{
+  const c=cc(),on=!!c.hotspot;
+  let h=`<div class="s18-grp">${row({title:'Разрешить другим',right:sw(on,'hot'),t:'hot'})}</div>`;
+  if(on)h+='<div class="s18-grp">'+row({title:'Пароль Wi‑Fi',right:'<span class="s18-val">sandbox16</span>',nav:true,t:'pass'})+row({title:'Имя сети',right:'<span class="s18-val">iPhone 14 Pro</span>'})+'</div>';
+  h+='<div class="s18-foot">Точка доступа работает только в этой имитации: другие устройства её не увидят, мобильный интернет не расходуется.</div>';
+  page('Режим модема',null,h);
+  bindSw(q('#body'),act=>{if(act==='hot'){c.hotspot=!on;save();settings('Режим модема')}});
+  bindT(q('#body'),t=>{if(t==='pass')note('Пароль Wi‑Fi','sandbox16 · имитация')});
+};
+
+/* ---------- Аккумулятор ---------- */
+const renderBatt=()=>{
+  const y=sys(),pct=(typeof bl==='number'?Math.round(bl):87);
+  const bars=[38,64,52,78,45,88,60,72,50,84,66,42];
+  let h=`<div class="s18-grp s18-battcard"><div class="s18-battbig"><b>${pct}%</b><span class="s18-battbar"><i style="width:${pct}%"></i></span></div></div>`;
+  h+=`<div class="s18-grp">${row({title:'Режим энергосбережения',right:sw(!!y.lowpower,'low'),t:'low'})}</div>`;
+  h+='<div class="s18-sect">СОСТОЯНИЕ</div><div class="s18-grp">'+row({title:'Состояние аккумулятора',right:'<span class="s18-val">100%</span>',nav:true,t:'health'})+row({title:'Пиковое быстродействие',right:'<span class="s18-val">Норма</span>',nav:true,t:'peak'})+'</div>';
+  h+='<div class="s18-sect">АКТИВНОСТЬ ЗА ПОСЛЕДНИЕ 24 ЧАСА</div><div class="s18-grp"><div class="s18-chart">'+bars.map((v,i)=>`<i style="height:${v}%" class="${i===5?'hi':''}"></i>`).join('')+'</div><div class="s18-chartlbl"><span>Экран включён</span><span>4 ч 12 мин</span></div></div>';
+  h+='<div class="s18-foot">Данные аккумулятора условные: имитация не читает настоящий заряд батареи.</div>';
+  page('Аккумулятор',null,h);
+  bindSw(q('#body'),act=>{if(act==='low'){y.lowpower=!y.lowpower;save();document.body.classList.toggle('lpm',!!y.lowpower);settings('Аккумулятор')}});
+  bindT(q('#body'),t=>{if(t==='health')note('Состояние аккумулятора','100% · имитация');else if(t==='peak')note('Пиковое быстродействие','Норма — имитация')});
+};
+
+/* ---------- Apple ID ---------- */
+const renderApple=()=>{
+  const y=sys(),a=y.apple;
+  let h='<div class="s18-grp"><div class="s18-row s18-id" style="cursor:default"><span class="s18-ava"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="4.1" fill="#fff"/><path d="M4.2 20.2c1.2-4 4.2-6 7.8-6s6.6 2 7.8 6z" fill="#fff"/></svg></span><span class="s18-lbl"><b>'+(a?esc(a.name):'Войдите в аккаунт Apple ID')+'</b><small>'+(a?esc(a.email):'Используйте Apple ID для всех служб Apple.')+'</small></span></div></div>';
+  if(!a){
+    h+='<div class="s18-sect">APPLE ID</div><div class="s18-grp s18-form"><input class="s18-inp" id="apEmail" type="email" placeholder="Эл. почта или номер телефона" autocomplete="off" spellcheck="false"><input class="s18-inp" id="apPass" type="password" placeholder="Пароль" autocomplete="off"></div>';
+    h+='<button class="s18-btn" id="apGo">Войти</button>';
+    h+='<div class="s18-foot">Вход работает только в этой имитации: логин и пароль никуда не отправляются и не сохраняются. Введите любые данные.</div>';
+  }else{
+    h+='<div class="s18-grp">'+row({title:'Имя',right:'<span class="s18-val">'+esc(a.name)+'</span>'})+row({title:'Эл. почта',right:'<span class="s18-val">'+esc(a.email)+'</span>'})+row({title:'iCloud',right:'<span class="s18-val">5 ГБ · бесплатно</span>',nav:true,t:'icloud'})+row({title:'Медиа и покупки',right:'<span class="s18-val">Вкл.</span>',nav:true,t:'media'})+'</div>';
+    h+='<div class="s18-grp"><div class="s18-row nav" id="apOut"><span class="s18-lbl" style="color:#ff3b30">Выйти</span></div></div>';
+    h+='<div class="s18-foot">Аккаунт создан только в этой имитации и хранится в памяти браузера.</div>';
+  }
+  page('Apple ID',null,h);
+  const B=q('#body');
+  if(!a){
+    const go=()=>{const e=(q('#apEmail').value||'').trim(),p=(q('#apPass').value||'').trim();if(!e||!p){note('Apple ID','Введите почту и пароль');return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)&&!/^\+?[\d\s-]{6,}$/.test(e)){note('Apple ID','Проверьте адрес почты');return}y.apple={name:e.includes('@')?e.split('@')[0]:'Пользователь',email:e};save();settings('Apple ID');note('Apple ID','Вход выполнен · имитация')};
+    q('#apGo').onclick=go;q('#apPass').onkeydown=e=>{if(e.key==='Enter')go()};
+  }else{
+    q('#apOut').onclick=()=>{y.apple=null;save();settings('Apple ID');note('Apple ID','Вы вышли из аккаунта')};
+  }
+  bindT(B,t=>{if(t==='icloud')note('iCloud','5 ГБ · имитация хранилища');else if(t==='media')note('Медиа и покупки','Вкл. · имитация')});
+};
+
+/* ---------- Основные ---------- */
+const renderGen=()=>{
+  let h='<div class="s18-grp">'+row({title:'Об устройстве',nav:true,id:'gAbout'})+row({title:'Обновление ПО',right:'<span class="s18-val">iOS 18.0</span>',nav:true,t:'upd'})+row({title:'Хранилище iPhone',right:'<span class="s18-val">10.7 ГБ</span>',nav:true,t:'stor'})+'</div>';
+  h+='<div class="s18-grp">'+row({title:'Дата и время',nav:true,t:'date'})+row({title:'Клавиатура',nav:true,t:'kb'})+row({title:'Язык и регион',right:'<span class="s18-val">Русский</span>',nav:true,t:'lang'})+'</div>';
+  h+='<div class="s18-grp">'+row({title:'Перезагрузить iPhone',nav:true,id:'gReboot'})+row({title:'Сбросить настройки',nav:true,id:'gReset'})+'</div>';
+  page('Основные',null,h);
+  const B=q('#body');
+  q('#gAbout').onclick=()=>settings('Об устройстве');
+  q('#gReboot').onclick=()=>{if(window.__firstBoot)window.__firstBoot(true);else note('Перезагрузка','Недоступно')};
+  q('#gReset').onclick=()=>{note('Сброс настроек','Имитация: настройки не сбрасываются')};
+  bindT(B,t=>{
+    if(t==='upd')note('Обновление ПО','iOS 18.0 — установлена последняя версия (имитация)');
+    else if(t==='stor')note('Хранилище iPhone','10.7 ГБ из 64 ГБ · имитация');
+    else if(t==='date')note('Дата и время','Автоматически · Москва (имитация)');
+    else if(t==='kb')note('Клавиатура','Русская и английская раскладки');
+    else if(t==='lang')note('Язык и регион','Русский · Россия');
+  });
+};
+
+/* ---------- обёртка ---------- */
+const prev=settings;
+settings=p=>{
+  const pages={'Wi‑Fi':renderWifi,'Bluetooth':renderBt,'Сотовая связь':renderCell,'Режим модема':renderHotspot,'Аккумулятор':renderBatt,'Apple ID':renderApple,'Основные':renderGen};
+  if(p&&pages[p]){try{pages[p]()}catch(e){console.error('s18sub',e)}return}
+  prev(p);
+};
+})();
+
+/* ================= Первый запуск: перезагрузка, активация, плавный вход ================= */
+(function(){
+'use strict';
+const q=s=>document.querySelector(s);
+let busy=false;
+function firstBoot(force){
+  if(busy)return;if(!force&&S.seen&&S.seen.firstboot)return;if(window.__NOBOOT)return;
+  const ph=q('#ph');if(!ph)return;busy=true;
+  const o=document.createElement('div');o.id='fbo';ph.append(o);
+  const lock=q('#lock');
+  if(lock&&force)lock.classList.add('off');
+  const boot=()=>{
+    o.className='';o.innerHTML=`<div class="fbo-logo">${APPLE}</div><div class="fbo-bar"><i></i></div>`;
+    requestAnimationFrame(()=>{const b=o.querySelector('.fbo-bar i');if(b){b.style.transition='width 2.7s cubic-bezier(.5,.05,.28,1)';b.style.width='100%'}});
+    setTimeout(term,3050);
+  };
+  const term=()=>{
+    o.className='cr';
+    const ST=[['[checkra1n] checkra1n 0.12.4 · imitation · iPhone 14 Pro',260],['[checkra1n] iOS 18.0 · первый запуск',240],['[checkra1n] waiting for device...',420],['[checkra1n] usb: checkm8 device found',340],['[checkra1n] sending pongoOS...',480],['[checkra1n] pongoOS booted · booting kernel',460],['[checkra1n] mounting rootfs read-write...',420],['[checkra1n] installing bootstrap and Procursus...',560],['[checkra1n] installing Sileo...',480],['[checkra1n] all done · rebooting userspace...',520]];
+    o.innerHTML=`<div class="fbo-cr"><div class="fbo-crtop"><span class="fbo-crapple">${APPLE}</span><div><b>checkra1n</b><small>v0.12.4 · имитация</small></div><span class="fbo-crpct">0%</span></div><div class="fbo-crterm"></div><div class="fbo-crbar"><i></i></div><div class="fbo-crfoot">checkra1n · имитация · реальный iPhone не изменяется</div></div>`;
+    const T=o.querySelector('.fbo-crterm'),B=o.querySelector('.fbo-crbar i'),P=o.querySelector('.fbo-crpct');
+    let i=0;
+    const next=()=>{
+      if(!o.isConnected)return;
+      if(i>=ST.length){P.textContent='100%';B.style.width='100%';setTimeout(act,420);return}
+      const [t,d]=ST[i];
+      const L=document.createElement('div');L.className='fbo-crline'+(i===ST.length-1?' ok':'');L.textContent=t;T.append(L);
+      i++;const p=Math.round(i/ST.length*100);P.textContent=p+'%';B.style.width=p+'%';
+      setTimeout(next,d);
+    };
+    setTimeout(next,120);
+  };
+  const act=()=>{
+    o.className='act';
+    o.innerHTML=`<div class="fbo-act"><div class="fbo-apple">${APPLE}</div><b>Активация iPhone…</b><div class="fbo-spin"></div></div>`;
+    setTimeout(()=>{
+      o.innerHTML=`<div class="fbo-act ok"><div class="fbo-apple">${APPLE}</div><b>iPhone активирован</b><span>Добро пожаловать в iOS 18</span></div>`;
+      setTimeout(finish,1250);
+    },1900);
+  };
+  const finish=()=>{
+    o.style.opacity='0';
+    setTimeout(()=>{
+      o.remove();busy=false;S.seen=Object.assign({},S.seen||{},{firstboot:1});save();
+      if(force){try{home()}catch(e){}}
+      if(lock){lock.classList.remove('off');lock.animate([{opacity:0,transform:'scale(1.05)'},{opacity:1,transform:'none'}],{duration:620,easing:'cubic-bezier(.2,.9,.25,1)'})}
+      if(typeof apply==='function')apply();
+    },480);
+  };
+  boot();
+}
+window.__firstBoot=firstBoot;
+setTimeout(()=>firstBoot(false),80);
 })();
