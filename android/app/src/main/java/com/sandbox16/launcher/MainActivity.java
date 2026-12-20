@@ -2,6 +2,9 @@ package com.sandbox16.launcher;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.role.RoleManager;
+import android.content.pm.PackageManager;
+import android.provider.Settings;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ResolveInfo;
@@ -40,6 +43,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_REQ = 1001;
+    private static final int HOME_REQ = 1002;
     private final Map<String, String> iconCache = new HashMap<>();
 
     /** Мост между лаунчером и Android: список приложений, значки, запуск, заряд. */
@@ -117,6 +121,53 @@ public class MainActivity extends Activity {
                             startActivity(i);
                         }
                     } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean isDefaultHome() {
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    RoleManager rm = (RoleManager) getSystemService(ROLE_SERVICE);
+                    if (rm != null) return rm.isRoleHeld(RoleManager.ROLE_HOME);
+                }
+            } catch (Exception ignored) {
+            }
+            try {
+                Intent home = new Intent(Intent.ACTION_MAIN);
+                home.addCategory(Intent.CATEGORY_HOME);
+                ResolveInfo ri = getPackageManager().resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
+                return ri != null && ri.activityInfo != null && getPackageName().equals(ri.activityInfo.packageName);
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void openDefaultHomeSettings() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        if (Build.VERSION.SDK_INT >= 29) {
+                            RoleManager rm = (RoleManager) getSystemService(ROLE_SERVICE);
+                            if (rm != null && !rm.isRoleHeld(RoleManager.ROLE_HOME)) {
+                                Intent req = rm.createRequestRoleIntent(RoleManager.ROLE_HOME);
+                                startActivityForResult(req, HOME_REQ);
+                                return;
+                            }
+                        }
+                    } catch (Exception ignored) {
+                    }
+                    try {
+                        startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
+                    } catch (Exception e) {
+                        try {
+                            startActivity(new Intent(Settings.ACTION_SETTINGS));
+                        } catch (Exception ignored) {
+                        }
                     }
                 }
             });
@@ -202,7 +253,17 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) web.evaluateJavascript("window.__refreshDefault&&window.__refreshDefault()", null);
+    }
+
+    @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == HOME_REQ) {
+            if (web != null) web.evaluateJavascript("window.__refreshDefault&&window.__refreshDefault()", null);
+            return;
+        }
         if (requestCode == FILE_REQ) {
             if (filePathCallback != null) {
                 Uri[] res = null;

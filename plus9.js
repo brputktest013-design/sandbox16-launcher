@@ -1479,6 +1479,9 @@ function renderLn(){
   const segRow=(key,title,opts,cur)=>'<div class="ln-segwrap"><div class="ln-seglbl">'+title+'</div><div class="ln-seg" data-lnseg="'+key+'">'+opts.map(o=>'<button type="button" data-v="'+o[0]+'" class="'+(String(cur)===String(o[0])?'on':'')+'">'+o[1]+'</button>').join('')+'</div></div>';
   let h='<div class="s18 ln-page"><div class="s18-back" id="lnBack"><span>‹</span> Настройки</div>';
   h+='<div class="ln-hero"><span class="ln-hero-ic">'+LNI+'</span><div><b>Лаунчер Sandbox16</b><small>Анимации и функции оболочки. Работает без джейлбрейка и не меняет твики Sileo.</small></div></div>';
+  const andDef=!!(window.Android&&Android.isDefaultHome);
+  let isDef=false;if(andDef){try{isDef=!!Android.isDefaultHome()}catch(e){isDef=false}}
+  h+='<div class="s18-sect">ЛАУНЧЕР ПО УМОЛЧАНИЮ</div><div class="s18-grp"><div class="s18-row nav" id="lnDefaultRow"><span class="s18-lbl">Сделать основным<small>'+(isDef?'Sandbox16 уже выбран лаунчером по умолчанию':(andDef?'Открыть системный выбор лаунчера по умолчанию':'Доступно в приложении Sandbox16 для Android'))+'</small></span>'+(isDef?'<span class="s18-val">Основной</span>':'<span class="s18-chev">›</span>')+'</div></div>';
   h+='<div class="s18-sect">АНИМАЦИИ</div><div class="s18-grp ln-g">';
   h+=swRow('anim','Анимации интерфейса','Плавные переходы и эффекты',l.anim!==false);
   h+=slRow('spd','Скорость анимаций',50,200,5,'%',l.spd);
@@ -1546,6 +1549,14 @@ function renderLn(){
   bind('lnWallRow',()=>settings('Обои'));
   bind('lnDispRow',()=>settings('Экран'));
   bind('lnResetRow',()=>{S.ln=null;ln();save();apply();renderWidgets();renderLn();try{note('Лаунчер','Настройки сброшены')}catch(e){}});
+  bind('lnDefaultRow',()=>{
+    if(window.Android&&Android.openDefaultHomeSettings){
+      try{Android.openDefaultHomeSettings()}catch(e){try{note('Лаунчер','Не удалось открыть выбор лаунчера')}catch(_){}}
+    }else{
+      try{note('Лаунчер','Сделать основным можно только в приложении Sandbox16 для Android')}catch(e){}
+    }
+  });
+  window.__refreshDefault=()=>{try{if(q('.ln-page'))renderLn()}catch(e){}};
 }
 
 function applyLn(){
