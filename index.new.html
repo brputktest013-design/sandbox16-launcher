@@ -2846,18 +2846,47 @@ dock.querySelectorAll?0:0;$('#dock').addEventListener('pointerdown',e=>{const b=
 MORE.length=0;if(folder.parentNode)folder.remove();if(fd.parentNode)fd.remove();[...grids].forEach(g=>g.innerHTML='');if(p4.parentNode)p4.remove();
 if(window.Android){
 const andLoad=()=>{try{const L=JSON.parse(Android.apps());return Array.isArray(L)?L:[]}catch(e){return[]}};
-let andApps=andLoad();const host=grids;
-const buildAndroid=L=>{host.length=0;pages.querySelectorAll('.page').forEach(p=>p.remove());
-L.forEach((a,i)=>{const pi=Math.floor(i/24);while(!host[pi]){const pg=el('div',pages,{className:'page'});const g=el('div',pg,{className:'xg'});host.push(g)}
-const b=el('button',host[pi],{className:'ic',onclick:()=>{try{Android.launch(a.p)}catch(e){}}});b.innerHTML=`<i><img alt=""></i><span class="icl"></span>`;b.querySelector('.icl').textContent=a.n;b.querySelector('i').style.background='none';b.dataset.p=a.p;setTimeout(()=>{try{const im=b.querySelector('img');if(im){const u=Android.icon(a.p);if(u)im.src=u}}catch(e){}},i*8)});
-while(host.length&&!host[host.length-1].children.length){const g=host.pop();if(g.parentNode&&g.parentNode.parentNode===pages)pages.removeChild(g.parentNode)}
-dots.innerHTML=Array.from({length:Math.max(1,pages.children.length)},(_,i)=>`<b${i?'':' class="on"'}>●</b>`).join('');
-document.querySelectorAll('.ic img').forEach(i=>i.style.cssText='width:100%;height:100%;border-radius:22.5%')};
-buildAndroid(andApps);
-const andRefresh=()=>{try{const L=andLoad();if(L.length!==andApps.length||L.some((a,i)=>!andApps[i]||a.p!==andApps[i].p)){andApps=L;buildAndroid(L);if(typeof icons==='function')icons();if(typeof apply==='function')apply()}}catch(e){}};
+let andApps=andLoad(),andSig='',andKeyV='';
+if(p2.parentNode)p2.remove();if(p3.parentNode)p3.remove();grids.length=0;S.ord=null;S.dirs=null;
+const andGrid=$('#grid'),andDock=$('#dock'),andWg=$('#wg'),andPages=[];
+const andName=a=>String(a&&a.n||'').trim()||'Приложение';
+const andPickDock=L=>{const used=new Set(),res=[];[/dialer|phone|телефон|звон/i,/messag|mms|sms|сообщ|смс/i,/browser|chrome|браузер|хром/i,/camera|камер/i].forEach(r=>{const a=L.find(x=>!used.has(x.p)&&(r.test(x.p||'')||r.test(x.n||'')));if(a){used.add(a.p);res.push(a)}});for(const a of L){if(res.length>=4)break;if(!used.has(a.p)){used.add(a.p);res.push(a)}}return res};
+const andBtn=a=>{const b=el('button',null,{className:'ic',onclick:()=>{try{Android.launch(a.p)}catch(e){}}});const i=el('i',b);i.style.background='none';const im=el('img',i);im.alt='';im.style.cssText='width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit';el('span',b,{className:'icl',textContent:andName(a)});b.dataset.p=a.p;return b};
+const andIcon=(b,pkg)=>{try{const u=Android.icon(pkg),im=b.querySelector('img');if(u&&im)im.src=u}catch(e){}};
+const andKey=()=>{try{const cs=getComputedStyle(andGrid);return [pages.clientHeight,andWg.offsetHeight,andWg.className,cs.gridTemplateColumns,cs.marginTop,cs.rowGap,cs.columnGap,getComputedStyle(andDock).height].join('|')}catch(e){return ''}};
+const andBuild=()=>{
+  const L=andApps,andDockApps=andPickDock(L),dockSet=new Set(andDockApps.map(a=>a.p)),list=L.filter(a=>!dockSet.has(a.p));
+  andPages.forEach(pg=>{if(pg.page!==p1&&pg.page.parentNode)pg.page.remove()});andPages.length=0;
+  andGrid.innerHTML='';andDock.innerHTML='';
+  let n=0;
+  andDockApps.forEach(a=>{const b=andBtn(a);andDock.append(b);setTimeout(()=>andIcon(b,a.p),n++*8)});
+  const cur={page:p1,grid:andGrid};
+  andPages.push(cur);
+  const pr=pages.getBoundingClientRect(),limit=pr.top+pages.clientHeight-8;
+  const fits=g=>{const k=g.children;if(!k.length)return true;return k[k.length-1].getBoundingClientRect().bottom<=limit};
+  let pg=cur;
+  list.forEach(a=>{
+    const b=andBtn(a);pg.grid.append(b);
+    if(!fits(pg.grid)){
+      if(pg===cur&&cur.grid.children.length===1){/* даже один ряд не помещается — оставляем на первой странице */}
+      else{b.remove();const np={page:el('div',pages,{className:'page'})};np.grid=el('div',np.page,{className:'xg'});andPages.push(np);pg=np;pg.grid.append(b)}
+    }
+    setTimeout(()=>andIcon(b,a.p),n++*8);
+  });
+  dots.innerHTML=Array.from({length:Math.max(1,andPages.length)},(_,i)=>`<b${i?'':' class="on"'}>●</b>`).join('');
+  dots.style.display='';
+  andKeyV=andKey();
+  try{if(typeof pages.onscroll==='function')pages.onscroll()}catch(e){}
+};
+icons=()=>{try{andBuild()}catch(e){console.error('andBuild',e)}};
+const andRefresh=()=>{try{const L=andLoad(),sig=L.map(a=>(a.p||'')+'|'+(a.n||'')).join('\n');if(sig!==andSig){andSig=sig;andApps=L;andBuild()}}catch(e){}};
+andSig=andApps.map(a=>(a.p||'')+'|'+(a.n||'')).join('\n');
 window.onBack=()=>{if(spot.style.display=='block')spot.style.display='none';else if(app.classList.contains('on'))home();else pages.scrollTo({left:0,behavior:'smooth'})};
 window.onHome=()=>{home();spot.style.display='none';try{const cc=document.querySelector('#cc');if(cc)cc.classList.remove('on')}catch(e){}pages.scrollTo({left:0,behavior:'smooth'});andRefresh()};
-$('#grid').innerHTML+='';if(Android.battery)setInterval(()=>{try{bl=Android.battery();}catch(e){}},20000)}else{grids.length=0;if(p2.parentNode)p2.remove();if(p3.parentNode)p3.remove();dots.style.display='none'}
+setInterval(andRefresh,4000);
+setInterval(()=>{try{if(andKey()!==andKeyV)andBuild()}catch(e){}},700);
+if(Android.battery)setInterval(()=>{try{bl=Android.battery()}catch(e){}},20000);
+}else{grids.length=0;if(p2.parentNode)p2.remove();if(p3.parentNode)p3.remove();dots.style.display='none'}
 /* ===== iOS 16+ launcher layer (start) ===== */
 /* ================= iOS 16+ realism layer ================= */
 (function(){
