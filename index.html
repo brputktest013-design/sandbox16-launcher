@@ -931,13 +931,18 @@ dock.querySelectorAll?0:0;$('#dock').addEventListener('pointerdown',e=>{const b=
 /* режим Android-лаунчера */
 MORE.length=0;if(folder.parentNode)folder.remove();if(fd.parentNode)fd.remove();[...grids].forEach(g=>g.innerHTML='');if(p4.parentNode)p4.remove();
 if(window.Android){
-const L=JSON.parse(Android.apps()),per=24;const host=grids;
-L.forEach((a,i)=>{const pi=Math.floor(i/per);while(!host[pi]){const pg=el('div',pages,{className:'page'});const g=el('div',pg,{className:'xg'});host.push(g)}
-const b=el('button',host[pi],{className:'ic',onclick:()=>Android.launch(a.p)});b.innerHTML=`<i><img alt=""></i><span class="icl">${a.n}</span>`;b.querySelector('i').style.background='none';b.dataset.p=a.p;setTimeout(()=>{const im=b.querySelector('img');if(im)im.src=Android.icon(a.p)},i*8)});
+const andLoad=()=>{try{const L=JSON.parse(Android.apps());return Array.isArray(L)?L:[]}catch(e){return[]}};
+let andApps=andLoad();const host=grids;
+const buildAndroid=L=>{host.length=0;pages.querySelectorAll('.page').forEach(p=>p.remove());
+L.forEach((a,i)=>{const pi=Math.floor(i/24);while(!host[pi]){const pg=el('div',pages,{className:'page'});const g=el('div',pg,{className:'xg'});host.push(g)}
+const b=el('button',host[pi],{className:'ic',onclick:()=>{try{Android.launch(a.p)}catch(e){}}});b.innerHTML=`<i><img alt=""></i><span class="icl"></span>`;b.querySelector('.icl').textContent=a.n;b.querySelector('i').style.background='none';b.dataset.p=a.p;setTimeout(()=>{try{const im=b.querySelector('img');if(im){const u=Android.icon(a.p);if(u)im.src=u}}catch(e){}},i*8)});
 while(host.length&&!host[host.length-1].children.length){const g=host.pop();if(g.parentNode&&g.parentNode.parentNode===pages)pages.removeChild(g.parentNode)}
 dots.innerHTML=Array.from({length:Math.max(1,pages.children.length)},(_,i)=>`<b${i?'':' class="on"'}>●</b>`).join('');
-document.querySelectorAll('.ic img').forEach(i=>i.style.cssText='width:100%;height:100%;border-radius:22.5%');
-window.onBack=()=>{if(spot.style.display=='block')spot.style.display='none';else if(app.classList.contains('on'))home();else pages.scrollTo({left:0,behavior:'smooth'})};window.onHome=()=>{home();spot.style.display='none';pages.scrollTo({left:0,behavior:'smooth'})};
-$('#grid').innerHTML+='';if(Android.battery)setInterval(()=>{bl=Android.battery();},20000)}else{grids.length=0;if(p2.parentNode)p2.remove();if(p3.parentNode)p3.remove();dots.style.display='none'}
+document.querySelectorAll('.ic img').forEach(i=>i.style.cssText='width:100%;height:100%;border-radius:22.5%')};
+buildAndroid(andApps);
+const andRefresh=()=>{try{const L=andLoad();if(L.length!==andApps.length||L.some((a,i)=>!andApps[i]||a.p!==andApps[i].p)){andApps=L;buildAndroid(L);if(typeof icons==='function')icons();if(typeof apply==='function')apply()}}catch(e){}};
+window.onBack=()=>{if(spot.style.display=='block')spot.style.display='none';else if(app.classList.contains('on'))home();else pages.scrollTo({left:0,behavior:'smooth'})};
+window.onHome=()=>{home();spot.style.display='none';try{const cc=document.querySelector('#cc');if(cc)cc.classList.remove('on')}catch(e){}pages.scrollTo({left:0,behavior:'smooth'});andRefresh()};
+$('#grid').innerHTML+='';if(Android.battery)setInterval(()=>{try{bl=Android.battery();}catch(e){}},20000)}else{grids.length=0;if(p2.parentNode)p2.remove();if(p3.parentNode)p3.remove();dots.style.display='none'}
 onresize=snow;icons();apply();tick();setInterval(tick,500);
 </script></body></html>

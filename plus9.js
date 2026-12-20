@@ -1204,3 +1204,21 @@ function firstBoot(force){
 window.__firstBoot=firstBoot;
 setTimeout(()=>firstBoot(false),80);
 })();
+
+/* ================= Обработка ошибок лаунчера ================= */
+(function(){
+'use strict';
+let shown=false;
+const report=(msg)=>{try{console.error('[launcher]',msg)}catch(e){}if(shown)return;shown=true;setTimeout(()=>{shown=false},4000);try{if(typeof toast==='function')toast('Мелкая ошибка — лаунчер продолжает работу');else if(typeof note==='function')note('Лаунчер','Мелкая ошибка — работа продолжается')}catch(e){}};
+window.addEventListener('error',e=>{report((e.message||'Ошибка')+' @'+(e.lineno||0))});
+window.addEventListener('unhandledrejection',e=>{report(String(e.reason&&e.reason.message||e.reason||'Promise'))});
+/* безопасное открытие приложений и настроек: ошибка не должна оставлять пустой экран */
+try{
+  const safeOpen=open_;
+  open_=(id,name)=>{try{safeOpen(id,name)}catch(e){report(e.message);try{const B=q('#body');if(B&&!B.children.length)B.innerHTML='<div class="s18"><div class="s18-grp"><div class="s18-row"><span class="s18-lbl"><b>Не удалось открыть раздел</b><small>Попробуйте ещё раз или вернитесь на экран «Домой»</small></span></div></div></div>'}catch(_){}}};
+}catch(e){}
+try{
+  const safeSet=settings;
+  settings=p=>{try{safeSet(p)}catch(e){report(e.message)}};
+}catch(e){}
+})();
