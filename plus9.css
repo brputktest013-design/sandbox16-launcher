@@ -399,3 +399,55 @@ button.sk-row:active{background:rgba(255,255,255,.05)}
 #ph #app[data-a=set] #body .s18-name{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;position:static!important;text-align:right;color:#8e8e93!important;font-size:17px!important;height:auto!important;line-height:1.3!important;flex:none;width:52%;min-width:0}
 #ph:not(.ecl-d) #app[data-a=set] #body>.gap.s18-bk{background:none!important;height:auto!important;padding:0 0 6px!important}
 .s18-bk{background:none!important}
+
+/* ================= Геометрия iOS 18: сетка, док, виджеты, строка состояния ================= */
+#ph #pages .page{padding-left:12px;padding-right:12px;box-sizing:border-box}
+#ph #wg{gap:18px;margin-top:50px}
+#ph #wg .iw{height:181px;border-radius:26px;padding:15px 17px}
+#ph #wg .iw-top{font-size:13px}
+#ph #wg .iw-cal .iw-wd{font-size:13px}
+#ph #wg .iw-day{font-size:56px;letter-spacing:-2px}
+#ph #wg .iw-mo{font-size:14px}
+#ph #wg .iw-loc{font-size:15px}
+#ph #wg .iw-wxi{width:22px;height:22px}
+#ph #wg .iw-temp{font-size:52px;letter-spacing:-2.4px}
+#ph #wg .iw-hl{font-size:13px}
+#ph #grid{grid-template-columns:repeat(4,66px);justify-content:space-between;gap:24px 0;padding:0;margin-top:24px}
+#ph .xg{grid-template-columns:repeat(4,66px);justify-content:space-between;gap:24px 0;padding:0;margin-top:50px}
+#ph .page .ic{font-size:12.5px;line-height:15px;font-weight:400;max-width:84px;margin:0 -9px;gap:5px;letter-spacing:0;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+#ph .ic i,#ph .page .ic i,#ph #dock .ic i{width:66px;height:66px}
+#ph .ic i>svg{width:100%;height:100%}
+#ph #dock{left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:grid;grid-template-columns:repeat(4,66px);justify-content:space-between;align-items:center;justify-items:center;padding:17px 20px;border-radius:42px}
+#ph #dock .ic{font-size:0;gap:0;max-width:none;margin:0}
+#ph #dots{bottom:calc(env(safe-area-inset-bottom) + 122px)}
+#ph #st{padding:14px 30px 0;font-size:16.5px}
+/* совместимость с твиками, меняющими сетку и док */
+#ph.t-atria #grid,#ph.t-atria .xg{grid-template-columns:repeat(4,1fr);column-gap:10px;row-gap:28px}
+#ph.t-homeplus #grid,#ph.t-homeplus .xg{padding-left:12px;padding-right:12px}
+#ph.t-fiveicon #dock{grid-template-columns:repeat(5,1fr);gap:2px;padding:15px 6px}
+#ph.t-float #dock{left:44px;right:44px;bottom:calc(env(safe-area-inset-bottom) + 42px)}
+#ph.t-float #dock .ic i{width:60px;height:60px}
+#ph.t-nowg #wg{display:none}
+
+/* ===== бейджи не обрезаются: подпись обрезается отдельно от значка ===== */
+#ph .page .ic{overflow:visible}
+#ph .ic .icl{display:block;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+#ph #dock .ic .icl{display:none}
+#ph .lib .ic .icl{display:none}
+
+/* ===== убрать лишний широкий виджет с рабочего стола (iOS 18) ===== */
+#ph #pages .wstack,#ph #pages .wdots{display:none!important}
+
+/* ===== новые твики: значки, док, Пункт управления, экран блокировки ===== */
+#ph.t-largeicons .page .ic i{transform:scale(1.1)}
+#ph.t-largeicons .page .ic .icl{font-size:11.5px;margin-top:-2px}
+#ph.t-nolabels18 .page .ic .icl{display:none!important}
+#ph.t-dockblur #dock{background:rgba(255,255,255,.28);-webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 26px rgba(0,0,0,.2)}
+#ph.t-glasscc #cc .row,#ph.t-glasscc #cc .net,#ph.t-glasscc #cc .vs{background:rgba(255,255,255,.18)!important;border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+#ph.t-cc18 #cc.on{grid-template-columns:repeat(4,1fr);grid-auto-rows:78px;gap:16px;padding:76px 18px 20px}
+#ph.t-cc18 #cc .row,#ph.t-cc18 #cc .net,#ph.t-cc18 #cc .vs{border-radius:28px}
+#ph.t-bigclock #lock #big{font-size:118px!important}
+#ph.t-minimalclock #lock #big{font-weight:300!important;letter-spacing:-4px}
+#ph.t-nowplaying #lock #wr::before{content:"♫  Сейчас играет · Музыка";display:table;margin:0 auto 10px;padding:6px 14px;border-radius:16px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:13px;font-weight:600;color:#fff;text-shadow:none;letter-spacing:0}
+#ph.t-weatherlock #lock #wr::after{content:"Москва · −4° · Снег";display:table;margin:14px auto 0;padding:6px 14px;border-radius:16px;background:rgba(255,255,255,.16);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:13px;font-weight:600;color:#fff;text-shadow:none;letter-spacing:0}
+#ph.t-smoothscroll #body,#ph.t-smoothscroll #pages{scroll-behavior:smooth}

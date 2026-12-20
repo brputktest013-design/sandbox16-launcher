@@ -172,6 +172,36 @@ const MORE_TW=[
 ['colorflow','ColorFlow','Цвета интерфейса Музыки под обложку','Приложения','#f0abfc','#86198f']
 ];
 MORE_TW.forEach(t=>addT(t[0],t[1],t[2],t[3],t[4],t[5]));
+/* ---------- ещё 26 твиков: популярные для iOS 18 и функции iOS 18 (имитация) ---------- */
+const MORE_TW2=[
+['snapper3','Snapper 3','Скриншоты с разметкой поверх приложений','Система','#fde68a','#b45309'],
+['copylog','Copylog','История буфера обмена с поиском','Система','#bfdbfe','#1d4ed8'],
+['otadisabler','OTADisabler','Блокирует обновления iOS по воздуху','Система','#fecaca','#991b1b'],
+['noplssocsp','NoPlsOCSP','Отключает проверку сертификатов OCSP','Система','#bbf7d0','#15803d'],
+['powercuff','Powercuff','Ограничение производительности ради экономии батареи','Система','#bef264','#3f6212'],
+['santander','Santander','Файловый менеджер с доступом к файловой системе','Система','#fdba74','#9a3412'],
+['safariplus','Safari Plus','Загрузки, вкладки и настройки Safari','Приложения','#93c5fd','#1e40af'],
+['eevee','EeveeSpotify','Spotify без рекламы и с текстами песен','Приложения','#86efac','#15803d'],
+['ytlite','YTLitePlus','Гибкие настройки YouTube: реклама, качество, жесты','Приложения','#fca5a5','#b91c1c'],
+['isponsor','iSponsorBlock','Автопропуск спонсорских вставок в YouTube','Приложения','#fecaca','#7f1d1d'],
+['bhtiktok','BHTikTok','Дополнительные функции TikTok','Приложения','#a5f3fc','#0e7490'],
+['enmity','Enmity','Плагины и темы для Discord','Приложения','#c4b5fd','#4c1d95'],
+['cylreb','Cylinder Reborn','3D-переворот страниц рабочего стола','Рабочий стол','#a5b4fc','#3730a3'],
+['darkicons','Dark Icons','Тёмные значки как в iOS 18','Значки','#94a3b8','#0f172a'],
+['tintedicons','Tinted Icons','Тонированные значки как в iOS 18','Значки','#c4b5fd','#4338ca'],
+['largeicons','Large Icons','Крупные значки как в iOS 18','Значки','#fdba74','#c2410c'],
+['nolabels18','No Labels','Скрыть подписи под значками','Рабочий стол','#cbd5e1','#334155'],
+['dockblur','Dock Blur','Стеклянный размытый док как в iOS 18','Док','#bae6fd','#0369a1'],
+['glasscc','Glass CC','Стеклянные плитки Пункта управления','Пункт управления','#a5f3fc','#155e75'],
+['cc18','Control Center 18','Пункт управления в стиле iOS 18','Пункт управления','#93c5fd','#1d4ed8'],
+['bigclock','Big Clock','Крупные часы на экране блокировки','Экран блокировки','#f9a8d4','#be185d'],
+['minimalclock','Minimal Clock','Тонкие часы на экране блокировки','Экран блокировки','#e5e7eb','#374151'],
+['nowplaying','Now Playing','Плеер на экране блокировки','Экран блокировки','#f0abfc','#86198f'],
+['weatherlock','Weather Lock','Погода на экране блокировки','Экран блокировки','#7dd3fc','#0369a1'],
+['haptic','Haptic Feedback','Тактильный отклик при нажатиях','Система','#fbcfe8','#9d174d'],
+['smoothscroll','Smooth Scrolling','Плавная прокрутка списков и страниц','Система','#a7f3d0','#047857']
+];
+MORE_TW2.forEach(t=>addT(t[0],t[1],t[2],t[3],t[4],t[5]));
 TW.forEach(t=>{if(!GL[t[0]])GL[t[0]]=glyphFor(t[0],CAT[t[0]]||'Система')});
 /* настройки шрифтовых твиков */
 TS.afont=[Fp('f','Системный шрифт'),Fp('clk','Шрифт часов',0),Sw('b','Полужирный')];
@@ -824,8 +854,9 @@ const bindSw=(root,fn)=>{root.querySelectorAll('.s18-sw').forEach(b=>b.onclick=e
 const rowHtml=(o)=>`<div class="s18-row${o.nav?' nav':''}" ${o.data?'data-t="'+esc(o.data)+'"':''} ${o.id?'id="'+o.id+'"':''}>${o.icon||''}<span class="s18-lbl">${o.title}${o.sub?'<small>'+esc(o.sub)+'</small>':''}</span>${o.right||''}${o.nav?chev:''}</div>`;
 const backBtn='<div class="s18-back" id="s18Back"><span>‹</span> Настройки</div>';
 const bindBack=()=>{const b=q('#s18Back');if(b)b.onclick=()=>settings()};
-const applyIcons=()=>{const p=q('#ph');if(!p)return;const m=(S.sys&&S.sys.icons)||'light';p.classList.toggle('s-tint',m==='tint');p.classList.toggle('s-icondark',m==='dark')};
-const _ap18=apply;apply=()=>{_ap18();applyIcons()};
+const applyIcons=()=>{const p=q('#ph');if(!p)return;let m=(S.sys&&S.sys.icons)||'light';const t=S.t||{};if(t.tintedicons)m='tint';else if(t.darkicons)m='dark';p.classList.toggle('s-tint',m==='tint');p.classList.toggle('s-icondark',m==='dark')};
+const applyGeo=()=>{const g=q('#grid');if(!g)return;const t=S.t||{};if(t.snug)return;const five=!!(t.five||t.fivecol);const cols=five?'repeat(5,1fr)':'repeat(4,66px)';g.style.gridTemplateColumns=cols;g.style.justifyContent='space-between';document.querySelectorAll('.xg').forEach(x=>{x.style.gridTemplateColumns=cols;x.style.justifyContent='space-between'})};
+const _ap18=apply;apply=()=>{_ap18();applyIcons();applyGeo()};
 
 /* ---------- Главная «Настройки» ---------- */
 const renderMain=()=>{
