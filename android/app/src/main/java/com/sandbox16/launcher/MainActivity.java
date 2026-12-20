@@ -46,6 +46,10 @@ public class MainActivity extends Activity {
     private static final int FILE_REQ = 1001;
     private static final int HOME_REQ = 1002;
     private final Map<String, String> iconCache = new HashMap<>();
+    private boolean wasPaused = false;
+    private boolean cameFromHome = false;
+    private boolean suppressLock = false;
+    private long pausedAt = 0;
 
     /** Мост между лаунчером и Android: список приложений, значки, запуск, заряд. */
     private class Bridge {
@@ -142,6 +146,7 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
+                    suppressLock = true;
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/brputktest013-design/sandbox16-launcher/releases/tag/apk-latest")));
                     } catch (Exception ignored) {
@@ -178,6 +183,7 @@ public class MainActivity extends Activity {
                         if (Build.VERSION.SDK_INT >= 29) {
                             RoleManager rm = (RoleManager) getSystemService(ROLE_SERVICE);
                             if (rm != null && !rm.isRoleHeld(RoleManager.ROLE_HOME)) {
+                                suppressLock = true;
                                 Intent req = rm.createRequestRoleIntent(RoleManager.ROLE_HOME);
                                 startActivityForResult(req, HOME_REQ);
                                 return;
@@ -185,6 +191,7 @@ public class MainActivity extends Activity {
                         }
                     } catch (Exception ignored) {
                     }
+                    suppressLock = true;
                     try {
                         startActivity(new Intent(Settings.ACTION_HOME_SETTINGS));
                     } catch (Exception e) {
@@ -256,6 +263,7 @@ public class MainActivity extends Activity {
             public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
                 if (filePathCallback != null) filePathCallback.onReceiveValue(null);
                 filePathCallback = cb;
+                suppressLock = true;
                 try {
                     startActivityForResult(params.createIntent(), FILE_REQ);
                 } catch (Exception e) {
@@ -271,24 +279,43 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        cameFromHome = true;
         if (web != null) {
             web.evaluateJavascript("window.onHome&&window.onHome()", null);
         }
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        wasPaused = true;
+        pausedAt = System.currentTimeMillis();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
-        if (web != null) web.evaluateJavascript("window.__refreshDefault&&window.__refreshDefault()", null);
+        if (web != null) {
+            boolean longAway = wasPaused && pausedAt > 0 && (System.currentTimeMillis() - pausedAt) > 10000L;
+            if (longAway && !cameFromHome && !suppressLock) {
+                web.evaluateJavascript("window.__lockLauncher&&window.__lockLauncher()", null);
+            }
+            web.evaluateJavascript("window.__refreshDefault&&window.__refreshDefault()", null);
+        }
+        wasPaused = false;
+        cameFromHome = false;
+        suppressLock = false;
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == HOME_REQ) {
+            suppressLock = true;
             if (web != null) web.evaluateJavascript("window.__refreshDefault&&window.__refreshDefault()", null);
             return;
         }
         if (requestCode == FILE_REQ) {
+            suppressLock = true;
             if (filePathCallback != null) {
                 Uri[] res = null;
                 if (resultCode == RESULT_OK && data != null && data.getData() != null) {

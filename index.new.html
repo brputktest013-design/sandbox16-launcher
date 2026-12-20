@@ -1475,7 +1475,7 @@ button.sk-row:active{background:rgba(255,255,255,.05)}
 /* Настройки в светлом оформлении iOS 18 */
 #ph:not(.ecl-d) #app[data-a=set]{background:#f2f2f7!important;color:#000!important}
 #ph:not(.ecl-d) #app[data-a=set] #title{color:#000!important;font-weight:800;letter-spacing:-.6px;text-align:left;padding:calc(env(safe-area-inset-top) + 46px) 18px 4px!important;margin:0!important}
-#ph:not(.ecl-d) #app[data-a=set] #body .row,#ph:not(.ecl-d) #app[data-a=set] #body .cs,#ph:not(.ecl-d) #app[data-a=set] #body>div:not(.gap):not(.row):not(.s18){background:#fff!important;color:#000!important;border-color:#e5e5ea!important}
+#ph:not(.ecl-d) #app[data-a=set] #body .row,#ph:not(.ecl-d) #app[data-a=set] #body .cs,#ph:not(.ecl-d) #app[data-a=set] #body>div:not(.gap):not(.row):not(.s18):not(.s17-bn){background:#fff!important;color:#000!important;border-color:#e5e5ea!important}
 #ph:not(.ecl-d) #app[data-a=set] #body .row{border-bottom:1px solid #e5e5ea;margin-bottom:0}
 #ph:not(.ecl-d) #app[data-a=set] #body>div.gap{background:none!important}
 #ph:not(.ecl-d) #app[data-a=set] #body>.row,#ph:not(.ecl-d) #app[data-a=set] #body>input{border-radius:12px!important;margin-bottom:14px;border-bottom:0}
@@ -2087,6 +2087,21 @@ button.sk-row:active{background:rgba(255,255,255,.05)}
   #ph #wg.wmulti .iw{height:110px;padding:9px 10px}
 }
 
+/* ===== Экран блокировки лаунчера: анимация в стиле лаунчера ===== */
+#ph #lock{transition:transform calc(.55s / var(--ln-spd,1)) var(--ln-ease,cubic-bezier(.32,.72,0,1)),opacity calc(.28s / var(--ln-spd,1)) ease;will-change:transform}
+#ph.ln-noanim #lock{transition:none}
+#ph #lock.off{opacity:.9}
+
+/* ===== Твик Fake iOS 17: карточка в «Об устройстве» ===== */
+.s17-bn{position:relative;height:172px;border-radius:18px;margin:0 0 18px;overflow:hidden;background:radial-gradient(circle at 18% 28%,#d8b4fe 0 15%,transparent 16%),radial-gradient(circle at 80% 24%,#c084fc 0 19%,transparent 20%),radial-gradient(circle at 58% 84%,#a855f7 0 26%,transparent 27%),radial-gradient(circle at 22% 88%,#9333ea 0 20%,transparent 21%),linear-gradient(140deg,#3b0764,#1e1b4b 70%,#0f0a2e);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.55);box-shadow:0 8px 24px rgba(76,29,149,.28)}
+.s17-bn .s17-art{position:absolute;inset:0;pointer-events:none;opacity:.55}
+.s17-bn .s17-art i{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#e9d5ff 45%,#a855f7 100%);box-shadow:inset 0 -6px 10px rgba(88,28,135,.45)}
+.s17-bn .s17-art i:nth-child(1){width:54px;height:54px;left:12%;top:16%}
+.s17-bn .s17-art i:nth-child(2){width:70px;height:70px;right:10%;top:12%}
+.s17-bn .s17-art i:nth-child(3){width:46px;height:46px;left:42%;bottom:8%}
+.s17-bn b{position:relative;font-size:42px;font-weight:800;letter-spacing:-1.2px;line-height:1}
+.s17-bn small{position:relative;font-size:13px;font-weight:600;opacity:.92;margin-top:6px}
+
 .sil-scroll.nopad{padding:0;display:flex;flex-direction:column}
 
 </style>
@@ -2369,7 +2384,10 @@ cbadge:[Ch('m','Цвет',['Как у значка','Один цвет']),Cl('c'
 boxy:[Ch('c','Колонок',['5','6','7'],1),Rg('s','Размер значков',40,58,1,50,' пкс')]};
 TS.nolabel=[Rg('g','Расстояние между рядами',8,36,2,18,' пкс')];TS.wake=[Ch('m','Держать экран',['Всегда','5 минут','15 минут'])];
 TS.grav.push(Ch('on','Включать',['Сразу','Двойным касанием','Встряхиванием']),Rg('fr','Трение',0,40,2,8),Sw('rot','Вращение значков',true),Sw('dock','Значки из дока',true),Sw('run','Открывать приложения касанием',true),Sw('inv','Обратная гравитация'));
+const S17={v:[['iOS 17.6.1','21G101'],['iOS 17.5.1','21F90'],['iOS 17.4.1','21E236'],['iOS 17.1.2','21B101'],['iOS 17.0','21A329']],m:['iPhone 11','iPhone 11 Pro','iPhone 11 Pro Max','iPhone 14 Pro']};
+TS.ios17=[Ch('v','Версия iOS',S17.v.map(x=>x[0])),Ch('m','Модель',S17.m)];
 const cf=(t,k)=>{const v=S.tc[t]?.[k];return v!=null?v:TS[t]?.find(x=>x.k==k)?.d};
+window.__ios17=()=>{if(!(S.t&&S.t.ios17))return null;const v=cf('ios17','v')||S17.v[0][0];const row=S17.v.find(x=>x[0]===v)||S17.v[0];return {v:row[0],b:row[1],m:cf('ios17','m')||S17.m[0]}};
 const setcf=(t,k,v)=>{if(!S.t[t]){S.t[t]=true;if(t=='grav')window.DeviceOrientationEvent?.requestPermission?.().catch(()=>{});note(TW.find(a=>a[0]==t)[1],'Установлено')}(S.tc[t]=S.tc[t]||{})[k]=v;save();apply()};
 function ctl(t,x,redo){const r=document.createElement('div'),v=cf(t,x.k);r.className='cr';
  const lab=s=>`<span>${x.l}<small>${s??''}</small></span>`;
@@ -2889,8 +2907,11 @@ const andSigOf=L=>(S.jb?'1':'0')+'|'+(S.apps||[]).join(',')+'|'+L.map(a=>(a.p||'
 window.__andKey=andKey;window.__andBuild=andBuild;window.__andInfo=()=>({key:andKey(),v:andKeyV});
 const andRefresh=()=>{try{const L=andLoad(),sig=andSigOf(L);if(sig!==andSig){andSig=sig;andApps=L;andBuild()}}catch(e){}};
 andSig=andSigOf(andApps);
-window.onBack=()=>{if(spot.style.display=='block')spot.style.display='none';else if(app.classList.contains('on'))home();else pages.scrollTo({left:0,behavior:'smooth'})};
-window.onHome=()=>{home();spot.style.display='none';try{const cc=document.querySelector('#cc');if(cc)cc.classList.remove('on')}catch(e){}pages.scrollTo({left:0,behavior:'smooth'});andRefresh()};
+const andLockOff=()=>{try{if(S.ln&&S.ln.lock===false){const l=$('#lock');if(l)l.classList.add('off')}}catch(e){}};
+andLockOff();
+window.__lockLauncher=()=>{try{const l=$('#lock');if(!l)return;if(S.ln&&S.ln.lock===false){l.classList.add('off');return}const cc=$('#cc');if(cc)cc.classList.remove('on');l.classList.remove('off');try{window.syncLockClock&&window.syncLockClock()}catch(e){}}catch(e){}};
+window.onBack=()=>{const lk=$('#lock');if(lk&&!lk.classList.contains('off')){lk.classList.add('off');return}if(spot.style.display=='block')spot.style.display='none';else if(app.classList.contains('on'))home();else pages.scrollTo({left:0,behavior:'smooth'})};
+window.onHome=()=>{try{const lk=$('#lock');if(lk)lk.classList.add('off')}catch(e){}home();spot.style.display='none';try{const cc=document.querySelector('#cc');if(cc)cc.classList.remove('on')}catch(e){}pages.scrollTo({left:0,behavior:'smooth'});andRefresh()};
 setInterval(andRefresh,4000);
 setInterval(()=>{try{if(andKey()!==andKeyV)andBuild()}catch(e){}},700);
 if(Android.battery)setInterval(()=>{try{bl=Android.battery()}catch(e){}},20000);
@@ -3942,7 +3963,7 @@ amethyst=()=>{
   tab='home';view=null;ipaBusy={};
   render(B);
 };
-window.__tsVersion=()=>({v:curFW().v,b:curFW().b,rolled:rolled()});
+window.__tsVersion=()=>{const sp=window.__ios17&&window.__ios17();if(sp)return {v:sp.v,b:sp.b,rolled:false,spoof:true,m:sp.m};return {v:curFW().v,b:curFW().b,rolled:rolled()}};
 window.__tsToast=m=>toast(m);
 window.__jbIcon=id=>IC[id]||null;
 window.__tsTab=k=>{const B=q('#body');if(!B)return;tab=k;view=null;render(B)};
@@ -4859,6 +4880,7 @@ addT('locksnow','LockPlus Pro','Снежная тема экрана блоки�
 addT('passfx','LockAnimations','Анимация ввода кода-пароля: пружинные точки и волна по клавишам','Экран блокировки','#a5f3fc','#0e7490');
 addT('setbg','SkinnySettings','Свой фон и акцент для приложения Настройки','Система','#c7d2fe','#4338ca');
 addT('ttmod','TikTok MOD','Твик для TikTok: открывает меню настроек skytok из Настроек лаунчера','Приложения','#25f4ee','#fe2c55');
+addT('ios17','Fake iOS 17','Подмена версии iOS и модели iPhone в «Об устройстве» и «Обновлении ПО»: iOS 17.6.1 на iPhone 11 — как в роликах «iOS 17 ideal for iPhone 11 series»','Система','#c084fc','#4c1d95');
 /* ---------- 100 популярных твиков Sileo для кастомизации (имитация) ---------- */
 const MORE_TW=[
 ['afont','A-Font','Системный шрифт и отдельный шрифт часов на экране блокировки','Шрифты','#f0abfc','#86198f'],
@@ -5789,6 +5811,26 @@ const fixAbout=()=>{
   if(!q('#s18Back')){const bk=document.createElement('div');bk.className='gap s18-bk';bk.innerHTML=backBtn;B.prepend(bk);bindBack()}
 };
 
+const spoofAbout=()=>{
+  const B=q('#body');if(!B)return;
+  const sp=window.__ios17&&window.__ios17();
+  B.querySelectorAll('.row').forEach(r=>{
+    const k=r.firstChild&&r.firstChild.textContent,e=r.lastChild;
+    if(!e||e.tagName!=='EM')return;
+    if(k==='Версия ПО')e.textContent=sp?sp.v+' ('+sp.b+')':'iOS 18.0';
+    else if(k==='Модель'&&sp)e.textContent=sp.m;
+  });
+  let bn=B.querySelector('.s17-bn');
+  if(sp){
+    if(!bn){
+      bn=document.createElement('div');bn.className='s17-bn';
+      bn.innerHTML='<span class="s17-art"><i></i><i></i><i></i></span><b>iOS 17</b><small>'+esc(sp.v)+' · '+esc(sp.m)+'</small>';
+      const anchor=B.querySelector('.s18-grp')||B.firstChild;
+      if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(bn,anchor);else B.prepend(bn);
+    }
+  }else if(bn)bn.remove();
+};
+
 /* ---------- обёртка над settings ---------- */
 const setLast=settings;
 settings=p=>{
@@ -5798,7 +5840,7 @@ settings=p=>{
     else if(p==='Обои')renderWall();
     else if(p==='Экран')renderDisp();
     else if(p==='Рабочий стол')renderHome();
-    else if(p==='Об устройстве')fixAbout();
+    else if(p==='Об устройстве'){fixAbout();spoofAbout()}
   }catch(e){console.error('settings18',e)}
 };
 applyIcons();
@@ -5917,7 +5959,8 @@ const renderApple=()=>{
 
 /* ---------- Основные ---------- */
 const renderGen=()=>{
-  let h='<div class="s18-grp">'+row({title:'Об устройстве',nav:true,id:'gAbout'})+row({title:'Обновление ПО',right:'<span class="s18-val">iOS 18.0</span>',nav:true,t:'upd'})+row({title:'Хранилище iPhone',right:'<span class="s18-val">10.7 ГБ</span>',nav:true,t:'stor'})+'</div>';
+  const spv=(window.__ios17&&window.__ios17())||null;const sysV=spv?spv.v:'iOS 18.0';
+  let h='<div class="s18-grp">'+row({title:'Об устройстве',nav:true,id:'gAbout'})+row({title:'Обновление ПО',right:'<span class="s18-val">'+esc(sysV)+'</span>',nav:true,t:'upd'})+row({title:'Хранилище iPhone',right:'<span class="s18-val">10.7 ГБ</span>',nav:true,t:'stor'})+'</div>';
   h+='<div class="s18-grp">'+row({title:'Дата и время',nav:true,t:'date'})+row({title:'Клавиатура',nav:true,t:'kb'})+row({title:'Язык и регион',right:'<span class="s18-val">Русский</span>',nav:true,t:'lang'})+'</div>';
   h+='<div class="s18-grp">'+row({title:'Перезагрузить iPhone',nav:true,id:'gReboot'})+row({title:'Сбросить настройки',nav:true,id:'gReset'})+'</div>';
   page('Основные',null,h);
@@ -5926,7 +5969,7 @@ const renderGen=()=>{
   q('#gReboot').onclick=()=>{if(window.__firstBoot)window.__firstBoot(true);else note('Перезагрузка','Недоступно')};
   q('#gReset').onclick=()=>{note('Сброс настроек','Имитация: настройки не сбрасываются')};
   bindT(B,t=>{
-    if(t==='upd')note('Обновление ПО','iOS 18.0 — установлена последняя версия (имитация)');
+    if(t==='upd')note('Обновление ПО',esc(sysV)+' — установлена последняя версия (имитация)');
     else if(t==='stor')note('Хранилище iPhone','10.7 ГБ из 64 ГБ · имитация');
     else if(t==='date')note('Дата и время','Автоматически · Москва (имитация)');
     else if(t==='kb')note('Клавиатура','Русская и английская раскладки');
@@ -6025,7 +6068,7 @@ const phEl=q('#ph'),wgEl=q('#wg'),hmEl=q('#grid')?q('#grid').parentNode:null;
 if(!phEl||!wgEl||!hmEl)return;
 
 /* ---------- настройки лаунчера ---------- */
-const LN_DEF={spd:100,anim:true,open:0,spring:50,wave:true,press:true,parallax:50,notif:true,cols:4,ic:66,labels:true,wg:true,dock:true,dockfloat:false,dockalpha:25,status:true,widgets:['cal','wx'],playing:false};
+const LN_DEF={spd:100,anim:true,open:0,spring:50,wave:true,press:true,parallax:50,notif:true,cols:4,ic:66,labels:true,wg:true,dock:true,dockfloat:false,dockalpha:25,status:true,widgets:['cal','wx'],playing:false,lock:true};
 const ln=()=>{
   if(!S.ln||typeof S.ln!=='object')S.ln={};
   for(const k in LN_DEF){if(S.ln[k]===undefined)S.ln[k]=Array.isArray(LN_DEF[k])?LN_DEF[k].slice():LN_DEF[k]}
@@ -6296,6 +6339,10 @@ function renderLn(){
   h+=slRow('dockalpha','Прозрачность дока',0,60,5,'%',l.dockalpha);
   h+=swRow('status','Строка состояния','Время и индикаторы сверху',l.status!==false);
   h+='</div>';
+  h+='<div class="s18-sect">ЭКРАН БЛОКИРОВКИ</div><div class="s18-grp ln-g">';
+  h+=swRow('lock','Экран блокировки лаунчера','Показывать при запуске и возврате в лаунчер',l.lock!==false);
+  h+='</div>';
+  h+='<div class="s18-grp"><div class="s18-row nav" id="lnLockNowRow"><span class="s18-lbl">Заблокировать сейчас<small>Показать экран блокировки лаунчера</small></span><span class="s18-chev">›</span></div></div>';
   h+='<div class="s18-sect">ОФОРМЛЕНИЕ</div><div class="s18-grp ln-g">';
   h+=segRow('icons','Стиль значков',[['light','Светлые'],['dark','Тёмные'],['tint','Тонированные']],sys.icons||'light');
   h+='<div class="s18-row nav" id="lnWallRow"><span class="s18-lbl">Обои<small>Фон экрана блокировки и стола</small></span><span class="s18-chev">›</span></div>';
@@ -6349,6 +6396,7 @@ function renderLn(){
       try{note('Лаунчер','Сделать основным можно только в приложении Sandbox16 для Android')}catch(e){}
     }
   });
+  bind('lnLockNowRow',()=>{try{const lk=q('#lock');if(lk){lk.classList.remove('off');home()}}catch(e){}});
   bind('lnUpdRow',()=>{
     const url='https://github.com/brputktest013-design/sandbox16-launcher/releases/tag/apk-latest';
     if(window.Android&&Android.openUpdates){try{Android.openUpdates();return}catch(e){}}
@@ -6360,6 +6408,7 @@ function renderLn(){
 function applyLn(){
   const l=ln();
   phEl.style.setProperty('--ln-spd',(Math.max(30,+l.spd||100)/100).toFixed(2));
+  try{phEl.style.setProperty('--ln-ease',lnSpringCss(l.spring))}catch(e){}
   phEl.classList.toggle('ln-noanim',l.anim===false);
   phEl.classList.toggle('ln-nopress',l.press===false);
   phEl.classList.toggle('ln-nonotif',l.notif===false);

@@ -596,7 +596,7 @@ amethyst=()=>{
   tab='home';view=null;ipaBusy={};
   render(B);
 };
-window.__tsVersion=()=>({v:curFW().v,b:curFW().b,rolled:rolled()});
+window.__tsVersion=()=>{const sp=window.__ios17&&window.__ios17();if(sp)return {v:sp.v,b:sp.b,rolled:false,spoof:true,m:sp.m};return {v:curFW().v,b:curFW().b,rolled:rolled()}};
 window.__tsToast=m=>toast(m);
 window.__jbIcon=id=>IC[id]||null;
 window.__tsTab=k=>{const B=q('#body');if(!B)return;tab=k;view=null;render(B)};

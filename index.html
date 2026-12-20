@@ -455,7 +455,10 @@ cbadge:[Ch('m','Цвет',['Как у значка','Один цвет']),Cl('c'
 boxy:[Ch('c','Колонок',['5','6','7'],1),Rg('s','Размер значков',40,58,1,50,' пкс')]};
 TS.nolabel=[Rg('g','Расстояние между рядами',8,36,2,18,' пкс')];TS.wake=[Ch('m','Держать экран',['Всегда','5 минут','15 минут'])];
 TS.grav.push(Ch('on','Включать',['Сразу','Двойным касанием','Встряхиванием']),Rg('fr','Трение',0,40,2,8),Sw('rot','Вращение значков',true),Sw('dock','Значки из дока',true),Sw('run','Открывать приложения касанием',true),Sw('inv','Обратная гравитация'));
+const S17={v:[['iOS 17.6.1','21G101'],['iOS 17.5.1','21F90'],['iOS 17.4.1','21E236'],['iOS 17.1.2','21B101'],['iOS 17.0','21A329']],m:['iPhone 11','iPhone 11 Pro','iPhone 11 Pro Max','iPhone 14 Pro']};
+TS.ios17=[Ch('v','Версия iOS',S17.v.map(x=>x[0])),Ch('m','Модель',S17.m)];
 const cf=(t,k)=>{const v=S.tc[t]?.[k];return v!=null?v:TS[t]?.find(x=>x.k==k)?.d};
+window.__ios17=()=>{if(!(S.t&&S.t.ios17))return null;const v=cf('ios17','v')||S17.v[0][0];const row=S17.v.find(x=>x[0]===v)||S17.v[0];return {v:row[0],b:row[1],m:cf('ios17','m')||S17.m[0]}};
 const setcf=(t,k,v)=>{if(!S.t[t]){S.t[t]=true;if(t=='grav')window.DeviceOrientationEvent?.requestPermission?.().catch(()=>{});note(TW.find(a=>a[0]==t)[1],'Установлено')}(S.tc[t]=S.tc[t]||{})[k]=v;save();apply()};
 function ctl(t,x,redo){const r=document.createElement('div'),v=cf(t,x.k);r.className='cr';
  const lab=s=>`<span>${x.l}<small>${s??''}</small></span>`;
@@ -975,8 +978,11 @@ const andSigOf=L=>(S.jb?'1':'0')+'|'+(S.apps||[]).join(',')+'|'+L.map(a=>(a.p||'
 window.__andKey=andKey;window.__andBuild=andBuild;window.__andInfo=()=>({key:andKey(),v:andKeyV});
 const andRefresh=()=>{try{const L=andLoad(),sig=andSigOf(L);if(sig!==andSig){andSig=sig;andApps=L;andBuild()}}catch(e){}};
 andSig=andSigOf(andApps);
-window.onBack=()=>{if(spot.style.display=='block')spot.style.display='none';else if(app.classList.contains('on'))home();else pages.scrollTo({left:0,behavior:'smooth'})};
-window.onHome=()=>{home();spot.style.display='none';try{const cc=document.querySelector('#cc');if(cc)cc.classList.remove('on')}catch(e){}pages.scrollTo({left:0,behavior:'smooth'});andRefresh()};
+const andLockOff=()=>{try{if(S.ln&&S.ln.lock===false){const l=$('#lock');if(l)l.classList.add('off')}}catch(e){}};
+andLockOff();
+window.__lockLauncher=()=>{try{const l=$('#lock');if(!l)return;if(S.ln&&S.ln.lock===false){l.classList.add('off');return}const cc=$('#cc');if(cc)cc.classList.remove('on');l.classList.remove('off');try{window.syncLockClock&&window.syncLockClock()}catch(e){}}catch(e){}};
+window.onBack=()=>{const lk=$('#lock');if(lk&&!lk.classList.contains('off')){lk.classList.add('off');return}if(spot.style.display=='block')spot.style.display='none';else if(app.classList.contains('on'))home();else pages.scrollTo({left:0,behavior:'smooth'})};
+window.onHome=()=>{try{const lk=$('#lock');if(lk)lk.classList.add('off')}catch(e){}home();spot.style.display='none';try{const cc=document.querySelector('#cc');if(cc)cc.classList.remove('on')}catch(e){}pages.scrollTo({left:0,behavior:'smooth'});andRefresh()};
 setInterval(andRefresh,4000);
 setInterval(()=>{try{if(andKey()!==andKeyV)andBuild()}catch(e){}},700);
 if(Android.battery)setInterval(()=>{try{bl=Android.battery()}catch(e){}},20000);
