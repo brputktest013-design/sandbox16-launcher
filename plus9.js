@@ -202,6 +202,18 @@ const MORE_TW2=[
 ['smoothscroll','Smooth Scrolling','Плавная прокрутка списков и страниц','Система','#a7f3d0','#047857']
 ];
 MORE_TW2.forEach(t=>addT(t[0],t[1],t[2],t[3],t[4],t[5]));
+/* ---------- ещё 8 твиков Sileo ---------- */
+const MORE_TW3=[
+['velvet','Velvet','Градиентная рамка и мягкое свечение у баннеров уведомлений','Уведомления','#c4b5fd','#4c1d95'],
+['colorbadges','ColorBadges','Разноцветные метки уведомлений вместо красных','Рабочий стол','#fca5a5','#b91c1c'],
+['battx','BatteryPercentX','Процент заряда прямо в строке состояния','Строка состояния','#bbf7d0','#15803d'],
+['snowboard','SnowBoard','Темы оформления и объёмные значки для всей системы','Значки','#93c5fd','#1d4ed8'],
+['dockcolor','DockColor','Цветной стеклянный фон дока под обои','Док','#fde68a','#b45309'],
+['alderis','Alderis','Фиолетовый акцент в переключателях и Настройках','Система','#d8b4fe','#6b21a8'],
+['classicdock','ClassicDock','Док со скруглением как в iOS 16','Док','#cbd5e1','#334155'],
+['smartbattery','SmartBattery','Умный контроль энергосбережения и жёлтый индикатор заряда','Система','#bef264','#3f6212']
+];
+MORE_TW3.forEach(t=>addT(t[0],t[1],t[2],t[3],t[4],t[5]));
 TW.forEach(t=>{if(!GL[t[0]])GL[t[0]]=glyphFor(t[0],CAT[t[0]]||'Система')});
 /* настройки шрифтовых твиков */
 TS.afont=[Fp('f','Системный шрифт'),Fp('clk','Шрифт часов',0),Sw('b','Полужирный')];
@@ -856,7 +868,8 @@ const backBtn='<div class="s18-back" id="s18Back"><span>‹</span> Настро�
 const bindBack=()=>{const b=q('#s18Back');if(b)b.onclick=()=>settings()};
 const applyIcons=()=>{const p=q('#ph');if(!p)return;let m=(S.sys&&S.sys.icons)||'light';const t=S.t||{};if(t.tintedicons)m='tint';else if(t.darkicons)m='dark';p.classList.toggle('s-tint',m==='tint');p.classList.toggle('s-icondark',m==='dark')};
 const applyGeo=()=>{const g=q('#grid');if(!g)return;const t=S.t||{};if(t.snug)return;const five=!!(t.five||t.fivecol);const cols=five?'repeat(5,1fr)':'repeat(4,66px)';g.style.gridTemplateColumns=cols;g.style.justifyContent='space-between';document.querySelectorAll('.xg').forEach(x=>{x.style.gridTemplateColumns=cols;x.style.justifyContent='space-between'})};
-const _ap18=apply;apply=()=>{_ap18();applyIcons();applyGeo()};
+const applyOS=()=>{const p=q('#ph');if(!p)return;const k=S.rb||'18.0';['os18','os16','os15','os12'].forEach(c=>p.classList.remove(c));const cls=k==='18.0'?'os18':k==='16.0'?'os16':(k==='15.4.1'||k==='15.1'||k==='15.0')?'os15':'os12';p.classList.add(cls);try{if(typeof wall==='function')wall()}catch(e){}if(!S.wall){if(cls==='os16')p.style.background='radial-gradient(120% 80% at 15% 10%,#ff7ac8 0%,transparent 55%),radial-gradient(110% 80% at 90% 20%,#7c5cff 0%,transparent 60%),radial-gradient(120% 90% at 50% 100%,#ffb86b 0%,transparent 55%),linear-gradient(160deg,#1a0b3d 0%,#3d1a78 45%,#120826 100%)';else if(cls==='os15')p.style.background='radial-gradient(100% 70% at 20% 15%,#2b6cff 0%,transparent 60%),radial-gradient(100% 80% at 85% 85%,#a855f7 0%,transparent 60%),linear-gradient(160deg,#06122e,#0b1f4d 55%,#1b0b3a)';else if(cls==='os12')p.style.background='radial-gradient(90% 70% at 50% 20%,#3b82f6 0%,transparent 65%),linear-gradient(170deg,#0b1220,#1e293b 60%,#0f172a)'}};
+const _ap18=apply;apply=()=>{_ap18();applyIcons();applyGeo();applyOS()};
 
 /* ---------- Главная «Настройки» ---------- */
 const renderMain=()=>{
@@ -881,7 +894,6 @@ const renderMain=()=>{
   h+=rowHtml({icon:I.wp,title:'Обои',nav:true,data:'Обои',id:'s18Wp'});
   h+=rowHtml({icon:I.sun,title:'Экран и яркость',nav:true,data:'Экран и яркость',id:'s18Disp'});
   h+=rowHtml({icon:I.home,title:'Экран «Домой»',nav:true,data:'Экран Домой',id:'s18Home'});
-  if(S.jb)h+=rowHtml({icon:I.tweak,title:'Твики',nav:true,data:'Твики',id:'s18Tw'});
   h+='</div></div>';
   B.innerHTML=h;
   B.scrollTop=0;

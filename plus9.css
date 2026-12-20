@@ -571,3 +571,44 @@ button.sk-row:active{background:rgba(255,255,255,.05)}
 #fbo .fbo-crbar i{display:block;height:100%;width:0;background:#fff;border-radius:2px;transition:width .34s cubic-bezier(.3,.8,.3,1)}
 #fbo .fbo-crfoot{font-size:11.5px;color:#636366;text-align:center;flex:none}
 @media (prefers-reduced-motion:reduce){#fbo .fbo-crline{animation:none!important}}
+
+/* ================= Стилистика iOS 16–18 по версии системы ================= */
+/* iOS 16: док и виджеты со скруглением поменьше, карточки настроек плотнее */
+#ph.os16 #dock{border-radius:27px;padding:15px 18px}
+#ph.os16 #wg .iw{border-radius:20px}
+#ph.os16 .s18-grp{border-radius:10px}
+#ph.os16 .s18-row{border-radius:10px}
+#ph.os16 .s18-search input{border-radius:10px}
+#ph.os16 #lock #big{font-weight:700!important;letter-spacing:-3px}
+#ph.os16 .sil-head{padding-top:calc(env(safe-area-inset-top) + 40px)}
+#ph.os16 .sil-tabbar{background:rgba(249,249,249,.94)}
+#ph.os16 .sil-card,#ph.os16 .sil-list{border-radius:10px}
+#ph.os16 .sil-hero{border-radius:18px}
+#ph.os16 #cc .row,#ph.os16 #cc .net,#ph.os16 #cc .vs{border-radius:22px}
+#ph.os16 #bar::after{background:#000}
+/* iOS 15 и ниже: классический док и панели */
+#ph.os15 #dock,#ph.os12 #dock{border-radius:24px;padding:14px 18px}
+#ph.os15 #wg .iw,#ph.os12 #wg .iw{border-radius:18px}
+#ph.os15 .s18-grp,#ph.os12 .s18-grp{border-radius:10px}
+#ph.os15 #lock #big,#ph.os12 #lock #big{font-weight:600!important}
+#ph.os15 .sil-tabbar,#ph.os12 .sil-tabbar{background:#f7f7f7}
+/* Аккуратные детали iOS 18 */
+#ph.os18 .s18-grp{box-shadow:0 .5px 1px rgba(0,0,0,.04)}
+#ph.os18 #lock #big{font-weight:700}
+#ph.os18 .sil-hero{box-shadow:0 10px 26px rgba(0,0,0,.14)}
+
+/* ================= Новые твики Sileo ================= */
+#ph.t-velvet #nt{background:linear-gradient(135deg,rgba(124,58,237,.78),rgba(24,20,48,.82))!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:0 12px 34px rgba(80,40,180,.45),inset 0 1px 0 rgba(255,255,255,.25)!important}
+#ph.t-colorbadges .bdg{background:linear-gradient(135deg,#ff9f0a,#ff375f)!important}
+#ph.t-colorbadges .ic:nth-child(3n) .bdg{background:linear-gradient(135deg,#30d158,#0a84ff)!important}
+#ph.t-colorbadges .ic:nth-child(3n+2) .bdg{background:linear-gradient(135deg,#bf5af2,#5e5ce6)!important}
+#ph.t-battx #bp{display:inline!important;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+#ph.t-snowboard #grid .ic i,#ph.t-snowboard #dock .ic i{box-shadow:inset 0 -10px 18px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.32),0 6px 14px rgba(0,0,0,.22)}
+#ph.t-dockcolor #dock{background:linear-gradient(135deg,rgba(255,120,180,.34),rgba(90,120,255,.34))!important;-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 10px 26px rgba(0,0,0,.2)}
+#ph.t-alderis .s18-sw.on{background:#af52de}
+#ph.t-alderis .s18-check{color:#af52de}
+#ph.t-alderis .s18-back{color:#af52de}
+#ph.t-alderis .s18-btn{background:#af52de}
+#ph.t-classicdock #dock{border-radius:26px!important;padding:14px 18px!important}
+#ph.t-smartbattery #bp{color:#ffd60a!important}
+#ph.t-smartbattery #st{background:linear-gradient(180deg,rgba(48,209,88,.16),transparent)}
