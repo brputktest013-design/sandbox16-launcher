@@ -2870,6 +2870,7 @@ const andBuild=()=>{
   let pg=cur;
   const place=b=>{pg.grid.append(b);if(!fits(pg.grid)){if(pg===cur&&cur.grid.children.length===1){}else{b.remove();const np={page:el('div',pages,{className:'page'})};np.grid=el('div',np.page,{className:'xg'});andPages.push(np);pg=np;pg.grid.append(b)}}};
   andLocal().forEach(a=>place(andLocalBtn(a)));
+  if(list.length){const np={page:el('div',pages,{className:'page'})};np.grid=el('div',np.page,{className:'xg'});andPages.push(np);pg=np;}
   list.forEach(a=>{
     const b=andBtn(a);pg.grid.append(b);
     if(!fits(pg.grid)){
