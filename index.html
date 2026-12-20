@@ -981,6 +981,8 @@ andSig=andSigOf(andApps);
 const andLockOff=()=>{try{if(S.ln&&S.ln.lock===false){const l=$('#lock');if(l)l.classList.add('off')}}catch(e){}};
 andLockOff();
 window.__lockLauncher=()=>{try{const l=$('#lock');if(!l)return;if(S.ln&&S.ln.lock===false){l.classList.add('off');return}const cc=$('#cc');if(cc)cc.classList.remove('on');l.classList.remove('off');try{window.syncLockClock&&window.syncLockClock()}catch(e){}}catch(e){}};
+
+{const lkOb=$('#lock');if(lkOb){let wasOff=lkOb.classList.contains('off');new MutationObserver(()=>{const off=lkOb.classList.contains('off');if(off===wasOff)return;wasOff=off;try{if(off){Android.onUnlocked&&Android.onUnlocked()}else{Android.onLocked&&Android.onLocked()}}catch(e){}}).observe(lkOb,{attributes:true,attributeFilter:['class']});}}
 window.onBack=()=>{const lk=$('#lock');if(lk&&!lk.classList.contains('off')){lk.classList.add('off');return}if(spot.style.display=='block')spot.style.display='none';else if(app.classList.contains('on'))home();else pages.scrollTo({left:0,behavior:'smooth'})};
 window.onHome=()=>{try{const lk=$('#lock');if(lk)lk.classList.add('off')}catch(e){}home();spot.style.display='none';try{const cc=document.querySelector('#cc');if(cc)cc.classList.remove('on')}catch(e){}pages.scrollTo({left:0,behavior:'smooth'});andRefresh()};
 setInterval(andRefresh,4000);

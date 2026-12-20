@@ -1527,10 +1527,14 @@ function renderLn(){
   h+=slRow('dockalpha','Прозрачность дока',0,60,5,'%',l.dockalpha);
   h+=swRow('status','Строка состояния','Время и индикаторы сверху',l.status!==false);
   h+='</div>';
+  const isAnd=!!window.Android;
+  const lockSvc=isAnd&&Android.lockServiceOn?(()=>{try{return !!Android.lockServiceOn()}catch(e){return false}})():false;
+  const hasOv=isAnd&&Android.hasOverlay?(()=>{try{return !!Android.hasOverlay()}catch(e){return false}})():false;
   h+='<div class="s18-sect">ЭКРАН БЛОКИРОВКИ</div><div class="s18-grp ln-g">';
   h+=swRow('lock','Экран блокировки лаунчера','Показывать при запуске и возврате в лаунчер',l.lock!==false);
+  h+=swRow('locksvc','Экран блокировки при включении телефона',!isAnd?'Доступно в приложении Sandbox16 для Android':(lockSvc&&hasOv?'При включении экрана показывать экран блокировки лаунчера вместо системного':(lockSvc?'Нужно разрешить показ поверх других окон — нажмите':'Показывать экран блокировки лаунчера при включении экрана')),lockSvc&&hasOv);
   h+='</div>';
-  h+='<div class="s18-grp"><div class="s18-row nav" id="lnLockNowRow"><span class="s18-lbl">Заблокировать сейчас<small>Показать экран блокировки лаунчера</small></span><span class="s18-chev">›</span></div></div>';
+  h+='<div class="s18-grp"><div class="s18-row nav" id="lnLockNowRow"><span class="s18-lbl">Заблокировать сейчас<small>Показать экран блокировки лаунчера</small></span><span class="s18-chev">›</span></div><div class="s18-row nav" id="lnLockSysRow"><span class="s18-lbl">Системный экран блокировки<small>'+(isAnd?'Отключите его в настройках Android (Нет / Свайп), чтобы не появлялся экран Android':'Настройки блокировки Android — только в приложении для Android')+'</small></span><span class="s18-chev">›</span></div></div>';
   h+='<div class="s18-sect">ОФОРМЛЕНИЕ</div><div class="s18-grp ln-g">';
   h+=segRow('icons','Стиль значков',[['light','Светлые'],['dark','Тёмные'],['tint','Тонированные']],sys.icons||'light');
   h+='<div class="s18-row nav" id="lnWallRow"><span class="s18-lbl">Обои<small>Фон экрана блокировки и стола</small></span><span class="s18-chev">›</span></div>';
@@ -1548,6 +1552,12 @@ function renderLn(){
     row.onclick=e=>{
       e.preventDefault();
       const k=row.dataset.lnsw,l2=ln();
+      if(k==='locksvc'){
+        if(!(window.Android&&Android.setLockService)){try{note('Экран блокировки','Доступно в приложении Sandbox16 для Android')}catch(e){}return}
+        try{Android.setLockService(!lockSvc)}catch(e){}
+        setTimeout(()=>{try{renderLn()}catch(e){}},250);
+        return;
+      }
       const cur=k==='dockfloat'?(l2[k]===true):(l2[k]!==false);
       l2[k]=!cur;save();apply();renderLn();
     };
@@ -1585,6 +1595,11 @@ function renderLn(){
     }
   });
   bind('lnLockNowRow',()=>{try{const lk=q('#lock');if(lk){lk.classList.remove('off');home()}}catch(e){}});
+  bind('lnLockSysRow',()=>{
+    if(window.Android&&Android.openLockScreenSettings){try{Android.openLockScreenSettings()}catch(e){}}
+    else{try{note('Системный экран блокировки','Отключите блокировку Android в настройках телефона')}catch(e){}}
+  });
+  window.__refreshLockService=()=>{try{if(q('.ln-page'))renderLn()}catch(e){}};
   bind('lnUpdRow',()=>{
     const url='https://github.com/brputktest013-design/sandbox16-launcher/releases/tag/apk-latest';
     if(window.Android&&Android.openUpdates){try{Android.openUpdates();return}catch(e){}}

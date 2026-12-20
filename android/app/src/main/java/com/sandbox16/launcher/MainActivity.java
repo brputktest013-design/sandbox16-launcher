@@ -2,6 +2,7 @@ package com.sandbox16.launcher;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.KeyguardManager;
 import android.app.role.RoleManager;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -45,11 +46,36 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
     private static final int FILE_REQ = 1001;
     private static final int HOME_REQ = 1002;
+    private static final int OVERLAY_REQ = 1003;
     private final Map<String, String> iconCache = new HashMap<>();
     private boolean wasPaused = false;
     private boolean cameFromHome = false;
     private boolean suppressLock = false;
     private long pausedAt = 0;
+
+    private void applyShowWhenLocked(boolean on) {
+        try {
+            if (Build.VERSION.SDK_INT >= 27) {
+                setShowWhenLocked(on);
+                setTurnScreenOn(on);
+            } else {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED | WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void startLockServiceIfNeeded() {
+        try {
+            if (!LockService.isEnabled(this)) return;
+            if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) return;
+            Intent s = new Intent(this, LockService.class);
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(s);
+            else startService(s);
+        } catch (Exception ignored) {
+        }
+    }
 
     /** Мост между лаунчером и Android: список приложений, значки, запуск, заряд. */
     private class Bridge {
@@ -149,6 +175,103 @@ public class MainActivity extends Activity {
                     suppressLock = true;
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/brputktest013-design/sandbox16-launcher/releases/tag/apk-latest")));
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean hasOverlay() {
+            try {
+                return Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(MainActivity.this);
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean lockServiceOn() {
+            return LockService.isEnabled(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void setLockService(final boolean on) {
+            LockService.setEnabled(MainActivity.this, on);
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (!on) {
+                        try {
+                            stopService(new Intent(MainActivity.this, LockService.class));
+                        } catch (Exception ignored) {
+                        }
+                        return;
+                    }
+                    if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(MainActivity.this)) {
+                        suppressLock = true;
+                        try {
+                            startActivityForResult(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())), OVERLAY_REQ);
+                        } catch (Exception ignored) {
+                        }
+                        return;
+                    }
+                    startLockServiceIfNeeded();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void requestOverlay() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    suppressLock = true;
+                    try {
+                        startActivityForResult(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())), OVERLAY_REQ);
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openLockScreenSettings() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    suppressLock = true;
+                    try {
+                        startActivity(new Intent(Settings.ACTION_SECURITY_SETTINGS));
+                    } catch (Exception e) {
+                        try {
+                            startActivity(new Intent(Settings.ACTION_SETTINGS));
+                        } catch (Exception ignored) {
+                        }
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void onLocked() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    applyShowWhenLocked(true);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void onUnlocked() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    applyShowWhenLocked(false);
+                    try {
+                        KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+                        if (km != null && km.isKeyguardLocked()) km.requestDismissKeyguard(MainActivity.this, null);
                     } catch (Exception ignored) {
                     }
                 }
@@ -274,11 +397,25 @@ public class MainActivity extends Activity {
             }
         });
         web.loadUrl("file:///android_asset/index.html");
+        Intent startIntent = getIntent();
+        if (startIntent != null && startIntent.getBooleanExtra("show_lock", false)) {
+            applyShowWhenLocked(true);
+        }
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        boolean showLock = intent != null && intent.getBooleanExtra("show_lock", false);
+        if (showLock) {
+            cameFromHome = false;
+            suppressLock = true;
+            applyShowWhenLocked(true);
+            if (web != null) {
+                web.evaluateJavascript("window.__lockLauncher&&window.__lockLauncher()", null);
+            }
+            return;
+        }
         cameFromHome = true;
         if (web != null) {
             web.evaluateJavascript("window.onHome&&window.onHome()", null);
@@ -298,9 +435,11 @@ public class MainActivity extends Activity {
         if (web != null) {
             boolean longAway = wasPaused && pausedAt > 0 && (System.currentTimeMillis() - pausedAt) > 10000L;
             if (longAway && !cameFromHome && !suppressLock) {
+                applyShowWhenLocked(true);
                 web.evaluateJavascript("window.__lockLauncher&&window.__lockLauncher()", null);
             }
             web.evaluateJavascript("window.__refreshDefault&&window.__refreshDefault()", null);
+            web.evaluateJavascript("window.__refreshLockService&&window.__refreshLockService()", null);
         }
         wasPaused = false;
         cameFromHome = false;
@@ -309,6 +448,12 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == OVERLAY_REQ) {
+            suppressLock = true;
+            startLockServiceIfNeeded();
+            if (web != null) web.evaluateJavascript("window.__refreshLockService&&window.__refreshLockService()", null);
+            return;
+        }
         if (requestCode == HOME_REQ) {
             suppressLock = true;
             if (web != null) web.evaluateJavascript("window.__refreshDefault&&window.__refreshDefault()", null);
