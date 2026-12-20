@@ -894,6 +894,7 @@ const renderMain=()=>{
   h+=rowHtml({icon:I.wp,title:'Обои',nav:true,data:'Обои',id:'s18Wp'});
   h+=rowHtml({icon:I.sun,title:'Экран и яркость',nav:true,data:'Экран и яркость',id:'s18Disp'});
   h+=rowHtml({icon:I.home,title:'Экран «Домой»',nav:true,data:'Экран Домой',id:'s18Home'});
+  h+=rowHtml({icon:I.tweak,title:'Настройки лаунчера',nav:true,data:'Настройки лаунчера',id:'s18Ln'});
   h+='</div></div>';
   B.innerHTML=h;
   B.scrollTop=0;
@@ -903,6 +904,7 @@ const renderMain=()=>{
   on('s18Wp',()=>settings('Обои'));
   on('s18Disp',()=>settings('Экран'));
   on('s18Home',()=>settings('Рабочий стол'));
+  on('s18Ln',()=>settings('Лаунчер'));
   on('s18Tw',()=>open_('store','Силео'));
   B.querySelectorAll('.s18-row[data-t]').forEach(r=>{
     if(r.classList.contains('s18-id')){r.onclick=()=>settings('Apple ID');return}
@@ -1221,4 +1223,364 @@ try{
   const safeSet=settings;
   settings=p=>{try{safeSet(p)}catch(e){report(e.message)}};
 }catch(e){}
+})();
+
+/* ================= Лаунчер: меню стола, виджеты и настройки лаунчера ================= */
+(function(){
+'use strict';
+const q=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const phEl=q('#ph'),wgEl=q('#wg'),hmEl=q('#grid')?q('#grid').parentNode:null;
+if(!phEl||!wgEl||!hmEl)return;
+
+/* ---------- настройки лаунчера ---------- */
+const LN_DEF={spd:100,anim:true,open:0,spring:50,wave:true,press:true,parallax:50,notif:true,cols:4,ic:66,labels:true,wg:true,dock:true,dockfloat:false,dockalpha:25,status:true,widgets:['cal','wx'],playing:false};
+const ln=()=>{
+  if(!S.ln||typeof S.ln!=='object')S.ln={};
+  for(const k in LN_DEF){if(S.ln[k]===undefined)S.ln[k]=Array.isArray(LN_DEF[k])?LN_DEF[k].slice():LN_DEF[k]}
+  if(!Array.isArray(S.ln.widgets))S.ln.widgets=LN_DEF.widgets.slice();
+  S.ln.widgets=S.ln.widgets.filter((w,i,a)=>WIDGETS[w]&&a.indexOf(w)===i).slice(0,4);
+  S.sys=S.sys||{};
+  return S.ln;
+};
+const lnSpringCss=pr=>{const p=Math.max(0,Math.min(100,+pr||0))/100;return 'cubic-bezier(.22,1,.36,'+(0.82+p*0.78).toFixed(2)+')'};
+window.__lnSpd=()=>{const l=ln();if(l.anim===false)return .001;return 100/Math.max(30,+l.spd||100)};
+
+/* ---------- виджеты ---------- */
+const WIDGETS={
+ cal:{n:'Календарь',d:'День недели, число и месяц',bg:'linear-gradient(160deg,#4a4a52,#1c1c1e)',ico:'14'},
+ wx:{n:'Погода',d:'Температура и прогноз в Москве',bg:'linear-gradient(160deg,#1d6fb8,#3a3a6a)',ico:'−4°'},
+ clock:{n:'Часы',d:'Точное время и дата',bg:'linear-gradient(160deg,#0a1a3f,#1d2f6e)',ico:'9:41'},
+ batt:{n:'Аккумулятор',d:'Заряд iPhone и кольцо уровня',bg:'linear-gradient(160deg,#173b2a,#0b1f16)',ico:'87%'},
+ notes:{n:'Заметка',d:'Последняя заметка из приложения',bg:'linear-gradient(160deg,#fffbe6,#ffe9a8)',ico:'✎',dark:1},
+ rem:{n:'Напоминания',d:'Ближайшие задачи и их количество',bg:'linear-gradient(160deg,#ffffff,#f2f2f7)',ico:'3',dark:1},
+ music:{n:'Музыка',d:'Мини-плеер с обложкой и паузой',bg:'linear-gradient(160deg,#fa2d48,#7b1fa2)',ico:'♫'},
+ acts:{n:'Активность',d:'Кольца движения и калории',bg:'linear-gradient(160deg,#1c1c1e,#0b0b0d)',ico:'◎'},
+ photos:{n:'Фото',d:'Воспоминания и мини-галерея',bg:'linear-gradient(160deg,#ffffff,#e9e9ee)',ico:'▦',dark:1},
+ quick:{n:'Быстрые действия',d:'Заметки, Калькулятор, Настройки, Силео',bg:'linear-gradient(160deg,#4a4a52,#1c1c1e)',ico:'＋'}
+};
+const WORDER=['cal','wx','clock','batt','notes','rem','music','acts','photos','quick'];
+const LNI='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.5l2.2 5.6 5.8.5-4.4 3.8 1.3 5.7L12 16l-4.9 3.1 1.3-5.7L4 9.6l5.8-.5z"/></svg>';
+const battLvl=()=>Math.round((typeof bat!=='undefined'&&bat&&typeof bat.level==='number')?bat.level*100:(typeof bl==='number'?bl:87));
+
+function renderWidget(id){
+  const n=new Date();
+  if(id==='cal'){
+    const wd=n.toLocaleDateString('ru',{weekday:'long'}).toUpperCase();
+    const mo=n.toLocaleDateString('ru',{month:'long'});const moC=mo.charAt(0).toUpperCase()+mo.slice(1);
+    return '<div class="iw iw-cal" data-w="cal"><div class="iw-top"><span class="iw-wd" id="iwWd">'+esc(wd)+'</span></div><b class="iw-day lw-cal-day">'+n.getDate()+'</b><span class="iw-mo" id="iwMo">'+esc(moC)+'</span></div>';
+  }
+  if(id==='wx')return '<div class="iw iw-wx" data-w="wx"><div class="iw-top"><span class="iw-loc">Москва</span><svg class="iw-wxi" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.5a4 4 0 0 1-.6-7.95 5.5 5.5 0 0 1 10.7-1.1A3.8 3.8 0 0 1 17.5 16.5z"/><path d="M8.5 19.2l-.7 1.4M12.2 19.2l-.7 1.4M15.9 19.2l-.7 1.4"/></svg></div><b class="iw-temp">−4°</b><span class="iw-hl">Снег · −7° / −2°</span></div>';
+  if(id==='clock'){
+    const hm=n.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+    const dt=n.toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'short'});
+    return '<div class="iw iw-clock" data-w="clock" style="background:linear-gradient(160deg,#0a1a3f,#1d2f6e)"><div class="lw-title">Часы</div><b class="lw-big lw-clock-t">'+hm+'</b><span class="lw-sub lw-clock-d">'+esc(dt)+'</span></div>';
+  }
+  if(id==='batt'){
+    const lv=Math.max(0,Math.min(100,battLvl()));
+    const ch=(typeof bat!=='undefined'&&bat&&bat.charging)?'Заряжается':'От батареи';
+    return '<div class="iw iw-batt" data-w="batt"><div class="lw-title">Аккумулятор</div><div class="lw-battrow"><svg class="lw-ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="lw-rb"/><circle cx="22" cy="22" r="18" class="lw-rf lw-batt-ring" stroke-dasharray="113.1" stroke-dashoffset="'+(113.1*(1-lv/100)).toFixed(1)+'"/></svg><div style="min-width:0"><b class="lw-batt-pct">'+lv+'%</b><span class="lw-sub">'+ch+'</span></div></div></div>';
+  }
+  if(id==='notes'){
+    const tx=(S.note||'').trim();
+    return '<div class="iw iw-notes" data-w="notes" style="background:#fffbe6;color:#1c1c1e"><div class="lw-title" style="color:#b8860b">Заметка</div><div class="lw-note">'+(tx?esc(tx.slice(0,140)):'Нажмите, чтобы открыть Заметки')+'</div><span class="lw-sub" style="color:#8a6d1a">Заметки ›</span></div>';
+  }
+  if(id==='rem'){
+    const rem=Array.isArray(S.rem)?S.rem:[];
+    return '<div class="iw iw-rem" data-w="rem" style="background:#fff;color:#1c1c1e"><div class="lw-title" style="color:#ff3b30">Напоминания</div><b class="lw-big">'+rem.length+'</b><span class="lw-sub" style="color:#6e6e73">'+(rem[0]?esc(String(rem[0]).slice(0,40)):'Нет задач')+'</span></div>';
+  }
+  if(id==='music'){
+    const pl=ln().playing;
+    return '<div class="iw iw-music" data-w="music" style="background:linear-gradient(160deg,#fa2d48,#7b1fa2)"><div class="lw-title">Сейчас играет</div><div class="lw-mrow"><span class="lw-art">♫</span><div style="min-width:0;flex:1"><b class="lw-track">Любимый плейлист</b><span class="lw-sub">Apple Music</span></div></div><span class="lw-sub">'+(pl?'Играет · нажмите для паузы':'Пауза · нажмите, чтобы играть')+'</span></div>';
+  }
+  if(id==='acts'){
+    return '<div class="iw iw-acts" data-w="acts" style="background:linear-gradient(160deg,#1c1c1e,#0b0b0d)"><div class="lw-title" style="color:#ff375f">Активность</div><div class="lw-actrow"><svg class="lw-rings" viewBox="0 0 64 64"><circle class="lr1" cx="32" cy="32" r="27"/><circle class="lr2" cx="32" cy="32" r="19"/><circle class="lr3" cx="32" cy="32" r="11"/></svg><div style="min-width:0"><b class="lw-big" style="font-size:28px">420</b><span class="lw-sub">ккал из 600</span></div></div></div>';
+  }
+  if(id==='photos'){
+    return '<div class="iw iw-photos" data-w="photos" style="background:#fff;color:#1c1c1e"><div class="lw-title" style="color:#8e8e93">Фото</div><div class="lw-grid4"><i></i><i></i><i></i><i></i></div><span class="lw-sub" style="color:#6e6e73">Воспоминания ›</span></div>';
+  }
+  if(id==='quick'){
+    return '<div class="iw iw-quick" data-w="quick"><div class="lw-title">Быстрые действия</div><div class="lw-qgrid"><button type="button" data-open="notes">Заметки</button><button type="button" data-open="calc">Калькулятор</button><button type="button" data-open="set">Настройки</button><button type="button" data-open="store">Силео</button></div></div>';
+  }
+  return '';
+}
+let wgSig='';
+function renderWidgets(){
+  const ids=ln().widgets.slice();wgSig=ids.join(',');
+  wgEl.classList.toggle('wmulti',ids.length>2);
+  wgEl.classList.toggle('wone',ids.length===1);
+  wgEl.classList.toggle('wnone',ids.length===0);
+  wgEl.innerHTML='<span id="wd" hidden></span><span id="wm" hidden></span><span id="wn" hidden></span>'+ids.map(renderWidget).join('');
+}
+function updWidgets(){
+  const n=new Date();
+  const wd=n.toLocaleDateString('ru',{weekday:'long'}).toUpperCase();
+  const mo=n.toLocaleDateString('ru',{month:'long'}),moC=mo.charAt(0).toUpperCase()+mo.slice(1);
+  document.querySelectorAll('#iwWd').forEach(e=>e.textContent=wd);
+  document.querySelectorAll('#iwMo').forEach(e=>e.textContent=moC);
+  document.querySelectorAll('.lw-cal-day').forEach(e=>e.textContent=n.getDate());
+  const hm=n.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
+  document.querySelectorAll('.lw-clock-t').forEach(e=>e.textContent=hm);
+  const dt=n.toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'short'});
+  document.querySelectorAll('.lw-clock-d').forEach(e=>e.textContent=dt);
+  const lv=Math.max(0,Math.min(100,battLvl()));
+  document.querySelectorAll('.lw-batt-pct').forEach(e=>e.textContent=lv+'%');
+  document.querySelectorAll('.lw-batt-ring').forEach(e=>e.setAttribute('stroke-dashoffset',(113.1*(1-lv/100)).toFixed(1)));
+}
+setInterval(()=>{try{updWidgets()}catch(e){}},1000);
+
+wgEl.addEventListener('click',e=>{
+  const qb=e.target.closest('[data-open]');
+  if(qb){const id=qb.dataset.open;const nm={notes:'Заметки',calc:'Калькулятор',set:'Настройки',store:'Силео'}[id]||'Заметки';try{open_(id,nm)}catch(_){}return}
+  const w=e.target.closest('.iw[data-w]');if(!w)return;
+  const id=w.dataset.w;
+  if(id==='music'){const l=ln();l.playing=!l.playing;save();renderWidgets();return}
+  try{
+    if(id==='notes')open_('notes','Заметки');
+    else if(id==='rem')open_('more','Напоминания');
+    else if(id==='photos')open_('more','Фото');
+    else if(id==='cal')open_('more','Календарь');
+    else if(id==='wx')open_('more','Погода');
+    else if(id==='clock')open_('more','Часы');
+    else if(id==='batt'){open_('set','Настройки');setTimeout(()=>{try{settings('Аккумулятор')}catch(_){}},80)}
+  }catch(_){}
+});
+
+/* ---------- шторка выбора виджетов ---------- */
+const mk=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const wgSheet=mk('div');wgSheet.id='lnWg';
+wgSheet.innerHTML='<div class="lnw-sheet" role="dialog"><div class="lnw-grab"></div><div class="lnw-head"><b>Добавить виджет</b><button type="button" id="lnwDone">Готово</button></div><div class="lnw-sub" id="lnwSub"></div><div class="lnw-grid" id="lnwGrid"></div></div>';
+phEl.append(wgSheet);
+wgSheet.addEventListener('click',e=>{if(e.target===wgSheet)wgSheet.classList.remove('on')});
+function renderWgSheet(){
+  const l=ln();
+  const sub=q('#lnwSub');if(sub)sub.textContent='На экране «Домой»: '+l.widgets.length+' из 4. Нажмите на карточку, чтобы добавить или убрать виджет.';
+  const grid=q('#lnwGrid');if(!grid)return;grid.innerHTML='';
+  WORDER.forEach(id=>{
+    const w=WIDGETS[id],on=l.widgets.indexOf(id)>=0;
+    const c=document.createElement('button');c.type='button';c.className='lnw-card'+(on?' on':'');c.dataset.w=id;
+    c.innerHTML='<span class="lnw-prev" style="background:'+w.bg+';'+(w.dark?'color:#1c1c1e':'')+'"><small>'+esc(w.n.toUpperCase())+'</small><b>'+w.ico+'</b></span><b>'+esc(w.n)+'</b><small>'+esc(w.d)+'</small><span class="lnw-btn">'+(on?'Убрать':'Добавить')+'</span>';
+    c.onclick=()=>{
+      const l2=ln(),i=l2.widgets.indexOf(id);
+      if(i>=0)l2.widgets.splice(i,1);
+      else{
+        if(l2.widgets.length>=4){try{note('Виджеты','На экране уже 4 виджета — уберите один')}catch(_){}return}
+        l2.widgets.push(id);
+      }
+      save();renderWidgets();renderWgSheet();
+    };
+    grid.append(c);
+  });
+}
+function openWgPicker(){try{renderWgSheet()}catch(e){}wgSheet.classList.add('on')}
+const wgDone=q('#lnwDone');if(wgDone)wgDone.onclick=()=>wgSheet.classList.remove('on');
+
+/* ---------- меню по долгому нажатию на экране «Домой» ---------- */
+const MIC={
+ widget:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 14v6M14 17h6"/></svg>',
+ edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l11-11-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
+ wall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.8 12h2.6M18.6 12h2.6M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
+ trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>',
+ done:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>'
+};
+const lnMenu=mk('div');lnMenu.id='lnMenu';
+lnMenu.innerHTML='<div class="lnm-card" role="menu"><div class="lnm-head" id="lnmHead"></div><div id="lnmBody"></div></div>';
+phEl.append(lnMenu);
+lnMenu.addEventListener('click',e=>{if(e.target===lnMenu)lnMenu.classList.remove('on')});
+function closeLnMenu(){lnMenu.classList.remove('on')}
+function openLnPage(page){
+  closeLnMenu();
+  try{open_('set','Настройки');setTimeout(()=>{try{settings(page)}catch(_){}},80)}catch(_){}
+}
+function showLnMenu(kind,wid){
+  const head=q('#lnmHead'),body=q('#lnmBody');if(!head||!body)return;
+  const editing=phEl.classList.contains('edit');
+  head.innerHTML=kind==='widget'&&wid?('<b>'+esc(WIDGETS[wid]?WIDGETS[wid].n:'Виджет')+'</b><small>Виджет на экране «Домой»</small>'):(editing?'<b>Редактирование стола</b><small>Перетащите значки или добавьте виджет</small>':'<b>Экран «Домой»</b><small>Выберите действие</small>');
+  const items=[];
+  if(kind==='widget'&&wid)items.push({ic:MIC.trash,c:'#ff453a',t:'Удалить виджет',s:'Убрать с экрана «Домой»',fn:()=>{const l=ln();l.widgets=l.widgets.filter(x=>x!==wid);save();renderWidgets();if(wgSheet.classList.contains('on'))renderWgSheet()}});
+  items.push({ic:MIC.widget,c:'#0a84ff',t:'Добавить виджет',s:'Календарь, Погода, Часы и другие',fn:openWgPicker});
+  if(!editing)items.push({ic:MIC.edit,c:'#ff9f0a',t:'Изменить экран «Домой»',s:'Переставить значки и папки',fn:()=>{closeLnMenu();try{home();setEdit(true)}catch(e){}}});
+  else items.push({ic:MIC.done,c:'#30d158',t:'Готово',s:'Выйти из редактирования',fn:()=>{closeLnMenu();try{setEdit(false)}catch(e){}}});
+  if(!editing)items.push({ic:MIC.wall,c:'#bf5af2',t:'Обои',s:'Сменить фон рабочего стола',fn:()=>openLnPage('Обои')});
+  items.push({ic:MIC.gear,c:'#8e8e93',t:'Настройки лаунчера',s:'Анимации, сетка, док и виджеты',fn:()=>openLnPage('Лаунчер')});
+  body.innerHTML='';
+  items.forEach(it=>{
+    const b=document.createElement('button');b.type='button';b.className='lnm-item';
+    b.innerHTML='<span class="lnm-ic" style="background:'+it.c+'">'+it.ic+'</span><span style="flex:1;min-width:0"><span style="display:block">'+esc(it.t)+'</span><small>'+esc(it.s)+'</small></span>';
+    b.onclick=()=>{closeLnMenu();try{it.fn()}catch(e){console.error('lnmenu',e)}};
+    body.append(b);
+  });
+  lnMenu.classList.add('on');
+}
+
+/* кнопка «+ Виджет» и настройки в режиме редактирования */
+const editBar=mk('div');editBar.id='lnEditBar';
+editBar.innerHTML='<button type="button" id="lnAddW"><span>＋</span> Виджет</button><button type="button" id="lnSetBtn" aria-label="Настройки лаунчера"><span>⚙</span></button>';
+phEl.append(editBar);
+const addWB=q('#lnAddW'),setBtn=q('#lnSetBtn');
+if(addWB)addWB.onclick=e=>{e.stopPropagation();openWgPicker()};
+if(setBtn)setBtn.onclick=e=>{e.stopPropagation();openLnPage('Лаунчер')};
+
+const isHomeIdle=()=>{
+  try{
+    if(!q('#lock').classList.contains('off'))return false;
+    if(q('#app').classList.contains('on'))return false;
+    if(q('#cc').classList.contains('on'))return false;
+    if(q('#spot').style.display==='block')return false;
+    if(q('#sws').style.display==='flex')return false;
+    if(q('#nts').style.display==='block')return false;
+    if(q('#mnu').style.display==='block')return false;
+    const fdE=q('#fd');if(fdE&&fdE.classList.contains('on'))return false;
+    if(lnMenu.classList.contains('on')||wgSheet.classList.contains('on'))return false;
+    return true;
+  }catch(e){return false}
+};
+let lpTimer=null,lpTarget=null;
+const clearLp=()=>{if(lpTimer){clearTimeout(lpTimer);lpTimer=null}lpTarget=null};
+hmEl.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  if(!isHomeIdle())return;
+  const t=e.target;
+  if(t.closest('.ic,#dock,#mnu,#sws,#nts,#lnMenu,#lnWg,#spot,#fd,#cc,.wide,.wstack,#st,#lnEditBar'))return;
+  const iw=t.closest('.iw[data-w]');
+  if(!iw&&!(t.closest('.page')||t.closest('#wg')||t===hmEl))return;
+  if(!iw&&S.t&&S.t.grav)return;
+  if(!iw&&phEl.classList.contains('edit'))return;
+  clearLp();
+  const x=e.clientX,y=e.clientY;
+  lpTarget=iw?iw.dataset.w:null;
+  lpTimer=setTimeout(()=>{
+    lpTimer=null;
+    try{navigator.vibrate?.(12)}catch(_){}
+    const w=lpTarget;lpTarget=null;
+    showLnMenu(w?'widget':'home',w);
+  },430);
+  const cancel=ev=>{if(ev.type==='pointermove'&&Math.hypot(ev.clientX-x,ev.clientY-y)<10)return;clearLp();removeEventListener('pointermove',cancel);removeEventListener('pointerup',cancel);removeEventListener('pointercancel',cancel)};
+  addEventListener('pointermove',cancel);addEventListener('pointerup',cancel);addEventListener('pointercancel',cancel);
+});
+phEl.addEventListener('contextmenu',e=>{
+  if(!isHomeIdle())return;
+  const t=e.target;
+  if(t.closest('#app,#cc,#spot,#fd,#mnu,#sws,#nts,#lnMenu,#lnWg,#st,#dock,.ic'))return;
+  const iw=t.closest('.iw[data-w]');
+  if(iw){e.preventDefault();showLnMenu('widget',iw.dataset.w);return}
+  if(t.closest('.page')||t.closest('#wg')||t===hmEl||t.closest('.full')){e.preventDefault();showLnMenu('home')}
+});
+
+/* ---------- страница «Настройки лаунчера» ---------- */
+function renderLn(){
+  const B=q('#body');if(!B)return;
+  const st=B.scrollTop||0;
+  q('#title').textContent='Настройки лаунчера';
+  const l=ln(),sys=S.sys||{};
+  const swRow=(act,title,sub,on)=>'<div class="s18-row" data-lnsw="'+act+'"><span class="s18-lbl">'+title+(sub?'<small>'+sub+'</small>':'')+'</span><button type="button" class="s18-sw'+(on?' on':'')+'" data-act="'+act+'" aria-label="'+esc(title)+'"></button></div>';
+  const slRow=(key,title,min,max,step,unit,val)=>'<label class="ln-sl"><span class="ln-slh"><span>'+title+'</span><output id="lno-'+key+'">'+val+unit+'</output></span><input type="range" data-lnrg="'+key+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'"></label>';
+  const segRow=(key,title,opts,cur)=>'<div class="ln-segwrap"><div class="ln-seglbl">'+title+'</div><div class="ln-seg" data-lnseg="'+key+'">'+opts.map(o=>'<button type="button" data-v="'+o[0]+'" class="'+(String(cur)===String(o[0])?'on':'')+'">'+o[1]+'</button>').join('')+'</div></div>';
+  let h='<div class="s18 ln-page"><div class="s18-back" id="lnBack"><span>‹</span> Настройки</div>';
+  h+='<div class="ln-hero"><span class="ln-hero-ic">'+LNI+'</span><div><b>Лаунчер Sandbox16</b><small>Анимации и функции оболочки. Работает без джейлбрейка и не меняет твики Sileo.</small></div></div>';
+  h+='<div class="s18-sect">АНИМАЦИИ</div><div class="s18-grp ln-g">';
+  h+=swRow('anim','Анимации интерфейса','Плавные переходы и эффекты',l.anim!==false);
+  h+=slRow('spd','Скорость анимаций',50,200,5,'%',l.spd);
+  h+=segRow('open','Открытие приложений',[[0,'Пружина'],[1,'Затухание'],[2,'Снизу'],[3,'Без']],l.open);
+  h+=slRow('spring','Пружинистость',0,100,5,'%',l.spring);
+  h+=swRow('wave','Появление значков','Значки всплывают при возврате на стол',l.wave!==false);
+  h+=swRow('press','Отклик на нажатие','Значок сжимается при касании',l.press!==false);
+  h+=slRow('parallax','Параллакс обоев',0,100,5,'%',l.parallax);
+  h+=swRow('notif','Анимация уведомлений','Баннеры плавно выезжают сверху',l.notif!==false);
+  h+='</div>';
+  h+='<div class="s18-sect">ЭКРАН «ДОМОЙ»</div><div class="s18-grp ln-g">';
+  h+=segRow('cols','Сетка значков',[[4,'4 колонки'],[5,'5 колонок']],l.cols);
+  h+=slRow('ic','Размер значков',52,74,2,' пкс',l.ic);
+  h+=swRow('labels','Подписи значков','Названия под значками',l.labels!==false);
+  h+=swRow('wg','Виджеты','Показывать виджеты на столе',l.wg!==false);
+  h+='</div>';
+  h+='<div class="s18-grp"><div class="s18-row nav" id="lnAddWRow"><span class="s18-lbl">Добавить виджет<small>На экране: '+l.widgets.length+' из 4</small></span><span class="s18-chev">›</span></div><div class="s18-row nav" id="lnEditRow"><span class="s18-lbl">Изменить экран «Домой»<small>Переставить значки и папки</small></span><span class="s18-chev">›</span></div></div>';
+  h+='<div class="s18-sect">ДОК И СТРОКА СОСТОЯНИЯ</div><div class="s18-grp ln-g">';
+  h+=swRow('dock','Показывать док','Нижняя панель с приложениями',l.dock!==false);
+  h+=swRow('dockfloat','Плавающий док','Компактный док по центру экрана',l.dockfloat===true);
+  h+=slRow('dockalpha','Прозрачность дока',0,60,5,'%',l.dockalpha);
+  h+=swRow('status','Строка состояния','Время и индикаторы сверху',l.status!==false);
+  h+='</div>';
+  h+='<div class="s18-sect">ОФОРМЛЕНИЕ</div><div class="s18-grp ln-g">';
+  h+=segRow('icons','Стиль значков',[['light','Светлые'],['dark','Тёмные'],['tint','Тонированные']],sys.icons||'light');
+  h+='<div class="s18-row nav" id="lnWallRow"><span class="s18-lbl">Обои<small>Фон экрана блокировки и стола</small></span><span class="s18-chev">›</span></div>';
+  h+='<div class="s18-row nav" id="lnDispRow"><span class="s18-lbl">Экран и яркость<small>Тёмное оформление и яркость</small></span><span class="s18-chev">›</span></div>';
+  h+='</div>';
+  h+='<div class="s18-grp"><div class="s18-row nav" id="lnResetRow"><span class="s18-lbl" style="color:#ff3b30">Сбросить настройки лаунчера</span></div></div>';
+  h+='<div class="s18-foot">Настройки лаунчера действуют только в этом приложении и не заменяют твики Sileo. Твики открываются в Sileo после джейлбрейка.</div>';
+  h+='</div>';
+  B.innerHTML=h;B.scrollTop=st;
+  const bk=q('#lnBack');if(bk)bk.onclick=()=>settings();
+  B.querySelectorAll('[data-lnsw]').forEach(row=>{
+    const btn=row.querySelector('.s18-sw');if(!btn)return;
+    row.onclick=e=>{
+      e.preventDefault();
+      const k=row.dataset.lnsw,l2=ln();
+      const cur=k==='dockfloat'?(l2[k]===true):(l2[k]!==false);
+      l2[k]=!cur;save();apply();renderLn();
+    };
+  });
+  B.querySelectorAll('[data-lnrg]').forEach(inp=>{
+    const k=inp.dataset.lnrg,out=q('#lno-'+k);
+    inp.oninput=()=>{
+      const l2=ln();l2[k]=+inp.value;
+      if(out)out.textContent=inp.value+(k==='ic'?' пкс':'%');
+      save();applyLn();
+    };
+    inp.onchange=()=>{try{renderLn()}catch(e){}};
+  });
+  B.querySelectorAll('[data-lnseg]').forEach(seg=>{
+    const k=seg.dataset.lnseg;
+    seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const l2=ln(),v=b.dataset.v;
+      if(k==='open')l2.open=+v;
+      else if(k==='cols')l2.cols=+v;
+      else if(k==='icons'){S.sys.icons=v;save();apply();renderLn();return}
+      save();apply();renderLn();
+    });
+  });
+  const bind=(id,fn)=>{const e=q('#'+id);if(e)e.onclick=fn};
+  bind('lnAddWRow',()=>openWgPicker());
+  bind('lnEditRow',()=>{try{home();setEdit(true)}catch(e){}});
+  bind('lnWallRow',()=>settings('Обои'));
+  bind('lnDispRow',()=>settings('Экран'));
+  bind('lnResetRow',()=>{S.ln=null;ln();save();apply();renderWidgets();renderLn();try{note('Лаунчер','Настройки сброшены')}catch(e){}});
+}
+
+function applyLn(){
+  const l=ln();
+  phEl.style.setProperty('--ln-spd',(Math.max(30,+l.spd||100)/100).toFixed(2));
+  phEl.classList.toggle('ln-noanim',l.anim===false);
+  phEl.classList.toggle('ln-nopress',l.press===false);
+  phEl.classList.toggle('ln-nonotif',l.notif===false);
+  phEl.classList.toggle('ln-nolabel',l.labels===false);
+  phEl.classList.toggle('ln-nodock',l.dock===false);
+  phEl.classList.toggle('ln-floatdock',l.dockfloat===true);
+  phEl.classList.toggle('ln-nostatus',l.status===false);
+  phEl.classList.toggle('ln-nowg',l.wg===false);
+  phEl.style.setProperty('--da',(Math.max(0,Math.min(60,+l.dockalpha||0))/100).toFixed(2));
+  const ic=Math.max(44,Math.min(80,+l.ic||66));
+  phEl.style.setProperty('--ln-ic',ic+'px');
+  phEl.classList.toggle('ln-icsize',ic!==66);
+  const five=!!(S.t&&(S.t.five||S.t.fivecol))||(+l.cols===5);
+  phEl.classList.toggle('ln-five',five);
+  try{
+    const g=q('#grid');
+    if(g&&!(S.t&&S.t.snug)){
+      const cols=five?'repeat(5,1fr)':'repeat(4,66px)';
+      g.style.gridTemplateColumns=cols;g.style.justifyContent='space-between';
+      document.querySelectorAll('.xg').forEach(x=>{x.style.gridTemplateColumns=cols;x.style.justifyContent='space-between'});
+    }
+  }catch(e){}
+  try{S.sys.anim=+l.open||0;spring=lnSpringCss(l.spring);springE=lnSpringCss(l.spring)}catch(e){}
+  if(l.widgets.join(',')!==wgSig){try{renderWidgets()}catch(e){}}
+}
+
+/* ---------- обёртки ---------- */
+const lnApply=apply;apply=()=>{lnApply();applyLn()};
+const lnSettings=settings;settings=p=>{lnSettings(p);if(p==='Лаунчер'){try{renderLn()}catch(e){console.error('lnSettings',e)}}};
+
+/* ---------- запуск ---------- */
+try{ln();renderWidgets();applyLn();window.__ln=ln}catch(e){console.error('lnInit',e)}
 })();
