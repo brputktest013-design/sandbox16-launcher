@@ -6301,6 +6301,8 @@ function renderLn(){
   h+='<div class="s18-row nav" id="lnWallRow"><span class="s18-lbl">Обои<small>Фон экрана блокировки и стола</small></span><span class="s18-chev">›</span></div>';
   h+='<div class="s18-row nav" id="lnDispRow"><span class="s18-lbl">Экран и яркость<small>Тёмное оформление и яркость</small></span><span class="s18-chev">›</span></div>';
   h+='</div>';
+  let ver='';if(window.Android&&Android.version){try{ver=Android.version()}catch(e){}}
+  h+='<div class="s18-sect">ОБНОВЛЕНИЯ</div><div class="s18-grp"><div class="s18-row nav" id="lnUpdRow"><span class="s18-lbl">Обновления приложения<small>'+(ver?'Версия '+esc(ver)+' · новая версия ставится поверх старой':'Открыть страницу загрузки обновления')+'</small></span><span class="s18-chev">›</span></div></div>';
   h+='<div class="s18-grp"><div class="s18-row nav" id="lnResetRow"><span class="s18-lbl" style="color:#ff3b30">Сбросить настройки лаунчера</span></div></div>';
   h+='<div class="s18-foot">Настройки лаунчера действуют только в этом приложении и не заменяют твики Sileo. Твики открываются в Sileo после джейлбрейка.</div>';
   h+='</div>';
@@ -6346,6 +6348,11 @@ function renderLn(){
     }else{
       try{note('Лаунчер','Сделать основным можно только в приложении Sandbox16 для Android')}catch(e){}
     }
+  });
+  bind('lnUpdRow',()=>{
+    const url='https://github.com/brputktest013-design/sandbox16-launcher/releases/tag/apk-latest';
+    if(window.Android&&Android.openUpdates){try{Android.openUpdates();return}catch(e){}}
+    try{window.open(url,'_blank')}catch(e){}
   });
   window.__refreshDefault=()=>{try{if(q('.ln-page'))renderLn()}catch(e){}};
 }

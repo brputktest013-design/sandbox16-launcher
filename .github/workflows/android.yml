@@ -31,11 +31,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Build debug APK
+      - name: Build release APK (постоянная подпись, версия растёт с каждой сборкой)
         working-directory: android
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon assembleRelease -PversionCode=${{ github.run_number }} -PversionName="1.0.${{ github.run_number }}"
       - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Sandbox16.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk Sandbox16.apk
       - uses: actions/upload-artifact@v4
         with:
           name: sandbox16-apk

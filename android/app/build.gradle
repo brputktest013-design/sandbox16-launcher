@@ -7,13 +7,21 @@ android {
         applicationId "com.sandbox16.launcher"
         minSdk 24
         targetSdk 33
-        versionCode 1
-        versionName "1.0"
+        versionCode (project.findProperty('versionCode') ?: '1').toString().toInteger()
+        versionName (project.findProperty('versionName') ?: '1.0').toString()
+    }
+    signingConfigs {
+        release {
+            storeFile file('sandbox16-release.jks')
+            storePassword 'sandbox16pass'
+            keyAlias 'sandbox16'
+            keyPassword 'sandbox16pass'
+        }
     }
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.release
         }
     }
     compileOptions {

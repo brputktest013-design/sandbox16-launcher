@@ -3,6 +3,7 @@ package com.sandbox16.launcher;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.role.RoleManager;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.provider.Settings;
 import android.content.Intent;
@@ -120,6 +121,29 @@ public class MainActivity extends Activity {
                             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
                             startActivity(i);
                         }
+                    } catch (Exception ignored) {
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String version() {
+            try {
+                PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return pi.versionName + " (" + pi.versionCode + ")";
+            } catch (Exception e) {
+                return "1.0";
+            }
+        }
+
+        @JavascriptInterface
+        public void openUpdates() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/brputktest013-design/sandbox16-launcher/releases/tag/apk-latest")));
                     } catch (Exception ignored) {
                     }
                 }
