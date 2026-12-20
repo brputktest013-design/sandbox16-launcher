@@ -1613,7 +1613,7 @@ button.sk-row:active{background:rgba(255,255,255,.05)}
 #ph #wg .iw-temp{font-size:52px;letter-spacing:-2.4px}
 #ph #wg .iw-hl{font-size:13px}
 #ph #grid{grid-template-columns:repeat(4,66px);justify-content:space-between;gap:24px 0;padding:0;margin-top:24px}
-#ph .xg{grid-template-columns:repeat(4,66px);justify-content:space-between;gap:24px 0;padding:0;margin-top:50px}
+#ph .xg{grid-template-columns:repeat(4,66px);justify-content:space-between;gap:20px 0;padding:0;margin-top:42px}
 #ph .page .ic{font-size:12.5px;line-height:15px;font-weight:400;max-width:84px;margin:0 -9px;gap:5px;letter-spacing:0;text-shadow:0 1px 4px rgba(0,0,0,.45)}
 #ph .ic i,#ph .page .ic i,#ph #dock .ic i{width:66px;height:66px}
 #ph .ic i>svg{width:100%;height:100%}
@@ -2837,14 +2837,15 @@ grp([['Заряд',(bat?Math.round(bat.level*100):bl)+'%'],['Версия TrollS
 let springE='linear(0,.22 6%,.64 14%,.97 24%,1.07 32%,1.06 40%,1.02 52%,.995 66%,1)';
 let lastS=0,lagT;const cols=b=>[...b.parentNode.children].indexOf(b)%4;
 pages.addEventListener('scroll',()=>{const d=pages.scrollLeft-lastS;lastS=pages.scrollLeft;const W=pages.clientWidth*(pages.children.length-1)||1;const pxf=((S.ln&&S.ln.parallax!=null)?+S.ln.parallax:50)/50;ph.style.backgroundPosition=`${50+(pages.scrollLeft/W*14-7)*pxf}% 50%`;
-const k=Math.max(-26,Math.min(26,d*1.6))*pxf;document.querySelectorAll('.page .ic').forEach(b=>{if(b.ph)return;b.style.transition='none';b.style.translate=`${-k*(.35+cols(b)*.32)}px 0`});clearTimeout(lagT);lagT=setTimeout(()=>document.querySelectorAll('.page .ic').forEach(b=>{b.style.transition='translate .5s '+springE;b.style.translate=''}),40)},{passive:true});
-const wave=()=>{if(S.ln&&S.ln.wave===false)return;const sp=window.__lnSpd?window.__lnSpd():1;document.querySelectorAll('#pages .page:nth-child('+(Math.round(pages.scrollLeft/pages.clientWidth)+1)+') .ic').forEach((b,i)=>b.animate([{transform:'translateY(18px) scale(.82)',opacity:0},{transform:'none',opacity:1}],{duration:560*sp,delay:(Math.floor(i/4)*38+(i%4)*14)*sp,easing:springE,fill:'backwards'}))};
+if(!window.__andMode){const k=Math.max(-26,Math.min(26,d*1.6))*pxf;document.querySelectorAll('.page .ic').forEach(b=>{if(b.ph)return;b.style.transition='none';b.style.translate=`${-k*(.35+cols(b)*.32)}px 0`});clearTimeout(lagT);lagT=setTimeout(()=>document.querySelectorAll('.page .ic').forEach(b=>{b.style.transition='translate .5s '+springE;b.style.translate=''}),40)}},{passive:true});
+const wave=()=>{if(window.__andMode)return;if(S.ln&&S.ln.wave===false)return;const sp=window.__lnSpd?window.__lnSpd():1;document.querySelectorAll('#pages .page:nth-child('+(Math.round(pages.scrollLeft/pages.clientWidth)+1)+') .ic').forEach((b,i)=>b.animate([{transform:'translateY(18px) scale(.82)',opacity:0},{transform:'none',opacity:1}],{duration:560*sp,delay:(Math.floor(i/4)*38+(i%4)*14)*sp,easing:springE,fill:'backwards'}))};
 const homeW=home;home=()=>{const was=app.classList.contains('on');homeW();if(was)setTimeout(wave,120)};
 new MutationObserver(()=>{if(lock.classList.contains('off'))setTimeout(wave,60)}).observe(lock,{attributes:true,attributeFilter:['class']});
 dock.querySelectorAll?0:0;$('#dock').addEventListener('pointerdown',e=>{const b=e.target.closest('.ic');if(b&&(!S.ln||S.ln.press!==false))b.firstChild.animate([{transform:'scale(.86)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:420*(window.__lnSpd?window.__lnSpd():1),easing:springE})});
 /* режим Android-лаунчера */
 MORE.length=0;if(folder.parentNode)folder.remove();if(fd.parentNode)fd.remove();[...grids].forEach(g=>g.innerHTML='');if(p4.parentNode)p4.remove();
 if(window.Android){
+window.__andMode=1;
 const andLoad=()=>{try{const L=JSON.parse(Android.apps());return Array.isArray(L)?L:[]}catch(e){return[]}};
 let andApps=andLoad(),andSig='',andKeyV='';
 if(p2.parentNode)p2.remove();if(p3.parentNode)p3.remove();grids.length=0;S.ord=null;S.dirs=null;
@@ -2852,8 +2853,10 @@ const andGrid=$('#grid'),andDock=$('#dock'),andWg=$('#wg'),andPages=[];
 const andName=a=>String(a&&a.n||'').trim()||'Приложение';
 const andPickDock=L=>{const used=new Set(),res=[];[/dialer|phone|телефон|звон/i,/messag|mms|sms|сообщ|смс/i,/browser|chrome|браузер|хром/i,/camera|камер/i].forEach(r=>{const a=L.find(x=>!used.has(x.p)&&(r.test(x.p||'')||r.test(x.n||'')));if(a){used.add(a.p);res.push(a)}});for(const a of L){if(res.length>=4)break;if(!used.has(a.p)){used.add(a.p);res.push(a)}}return res};
 const andBtn=a=>{const b=el('button',null,{className:'ic',onclick:()=>{try{Android.launch(a.p)}catch(e){}}});const i=el('i',b);i.style.background='none';const im=el('img',i);im.alt='';im.style.cssText='width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit';el('span',b,{className:'icl',textContent:andName(a)});b.dataset.p=a.p;return b};
+const andLocal=()=>{const out=[{id:'ame',nm:'TrollStore',svg:APPS.ame[1],c:APPS.ame[2]}];(S.apps||[]).forEach(nm=>{if(nm&&nm!=='TrollStore')out.push({id:'x',nm:nm,svg:autoIcon(nm),c:'#0a84ff'})});if(S.jb)out.push({id:'store',nm:'Силео',svg:APPS.store[1],c:APPS.store[2]});return out};
+const andLocalBtn=a=>{const b=el('button',null,{className:'ic',onclick:()=>{try{open_(a.id,a.nm)}catch(e){}}});const i=el('i',b);i.style.setProperty('--c',a.c);const sv=String(a.svg||'');if(sv.startsWith('<svg')||sv.startsWith('<img'))i.innerHTML=sv;else i.textContent=sv;el('span',b,{className:'icl',textContent:a.nm});b.dataset.local=a.nm;return b};
 const andIcon=(b,pkg)=>{try{const u=Android.icon(pkg),im=b.querySelector('img');if(u&&im)im.src=u}catch(e){}};
-const andKey=()=>{try{const cs=getComputedStyle(andGrid);return [pages.clientHeight,andWg.offsetHeight,andWg.className,cs.gridTemplateColumns,cs.marginTop,cs.rowGap,cs.columnGap,getComputedStyle(andDock).height].join('|')}catch(e){return ''}};
+const andKey=()=>{try{const cs=getComputedStyle(andGrid),ic=andGrid.querySelector('.ic'),icr=ic?getComputedStyle(ic.querySelector('i')):null,icl=ic?getComputedStyle(ic.querySelector('.icl')):null;return [innerWidth,innerHeight,pages.clientHeight,andWg.offsetHeight,andWg.className,cs.gridTemplateColumns,cs.marginTop,cs.rowGap,cs.columnGap,getComputedStyle(andDock).height,ic?Math.round(ic.getBoundingClientRect().height):0,icr?icr.width:0,icl?icl.display+icl.fontSize:'x',(getComputedStyle(ph).getPropertyValue('--ln-ic')||'')].join('|')}catch(e){return ''}};
 const andBuild=()=>{
   const L=andApps,andDockApps=andPickDock(L),dockSet=new Set(andDockApps.map(a=>a.p)),list=L.filter(a=>!dockSet.has(a.p));
   andPages.forEach(pg=>{if(pg.page!==p1&&pg.page.parentNode)pg.page.remove()});andPages.length=0;
@@ -2865,6 +2868,8 @@ const andBuild=()=>{
   const pr=pages.getBoundingClientRect(),limit=pr.top+pages.clientHeight-8;
   const fits=g=>{const k=g.children;if(!k.length)return true;return k[k.length-1].getBoundingClientRect().bottom<=limit};
   let pg=cur;
+  const place=b=>{pg.grid.append(b);if(!fits(pg.grid)){if(pg===cur&&cur.grid.children.length===1){}else{b.remove();const np={page:el('div',pages,{className:'page'})};np.grid=el('div',np.page,{className:'xg'});andPages.push(np);pg=np;pg.grid.append(b)}}};
+  andLocal().forEach(a=>place(andLocalBtn(a)));
   list.forEach(a=>{
     const b=andBtn(a);pg.grid.append(b);
     if(!fits(pg.grid)){
@@ -2879,8 +2884,10 @@ const andBuild=()=>{
   try{if(typeof pages.onscroll==='function')pages.onscroll()}catch(e){}
 };
 icons=()=>{try{andBuild()}catch(e){console.error('andBuild',e)}};
-const andRefresh=()=>{try{const L=andLoad(),sig=L.map(a=>(a.p||'')+'|'+(a.n||'')).join('\n');if(sig!==andSig){andSig=sig;andApps=L;andBuild()}}catch(e){}};
-andSig=andApps.map(a=>(a.p||'')+'|'+(a.n||'')).join('\n');
+const andSigOf=L=>(S.jb?'1':'0')+'|'+(S.apps||[]).join(',')+'|'+L.map(a=>(a.p||'')+'|'+(a.n||'')).join('\n');
+window.__andKey=andKey;window.__andBuild=andBuild;window.__andInfo=()=>({key:andKey(),v:andKeyV});
+const andRefresh=()=>{try{const L=andLoad(),sig=andSigOf(L);if(sig!==andSig){andSig=sig;andApps=L;andBuild()}}catch(e){}};
+andSig=andSigOf(andApps);
 window.onBack=()=>{if(spot.style.display=='block')spot.style.display='none';else if(app.classList.contains('on'))home();else pages.scrollTo({left:0,behavior:'smooth'})};
 window.onHome=()=>{home();spot.style.display='none';try{const cc=document.querySelector('#cc');if(cc)cc.classList.remove('on')}catch(e){}pages.scrollTo({left:0,behavior:'smooth'});andRefresh()};
 setInterval(andRefresh,4000);

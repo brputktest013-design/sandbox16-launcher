@@ -413,7 +413,7 @@ button.sk-row:active{background:rgba(255,255,255,.05)}
 #ph #wg .iw-temp{font-size:52px;letter-spacing:-2.4px}
 #ph #wg .iw-hl{font-size:13px}
 #ph #grid{grid-template-columns:repeat(4,66px);justify-content:space-between;gap:24px 0;padding:0;margin-top:24px}
-#ph .xg{grid-template-columns:repeat(4,66px);justify-content:space-between;gap:24px 0;padding:0;margin-top:50px}
+#ph .xg{grid-template-columns:repeat(4,66px);justify-content:space-between;gap:20px 0;padding:0;margin-top:42px}
 #ph .page .ic{font-size:12.5px;line-height:15px;font-weight:400;max-width:84px;margin:0 -9px;gap:5px;letter-spacing:0;text-shadow:0 1px 4px rgba(0,0,0,.45)}
 #ph .ic i,#ph .page .ic i,#ph #dock .ic i{width:66px;height:66px}
 #ph .ic i>svg{width:100%;height:100%}
