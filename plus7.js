@@ -96,7 +96,7 @@ function renderMain(name,keepRetry){
   if(!keepRetry)window.__jbRetry=false;
   app.dataset.a='ame';app.classList.add('jbapp-on');
   const bar=q('#bar');if(bar)bar.classList.remove('noind');
-  if(id==='dopamine')renderDopMain(name,d);
+  if(id==='dopamine'||id==='dopamine3')renderDopMain(name,d);
   else if(id==='checkra1n')renderCrMain(name,d);
   else renderGenMain(name,d,APPCFG[id]||{});
 }
@@ -104,7 +104,7 @@ function renderMain(name,keepRetry){
 /* ---------- Dopamine: главный экран ---------- */
 function renderDopMain(name,d){
   const p=dopPrefs(),B=q('#body');if(!B)return;
-  const ok=d.compat,isJb=d.jb,other=isJb&&d.active!=='dopamine';
+  const ok=d.compat,isJb=d.jb,other=isJb&&d.active!==d.id;
   let label='Джейлбрейк',icon=I.lockOpen,disabled=false;
   if(!ok){label='Не поддерживается';icon=I.lockSlash;disabled=true}
   else if(isJb){label='Джейлбрейк выполнен';icon=I.lockOpen;disabled=true}
@@ -148,8 +148,8 @@ function modalHTML(p,title,back,body){
 }
 
 function renderDopSettings(name){
-  const d=window.__tsAppData('dopamine');if(!d)return;
-  const p=dopPrefs(),act=d.active==='dopamine'&&d.jb,other=d.jb&&!act,B=q('#body');if(!B)return;
+  const d=window.__tsAppData(JB_NAMES[name]);if(!d)return;
+  const p=dopPrefs(),act=d.active===d.id&&d.jb,other=d.jb&&!act,B=q('#body');if(!B)return;
   ++appJob;
   const exp=exploitName(d),inj=!(S.opt&&S.opt.inj===false);
   const sw=(k,on)=>`<button class="jbd-sw2${on?' on':''}" data-k="${k}" aria-label="Переключатель"></button>`;
@@ -208,7 +208,7 @@ function renderDopSettings(name){
 }
 
 function renderDopThemes(name){
-  const d=window.__tsAppData('dopamine');if(!d)return;
+  const d=window.__tsAppData(JB_NAMES[name]);if(!d)return;
   const p=dopPrefs(),B=q('#body');if(!B)return;
   ++appJob;
   const html=DOP_THEMES.map(([k,n])=>`<div class="jbd-grp" style="margin-bottom:8px"><div class="jbd-row tap" data-theme="${k}"><span>${esc(n)}</span>${p.theme===k?I.check2:''}</div></div>`).join('');
@@ -218,7 +218,7 @@ function renderDopThemes(name){
 }
 
 function renderDopCredits(name){
-  const d=window.__tsAppData('dopamine'),p=dopPrefs(),B=q('#body');if(!B||!d)return;
+  const d=window.__tsAppData(JB_NAMES[name]),p=dopPrefs(),B=q('#body');if(!B||!d)return;
   ++appJob;
   const crItem=(n)=>`<button class="jbd-cr" data-cr="${esc(n)}"><span>${esc(n)}</span>${I.chev2}</button>`;
   let html=`<div style="height:6px"></div>
@@ -316,7 +316,7 @@ function buildLines(name,d,isDop){
 function renderRun(name,retry){
   const id=JB_NAMES[name],d=window.__tsAppData(id);if(!d)return;
   if(id==='checkra1n'){renderCrRun(name,retry);return}
-  const isDopUI=id==='dopamine',isDop=isDopUI||id==='dopamine3',p=isDopUI?dopPrefs():null,cfg=isDopUI?null:(APPCFG[id]||{});
+  const isDopUI=id==='dopamine'||id==='dopamine3',isDop=isDopUI,p=isDopUI?dopPrefs():null,cfg=isDopUI?null:(APPCFG[id]||{});
   const app=q('#app'),B=q('#body');if(!B)return;
   const my=++appJob;
   app.dataset.a='ame';app.classList.add('jbapp-on');
@@ -334,8 +334,8 @@ function renderRun(name,retry){
   B.innerHTML=`<div class="jbd run dop${isDopUI?'':' gen'}${needPick?' picking':''}" style="${rootStyle}">
    <div class="jbd-main">${head}</div>
    <div class="jbd-panel">
-    <div class="jbd-rtitle"><span class="jbd-helix">${helixHTML}</span><span>${esc(d.name)}: выполнение джейлбрейка</span></div>
-    <div class="jbd-prog"><i id="jbProg"></i></div>
+    <div class="jbd-rtitle"><span class="jbd-helix">${helixHTML}</span><span>${isDopUI?'Выполнение джейлбрейка':esc(d.name)+': выполнение джейлбрейка'}</span></div>
+    ${isDopUI?'':'<div class="jbd-prog"><i id="jbProg"></i></div>'}
     <div class="jbd-log" id="jbLog"></div>
     <div class="jbd-pick">
      <h3>Выберите менеджер(ы) пакетов</h3>
@@ -407,41 +407,50 @@ function renderRun(name,retry){
   }else startLog();
 }
 
-/* ---------- checkra1n: экран как в оригинальном приложении ---------- */
+/* ---------- checkra1n: аутентичный интерфейс checkra1n 0.12.4 ---------- */
+const crPrefs=()=>{S.cro=Object.assign({safe:false,verbose:true,untested:false,bpr:false},S.cro||{});return S.cro};
 function renderCrMain(name,d){
   const B=q('#body');if(!B)return;
   ++appJob;
   const img=appIcon(name)||d.ico||'';
   const isAct=d.active===d.id&&d.jb,other=d.jb&&!isAct,ok=d.compat;
-  const state=isAct?(d.safe?'Безопасный режим':'Jailbroken'):!ok?'Недоступно на '+d.cur.v:other?'Активен другой джейлбрейк':'Not Jailbroken';
-  let h=`<div class="cr-home${isAct?' on':''}">
-    <div class="cr-hhead"><span class="cr-hlogo">${img}</span><div><b>checkra1n</b><small>v${esc(d.ver)} · ${esc(d.kind)}</small></div></div>
-    <div class="cr-hbody">
-      <div class="cr-hmark">${img}</div>
-      <div class="cr-hname">checkra1n</div>
-      <div class="cr-hsub">iPhone 8 · ${esc(d.cur.v)} (${esc(d.cur.b)})</div>
-      <div class="cr-hstate${isAct&&!d.safe?' ok':''}">${esc(state)}</div>
-    </div>`;
-  if(!ok&&!isAct)h+=`<div class="cr-hnote">${esc(d.name)} работает на iOS 12.0 – 14.8. Откатитесь на поддерживаемую версию во вкладке «Откат».</div>`;
-  if(other)h+=`<div class="cr-hnote">Уже активен «${esc(d.activeName)}». Удалите его, чтобы запустить checkra1n.</div>`;
-  h+=`<div class="cr-hfoot">`;
+  const state=isAct?(d.safe?'Safe Mode':'Jailbroken'):!ok?'Unsupported':other?'Another jailbreak active':'Not Jailbroken';
+  const status=isAct
+    ?`${d.cur.v} (${d.cur.b}) · ${state}`
+    :!ok?`Sorry, iPhone 8 is supported, but iOS ${esc(d.cur.v)} is not. Supported versions are 12.0 - 14.8.`
+    :other?`Another jailbreak is active: ${esc(d.activeName)}. Remove it to use checkra1n.`
+    :'Connect your iPhone, iPod touch, iPad, or AppleTV to begin.';
+  let h=`<div class="crx-main">
+    <div class="crx-top"><span class="crx-logo">${img}</span><span class="crx-word">checkra1n</span><span class="crx-ver">beta 0.12.4</span></div>
+    <div class="crx-center">
+      <div class="crx-mark">${img}</div>
+      <div class="crx-name">checkra1n</div>
+      <div class="crx-beta">beta 0.12.4</div>
+      <div class="crx-dev">iPhone 8 · iOS ${esc(d.cur.v)} (${esc(d.cur.b)}) · ECID: 0x1A2B3C4D5E6F7081</div>
+      <div class="crx-status${isAct&&!d.safe?' ok':''}">${status}</div>
+      ${isAct&&d.safe?'<div class="crx-status warn">Safe Mode: tweaks are disabled, jailbreak and Sileo keep working.</div>':''}
+    </div>
+    <div class="crx-btns">`;
   if(isAct){
-    h+=`<button class="cr-hbtn" data-cr="respring">Reboot SpringBoard</button>`;
-    h+=`<button class="cr-hbtn sec" data-cr="${d.safe?'unsafe':'safe'}">${d.safe?'Выйти из безопасного режима':'Безопасный режим'}</button>`;
-    h+=`<button class="cr-hbtn sec danger" data-cr="del">Удалить джейлбрейк</button>`;
+    h+=`<button class="crx-btn" data-cr="respring">Reboot SpringBoard</button>`;
+    h+=`<button class="crx-btn" data-cr="${d.safe?'unsafe':'safe'}">${d.safe?'Exit Safe Mode':'Safe Mode'}</button>`;
+    h+=`<button class="crx-btn danger" data-cr="del">Удалить джейлбрейк</button>`;
   }else if(other){
-    h+=`<button class="cr-hbtn sec danger" data-cr="delother">Удалить активный джейлбрейк</button>`;
-    h+=`<button class="cr-hbtn sec" data-cr="openstore">Открыть TrollStore</button>`;
-  }else if(!ok){
-    h+=`<button class="cr-hbtn sec" data-cr="rb">Открыть откат iOS</button>`;
+    h+=`<button class="crx-btn danger" data-cr="delother">Удалить активный джейлбрейк</button>`;
+    h+=`<button class="crx-btn" data-cr="openstore">Открыть TrollStore</button>`;
   }else{
-    h+=`<button class="cr-hbtn" data-cr="run">Start</button>`;
-    h+=`<div class="cr-hver">checkra1n 0.12.4 · checkm8 · реальный iPhone не изменяется</div>`;
+    h+=`<button class="crx-btn" data-cr="options">Options</button>`;
+    h+=`<button class="crx-btn go" data-cr="run"${ok?'':' disabled'}>Start</button>`;
+    if(!ok)h+=`<button class="crx-btn" data-cr="rb">Открыть откат iOS</button>`;
   }
-  h+=`</div></div>`;
+  h+=`<button class="crx-btn" data-cr="quit">Quit</button></div>
+    <div class="crx-foot">checkra1n 0.12.4 beta · checkm8 (A5–A11) · реальный iPhone не изменяется</div>
+  </div>`;
   B.innerHTML=h;B.scrollTop=0;
   const on=(k,fn)=>{const b=B.querySelector(`[data-cr="${k}"]`);if(b)b.onclick=()=>fn(b)};
-  on('run',()=>{const r=window.__jbRetry;window.__jbRetry=false;renderRun(name,r)});
+  on('run',()=>{const r=window.__jbRetry;window.__jbRetry=false;renderCrRun(name,r)});
+  on('options',()=>renderCrOptions(name));
+  on('quit',()=>{try{home()}catch(e){}});
   on('rb',goRollback);
   on('openstore',()=>open_('ame','TrollStore'));
   on('delother',()=>confirmDelete('Удалить активный джейлбрейк?',`Сейчас активен джейлбрейк «${d.activeName}». Он будет удалён вместе с Sileo и твиками.`));
@@ -451,6 +460,38 @@ function renderCrMain(name,d){
   on('del',()=>confirmDelete('Удаление джейлбрейка',`Удалить джейлбрейк «${d.name}»? Sileo, твики и файлы джейлбрейка будут убраны.`,()=>renderCrMain(name,d)));
 }
 
+function renderCrOptions(name){
+  const d=window.__tsAppData('checkra1n');if(!d)return;
+  const B=q('#body');if(!B)return;
+  ++appJob;
+  const p=crPrefs(),img=appIcon(name)||'';
+  const chk=(k,label,sub)=>`<button type="button" class="crx-opt${p[k]?' on':''}" data-opt="${k}"><span class="crx-box">${p[k]?'✓':''}</span><span><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span></button>`;
+  B.innerHTML=`<div class="crx-main crx-optpage">
+    <div class="crx-top"><span class="crx-logo">${img}</span><span class="crx-word">checkra1n</span><span class="crx-ver">beta 0.12.4</span></div>
+    <div class="crx-optbody">
+      <h3>Options</h3>
+      <p class="crx-opttip">You may set the following options. If you don't know what they mean you'll probably have no reason to set them.</p>
+      <div class="crx-opts">
+        ${chk('safe','Safe Mode','Загрузить устройство без твиков')}
+        ${chk('verbose','Verbose Boot','Подробный журнал загрузки pongoOS')}
+        ${chk('untested','Allow untested iOS/iPadOS/tvOS versions','Разрешить непроверенные версии iOS')}
+        ${chk('bpr','Skip A11 BPR check','Пропустить проверку пароля на A11')}
+      </div>
+      <p class="crx-opttip" style="margin-top:18px">NOTE: Please ensure you have a backup of your device before applying the jailbreak. While data loss is unlikely, we won't be responsible if something goes wrong. Use at your own risk.</p>
+    </div>
+    <div class="crx-btns cols">
+      <button class="crx-btn" data-crx="back">Back</button>
+      <button class="crx-btn go" data-crx="done">Done</button>
+    </div>
+    <div class="crx-foot">checkra1n 0.12.4 beta · реальный iPhone не изменяется</div>
+  </div>`;
+  B.scrollTop=0;
+  B.querySelectorAll('[data-opt]').forEach(b=>b.onclick=()=>{const k=b.dataset.opt;p[k]=!p[k];save();renderCrOptions(name)});
+  const bk=B.querySelector('[data-crx="back"]'),dn=B.querySelector('[data-crx="done"]');
+  if(bk)bk.onclick=()=>renderCrMain(name,d);
+  if(dn)dn.onclick=()=>renderCrMain(name,d);
+}
+
 function renderCrRun(name,retry){
   const d=window.__tsAppData('checkra1n');if(!d)return;
   const app=q('#app'),B=q('#body');if(!B)return;
@@ -458,52 +499,105 @@ function renderCrRun(name,retry){
   app.dataset.a='ame';app.classList.add('jbapp-on');
   const bar=q('#bar');if(bar)bar.classList.add('noind');
   const img=appIcon(name)||d.ico||'';
-  const steps=[
-   ['[checkra1n] checkra1n 0.12.4 · iPhone 8 (A11)',1200],
-   ['[checkra1n] '+d.cur.v+' ('+d.cur.b+') · checkm8',1400],
-   ['[checkra1n] waiting for device in DFU mode...',2600],
-   ['[checkra1n] usb: checkm8 device found (cpID 0x8015)',2200],
-   ['[checkra1n] sending pongoOS...',4200],
-   ['[checkra1n] pongoOS booted · booting kernel',4600],
-   ['[checkra1n] mounting rootfs read-write...',3600],
-   ['[checkra1n] installing bootstrap and Procursus...',8500],
-   ['[checkra1n] installing Cydia and Sileo...',7500],
-   ['[checkra1n] injecting loaderd / ellekit...',4800],
-   ['[checkra1n] all done',2200]
-  ];
-  B.innerHTML=`<div class="cr-run" id="crRun">
-    <div class="cr-top">${img?`<span class="cr-ava">${img}</span>`:''}<div><b>checkra1n</b><small>v${esc(d.ver)} · checkm8</small></div><span class="cr-pct" id="crPct">0%</span></div>
-    <div class="cr-term" id="crTerm"></div>
-    <div class="cr-bar"><i id="crBar"></i></div>
-    <div class="cr-done" id="crDone"><b>All Done</b><small>checkra1n завершил работу</small><button class="cr-reboot" id="crReboot">Reboot</button></div>
-    <div class="cr-foot">checkra1n 0.12.4 · реальный iPhone не изменяется</div>
-    <div class="jbd-fade"></div>
+  const p=crPrefs();
+  /* фаза DFU: инструкции как в настоящем checkra1n */
+  B.innerHTML=`<div class="crx-dfu" id="crxDfu">
+    <div class="crx-top"><span class="crx-logo">${img}</span><span class="crx-word">checkra1n</span><span class="crx-ver">beta 0.12.4</span></div>
+    <div class="crx-dfu-body">
+      <div class="crx-dfu-t">Time to put the device into DFU mode.</div>
+      <div class="crx-dfu-s">Locate the buttons as marked below on your device and check the instructions on the right before clicking Start.</div>
+      <div class="crx-phone"><i class="crx-b1"></i><i class="crx-b2"></i><i class="crx-b3"></i><span>iPhone 8</span></div>
+      <div class="crx-steps">
+        <div class="crx-step on" data-s="0"><b>1</b><span>Press and hold the <em>Top</em> and <em>Volume down</em> buttons together</span></div>
+        <div class="crx-step" data-s="1"><b>2</b><span>Release the <em>Top</em> button BUT KEEP HOLDING the <em>Volume down</em> button</span></div>
+        <div class="crx-step" data-s="2"><b>3</b><span>Device entered DFU mode successfully.</span></div>
+      </div>
+      <div class="crx-dfu-cd" id="crxCd">Get Ready…</div>
+    </div>
+    <div class="crx-btns"><button class="crx-btn" id="crxSkip">Skip</button></div>
+    <div class="crx-foot">checkra1n 0.12.4 beta · checkm8 · реальный iPhone не изменяется</div>
   </div>`;
   B.scrollTop=0;
-  const term=B.querySelector('#crTerm'),barEl=B.querySelector('#crBar'),pct=B.querySelector('#crPct'),logEl=B.querySelector('#crRun'),doneEl=B.querySelector('#crDone');
-  let i=0,finished=false;
-  const finish=()=>{
-    if(finished||my!==appJob)return;finished=true;
-    doneEl.classList.add('on');
-    const go=()=>{if(my!==appJob)return;const f=B.querySelector('.jbd-fade');if(f)f.classList.add('on');setTimeout(()=>{if(my!==appJob)return;respring(()=>{S.jb=true;S.jbn='checkra1n';S.safe=false;S.tsave=null;save();setTimeout(()=>toast('checkra1n: джейлбрейк активирован · Sileo установлен'),900)})},700)};
-    B.querySelector('#crReboot').onclick=go;
-    setTimeout(go,2600);
-  };
-  const step=()=>{
-    if(my!==appJob||!logEl.isConnected)return;
-    if(i>=steps.length){pct.textContent='100%';barEl.style.width='100%';finish();return}
-    const [txt,delay]=steps[i];
-    const line=document.createElement('div');line.className='cr-line'+(i===steps.length-1?' ok':'');line.textContent=txt;term.append(line);term.scrollTop=term.scrollHeight;
-    i++;const p=Math.round(i/steps.length*100);pct.textContent=p+'%';barEl.style.width=p+'%';
-    setTimeout(step,delay);
-  };
-  setTimeout(step,450);
+  const startTerm=()=>{if(my!==appJob||!B.querySelector('#crxDfu'))return;termPhase()};
+  const skip=B.querySelector('#crxSkip');if(skip)skip.onclick=startTerm;
+  const stepEls=[...B.querySelectorAll('.crx-step')],cd=B.querySelector('#crxCd');
+  const marks=[0,1900,3900];
+  marks.forEach((ms,k)=>setTimeout(()=>{
+    if(my!==appJob||!B.querySelector('#crxDfu'))return;
+    stepEls.forEach((e,i)=>e.classList.toggle('on',i===k));
+    if(k===0&&cd)cd.textContent='Hold 4 seconds…';
+    if(k===1&&cd)cd.textContent='Hold 10 seconds…';
+    if(k===2&&cd)cd.textContent='DFU mode ready';
+  },ms));
+  setTimeout(startTerm,4400);
+
+  function termPhase(){
+    if(my!==appJob)return;
+    const steps=[
+     ['checkra1n beta 0.12.4',600],
+     ['Checking if device is ready...',1500],
+     ['Putting device into DFU mode...',2200],
+     ['Checking if device is ready...',1700],
+     ['Found device in DFU mode',1400],
+     ['Checking if device is ready...',1300],
+     ['Sending bootstrap...',4000],
+     ['Sending pongoOS...',4600],
+     ['Booting pongoOS...',4000],
+     ['pongoOS 2.5.1-9234e72f',2000],
+     ['Found device tree for iPhone10,1 (8960 bytes).',1700],
+     ['Booting kernel...',4300],
+     ['Installing jailbreak, this will take a moment. If the device asks for a passcode please enter it. Do not disconnect the device until finished.',3400],
+     ['Rebooting device',2000]
+    ];
+    B.innerHTML=`<div class="crx-term" id="crxTermWrap">
+      <div class="crx-tbar"><span class="crx-logo sm">${img}</span><span class="crx-word sm">checkra1n</span><span class="crx-tdev">iPhone 8 · iOS ${esc(d.cur.v)} (${esc(d.cur.b)}) · ECID: 0x1A2B3C4D5E6F7081</span></div>
+      <div class="crx-log" id="crxLog"></div>
+      <div class="crx-done" id="crxDone">
+        <svg viewBox="0 0 84 84" class="crx-check"><circle cx="42" cy="42" r="38"/><path d="M24 43.5l12.5 12.5L61 30"/></svg>
+        <b>Done</b>
+        <small>checkra1n завершил работу · джейлбрейк применён</small>
+        <button class="crx-btn go" id="crxReboot">Reboot</button>
+      </div>
+      <div class="crx-foot">checkra1n 0.12.4 beta · реальный iPhone не изменяется</div>
+    </div>`;
+    B.scrollTop=0;
+    const log=B.querySelector('#crxLog'),done=B.querySelector('#crxDone');
+    let i=0,finished=false;
+    const finish=()=>{
+      if(finished||my!==appJob)return;finished=true;
+      done.classList.add('on');
+      const go=()=>{
+        if(my!==appJob)return;
+        const fade=()=>{if(my!==appJob)return;respring(()=>{
+          S.jb=true;S.jbn='checkra1n';
+          if(p.safe){S.tsave={...S.t};S.t={};S.safe=true}else{S.safe=false;S.tsave=null}
+          save();
+          setTimeout(()=>toast(p.safe?'checkra1n: джейлбрейк активирован · безопасный режим':'checkra1n: джейлбрейк активирован · Sileo установлен'),900);
+        })};
+        const wrap=B.querySelector('#crxTermWrap');
+        const ov=document.createElement('div');ov.className='jbd-fade';ov.style.zIndex='40';wrap.append(ov);
+        requestAnimationFrame(()=>ov.classList.add('on'));
+        setTimeout(fade,700);
+      };
+      const rb=B.querySelector('#crxReboot');if(rb)rb.onclick=go;
+      setTimeout(go,2800);
+    };
+    const step=()=>{
+      if(my!==appJob||!log.isConnected)return;
+      if(i>=steps.length){finish();return}
+      const [txt,delay]=steps[i];
+      const line=document.createElement('div');line.className='crx-line'+(i===0?' head':'')+(i===steps.length-1?' ok':'');line.textContent=txt;log.append(line);log.scrollTop=log.scrollHeight;
+      i++;
+      setTimeout(step,delay);
+    };
+    setTimeout(step,350);
+  }
 }
 
 /* ---------- ошибка: экран как DOLogCrashViewController ---------- */
 function renderErr(name,o){
   const id=JB_NAMES[name],d=window.__tsAppData(id)||{name:name,ver:'',cur:{v:'',b:''},support:''};
-  const isDopUI=id==='dopamine',isDop=isDopUI||id==='dopamine3',p=isDopUI?dopPrefs():null,cfg=isDopUI?null:(APPCFG[id]||{});
+  const isDopUI=id==='dopamine'||id==='dopamine3',isDop=isDopUI,p=isDopUI?dopPrefs():null,cfg=isDopUI?null:(APPCFG[id]||{});
   const B=q('#body');if(!B)return;
   ++appJob;
   const bar=q('#bar');if(bar)bar.classList.remove('noind');

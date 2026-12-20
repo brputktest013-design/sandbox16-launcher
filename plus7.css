@@ -265,3 +265,87 @@
 .cr-run .cr-reboot:active{transform:scale(.97);background:#e5e5ea}
 .cr-run .cr-done.on ~ .cr-foot{display:none}
 @media (prefers-reduced-motion:reduce){.cr-run .cr-line,.cr-run .cr-done.on{animation:none!important}}
+
+/* ================= checkra1n 0.12.4: аутентичный GUI ================= */
+.crx-main,.crx-dfu,.crx-term{position:absolute;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 50px) 20px 24px;box-sizing:border-box;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.crx-top{flex:none;display:flex;align-items:center;gap:8px;height:28px}
+.crx-logo{width:24px;height:24px;border-radius:5px;overflow:hidden;display:block;flex:none;background:#000}
+.crx-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.crx-word{font-size:15px;font-weight:700;letter-spacing:-.2px}
+.crx-ver{margin-left:auto;font:500 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#636366}
+.crx-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0;padding:10px 0}
+.crx-mark{width:92px;height:92px;display:grid;place-items:center;margin-bottom:14px;filter:drop-shadow(0 0 26px rgba(255,255,255,.12))}
+.crx-mark img{width:100%;height:100%;object-fit:contain;display:block}
+.crx-name{font-size:36px;font-weight:700;letter-spacing:-1.2px;line-height:1}
+.crx-beta{font:500 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8e8e93;margin-top:7px}
+.crx-dev{font:500 11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#636366;margin-top:18px;word-break:break-word}
+.crx-status{font-size:14px;line-height:1.4;color:#d1d1d6;margin-top:14px;max-width:310px}
+.crx-status.ok{color:#30d158;font-weight:600}
+.crx-status.warn{color:#ffd60a;font-size:12.5px}
+.crx-btns{flex:none;display:flex;flex-direction:column;gap:8px}
+.crx-btns.cols{flex-direction:row}
+.crx-btns.cols .crx-btn{flex:1}
+.crx-btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;padding:12px 14px;border:1px solid #2c2c2e;border-radius:11px;background:#141416;color:#fff;font:600 15px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .12s,opacity .15s}
+.crx-btn:active:not(:disabled){background:#242428;transform:scale(.985)}
+.crx-btn.go{background:#fff;color:#000;border-color:#fff}
+.crx-btn.go:active:not(:disabled){background:#d1d1d6}
+.crx-btn.danger{color:#ff453a}
+.crx-btn:disabled{opacity:.32;cursor:default}
+.crx-foot{flex:none;text-align:center;font-size:10.5px;line-height:1.4;color:#48484a;padding-top:10px}
+
+/* Options */
+.crx-optbody{flex:1;min-height:0;overflow:auto;padding:12px 0 10px}
+.crx-optbody h3{margin:0 0 8px;font-size:26px;font-weight:700;letter-spacing:-.6px}
+.crx-opttip{margin:0;font-size:12.5px;line-height:1.45;color:#8e8e93}
+.crx-opts{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.crx-opt{display:flex;align-items:flex-start;gap:12px;width:100%;padding:12px;border:1px solid #1f1f22;border-radius:12px;background:#0c0c0e;color:#fff;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.crx-opt.on{border-color:#636366;background:#151518}
+.crx-opt:active{background:#1c1c20}
+.crx-box{flex:none;width:22px;height:22px;border:1.5px solid #636366;border-radius:6px;display:grid;place-items:center;font-size:14px;font-weight:800;line-height:1;color:transparent}
+.crx-opt.on .crx-box{background:#fff;border-color:#fff;color:#000}
+.crx-opt b{display:block;font-size:14.5px;font-weight:600;letter-spacing:-.1px;line-height:1.25}
+.crx-opt small{display:block;font-size:12px;color:#8e8e93;line-height:1.3;margin-top:2px}
+
+/* DFU */
+.crx-dfu-body{flex:1;min-height:0;overflow:auto;padding:8px 0 10px}
+.crx-dfu-t{font-size:23px;font-weight:700;letter-spacing:-.5px;line-height:1.15}
+.crx-dfu-s{font-size:12.5px;line-height:1.45;color:#8e8e93;margin-top:7px}
+.crx-phone{position:relative;width:92px;height:176px;border:2px solid #3a3a3c;border-radius:18px;margin:24px auto 18px;background:#0a0a0b}
+.crx-phone i{position:absolute;border-radius:2px}
+.crx-phone .crx-b1{right:-5px;top:42px;width:4px;height:28px;background:#ff453a;box-shadow:0 0 12px #ff453a}
+.crx-phone .crx-b2{left:-5px;top:44px;width:4px;height:36px;background:#ffd60a;box-shadow:0 0 12px #ffd60a}
+.crx-phone .crx-b3{left:-5px;top:86px;width:4px;height:36px;background:#636366}
+.crx-phone span{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:600 11px/1 -apple-system,Inter,sans-serif;color:#48484a}
+.crx-steps{display:flex;flex-direction:column;gap:8px}
+.crx-step{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1px solid #1c1c1e;border-radius:12px;background:#0a0a0b;opacity:.4;transition:opacity .25s,border-color .25s,background .25s}
+.crx-step.on{opacity:1;border-color:#3a3a3c;background:#141416}
+.crx-step b{flex:none;width:22px;height:22px;border-radius:50%;background:#2c2c2e;display:grid;place-items:center;font-size:12px;font-weight:700}
+.crx-step.on b{background:#fff;color:#000}
+.crx-step span{font-size:13.5px;line-height:1.35;color:#e5e5ea}
+.crx-step em{font-style:normal;color:#ffd60a;font-weight:600}
+.crx-dfu-cd{text-align:center;font:600 13px/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:#30d158;margin-top:16px}
+
+/* терминал checkra1n */
+.crx-term{padding-bottom:18px}
+.crx-tbar{flex:none;display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid #1c1c1e}
+.crx-logo.sm{width:20px;height:20px}
+.crx-word.sm{font-size:14px}
+.crx-tdev{margin-left:auto;font:500 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;color:#636366;text-align:right}
+.crx-log{flex:1;min-height:0;overflow:auto;padding:14px 0 8px;font:500 12px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e5e5ea;white-space:pre-wrap;word-break:break-word;-webkit-overflow-scrolling:touch}
+.crx-line{animation:crLineIn .22s ease both}
+.crx-line.head{color:#fff;font-weight:700}
+.crx-line.ok{color:#30d158}
+.crx-done{position:absolute;inset:0;z-index:30;background:rgba(0,0,0,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;pointer-events:none;transition:opacity .5s ease;padding:20px;text-align:center}
+.crx-done.on{opacity:1;pointer-events:auto}
+.crx-check{width:96px;height:96px;margin-bottom:6px}
+.crx-check circle{fill:none;stroke:#30d158;stroke-width:3.5;opacity:.9}
+.crx-check path{fill:none;stroke:#30d158;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:64;stroke-dashoffset:0;animation:crxTick .5s .15s ease both}
+@keyframes crxTick{from{stroke-dashoffset:64}to{stroke-dashoffset:0}}
+.crx-done b{font-size:32px;font-weight:700;letter-spacing:-.8px}
+.crx-done small{font-size:13px;line-height:1.4;color:#8e8e93;max-width:280px}
+.crx-done .crx-btn{width:190px;margin-top:16px}
+
+/* Dopamine: размытие панелей как в оригинале (blur 18 из Themes.plist) и без лишней полосы прогресса */
+.jbd-menu,.jbd-go,.jbd-panel{-webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%)}
+.jbd-modal{-webkit-backdrop-filter:blur(18px) saturate(130%);backdrop-filter:blur(18px) saturate(130%)}
+.jbd.run.dop .jbd-panel{background:rgba(63,63,63,.52)}
