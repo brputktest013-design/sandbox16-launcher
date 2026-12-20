@@ -218,3 +218,50 @@
 .cr-applewrap.busy svg{animation:crbreathe 3.4s ease-in-out infinite}
 @keyframes crbreathe{0%,100%{opacity:.86;transform:scale(1)}50%{opacity:1;transform:scale(1.035)}}
 .cr-bar i{transition:width 1.6s linear}
+
+/* ---------- checkra1n: главный экран как в оригинале ---------- */
+.cr-home{position:absolute;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 18px) 20px 26px;overflow:auto}
+.cr-hhead{display:flex;align-items:center;gap:12px;flex:none}
+.cr-hlogo{width:40px;height:40px;border-radius:10px;overflow:hidden;display:block;flex:none;background:#111}
+.cr-hlogo img{width:100%;height:100%;object-fit:cover;display:block}
+.cr-hhead b{display:block;font-size:17px;font-weight:700;letter-spacing:-.2px}
+.cr-hhead small{display:block;font-size:12px;color:#8e8e93;margin-top:1px}
+.cr-hbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;padding:20px 0}
+.cr-hmark{width:108px;height:108px;border-radius:26px;overflow:hidden;box-shadow:0 14px 40px #ffffff14;margin-bottom:14px}
+.cr-hmark img{width:100%;height:100%;object-fit:cover;display:block}
+.cr-hname{font-size:34px;font-weight:800;letter-spacing:-1px}
+.cr-hsub{font-size:14px;color:#8e8e93;font-weight:500}
+.cr-hstate{margin-top:14px;font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px;background:#ffffff14;color:#d1d1d6}
+.cr-hstate.ok{background:#30d15826;color:#30d158}
+.cr-hnote{font-size:13px;line-height:1.4;color:#8e8e93;text-align:center;padding:0 8px 14px}
+.cr-hfoot{flex:none;display:flex;flex-direction:column;gap:10px}
+.cr-hbtn{display:block;width:100%;border:0;border-radius:14px;background:#fff;color:#000;font:700 17px/1 -apple-system,Inter,system-ui,sans-serif;padding:16px;cursor:pointer;transition:transform .16s,background .16s}
+.cr-hbtn:active{transform:scale(.975);background:#e5e5ea}
+.cr-hbtn.sec{background:#1c1c1e;color:#fff}
+.cr-hbtn.sec:active{background:#2c2c2e}
+.cr-hbtn.danger{color:#ff453a}
+.cr-hver{text-align:center;font-size:11.5px;color:#636366;padding-top:4px}
+.cr-home.on .cr-hmark{box-shadow:0 0 0 3px #30d15855,0 14px 40px #000}
+
+/* ---------- checkra1n: терминал выполнения ---------- */
+.cr-run{padding:calc(env(safe-area-inset-top) + 62px) 22px 26px;gap:14px}
+.cr-run .cr-top{flex:none}
+.cr-run .cr-ava{width:34px;height:34px;border-radius:9px;box-shadow:none}
+.cr-run .cr-pct{color:#30d158;font-weight:600}
+.cr-run .cr-term{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;padding:14px 12px;border-radius:12px;background:#0b0b0d;border:1px solid #1f1f24;font:500 11.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:#e5e5ea;white-space:normal}
+.cr-run .cr-line{opacity:1;color:#e5e5ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:crLineIn .3s cubic-bezier(.2,.9,.25,1) both}
+.cr-run .cr-line:last-child{color:#fff}
+.cr-run .cr-line.ok{color:#30d158}
+@keyframes crLineIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.cr-run .cr-bar{height:4px;border-radius:2px;background:#ffffff26;margin-top:0;flex:none}
+.cr-run .cr-bar i{transition:width .34s cubic-bezier(.3,.8,.3,1)}
+.cr-run .cr-foot{margin-top:0;font-size:11.5px;color:#636366;opacity:1;flex:none}
+.cr-run .cr-done{display:none;flex-direction:column;align-items:center;gap:6px;flex:none;padding-bottom:4px}
+.cr-run .cr-done.on{display:flex;animation:crDoneIn .5s cubic-bezier(.2,1.1,.3,1) both}
+@keyframes crDoneIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.cr-run .cr-done b{font-size:26px;font-weight:800;letter-spacing:-.6px}
+.cr-run .cr-done small{font-size:13px;color:#8e8e93}
+.cr-run .cr-reboot{margin-top:10px;border:0;border-radius:14px;background:#fff;color:#000;font:700 17px/1 -apple-system,Inter,system-ui,sans-serif;padding:14px 46px;cursor:pointer;transition:transform .16s,background .16s}
+.cr-run .cr-reboot:active{transform:scale(.97);background:#e5e5ea}
+.cr-run .cr-done.on ~ .cr-foot{display:none}
+@media (prefers-reduced-motion:reduce){.cr-run .cr-line,.cr-run .cr-done.on{animation:none!important}}

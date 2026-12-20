@@ -1156,8 +1156,8 @@ function firstBoot(force){
   };
   const term=()=>{
     o.className='cr';
-    const ST=[['[checkra1n] checkra1n 0.12.4 · imitation · iPhone 14 Pro',260],['[checkra1n] iOS 18.0 · первый запуск',240],['[checkra1n] waiting for device...',420],['[checkra1n] usb: checkm8 device found',340],['[checkra1n] sending pongoOS...',480],['[checkra1n] pongoOS booted · booting kernel',460],['[checkra1n] mounting rootfs read-write...',420],['[checkra1n] installing bootstrap and Procursus...',560],['[checkra1n] installing Sileo...',480],['[checkra1n] all done · rebooting userspace...',520]];
-    o.innerHTML=`<div class="fbo-cr"><div class="fbo-crtop"><span class="fbo-crapple">${APPLE}</span><div><b>checkra1n</b><small>v0.12.4 · имитация</small></div><span class="fbo-crpct">0%</span></div><div class="fbo-crterm"></div><div class="fbo-crbar"><i></i></div><div class="fbo-crfoot">checkra1n · имитация · реальный iPhone не изменяется</div></div>`;
+    const ST=[['[checkra1n] checkra1n 0.12.4 · iPhone 14 Pro',220],['[checkra1n] iOS 18.0 · checkm8',200],['[checkra1n] waiting for device...',330],['[checkra1n] usb: checkm8 device found',280],['[checkra1n] sending pongoOS...',380],['[checkra1n] pongoOS booted · booting kernel',360],['[checkra1n] mounting rootfs read-write...',330],['[checkra1n] installing bootstrap and Procursus...',430],['[checkra1n] installing Sileo...',380],['[checkra1n] all done · rebooting userspace...',380]];
+    o.innerHTML=`<div class="fbo-cr"><div class="fbo-crtop"><span class="fbo-crapple">${APPLE}</span><div><b>checkra1n</b><small>v0.12.4 · checkm8</small></div><span class="fbo-crpct">0%</span></div><div class="fbo-crterm"></div><div class="fbo-crbar"><i></i></div><div class="fbo-crfoot">реальный iPhone не изменяется</div></div>`;
     const T=o.querySelector('.fbo-crterm'),B=o.querySelector('.fbo-crbar i'),P=o.querySelector('.fbo-crpct');
     let i=0;
     const next=()=>{
