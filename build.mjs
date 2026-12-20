@@ -16,9 +16,11 @@ js = js.split('__TT_ICON__').join(ttIcon);
 const extraCss = `
 .sil-scroll.nopad{padding:0;display:flex;flex-direction:column}
 `;
-const fontLink = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">\n';
+const fontsCss = fs.readFileSync(dir + 'fonts_embed.css', 'utf8');
+const wp18 = JSON.parse(fs.readFileSync(dir + 'wp18.json', 'utf8'));
+html = html.replace('__WP18_DARK__', wp18.wp18_dark).replace('__WP18_LIGHT__', wp18.wp18_light).replace('__WP18_COLOR__', wp18.wp18_color);
 if (!html.includes('</head>')) throw new Error('no head');
-html = html.replace('</head>', fontLink + '<style id="ios16plus">\n' + css + extraCss + '\n</style>\n</head>');
+html = html.replace('</head>', '<style id="fonts-embed">\n' + fontsCss + '\n</style>\n<style id="ios16plus">\n' + css + extraCss + '\n</style>\n</head>');
 const anchor = 'onresize=snow;icons();apply();tick();setInterval(tick,500);';
 if (!html.includes(anchor)) throw new Error('no anchor');
 html = html.replace(anchor, '/* ===== iOS 16+ launcher layer (start) ===== */\n' + js + '\n/* ===== iOS 16+ launcher layer (end) ===== */\n' + anchor);

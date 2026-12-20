@@ -769,3 +769,200 @@ open_=(id,name)=>{
 const home0=home;home=()=>{home0();const app=q('#app');if(app)app.classList.remove('tt-on')};
 syncUi();
 })();
+
+/* ================= iOS 18: финальная полировка ================= */
+(function(){
+'use strict';
+const q=s=>document.querySelector(s);
+/* --- виджеты рабочего стола как в iOS 18: Календарь и Погода --- */
+const wg=q('#wg');
+if(wg){
+  wg.innerHTML='<div class="iw iw-cal"><div class="iw-top"><span class="iw-wd" id="iwWd">ВОСКРЕСЕНЬЕ</span></div><b class="iw-day" id="wd"></b><span class="iw-mo" id="iwMo">Декабрь</span><span id="wm" hidden></span><span id="wn" hidden></span></div>'+
+  '<div class="iw iw-wx"><div class="iw-top"><span class="iw-loc">Москва</span><svg class="iw-wxi" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16.5a4 4 0 0 1-.6-7.95 5.5 5.5 0 0 1 10.7-1.1A3.8 3.8 0 0 1 17.5 16.5z"/><path d="M8.5 19.2l-.7 1.4M12.2 19.2l-.7 1.4M15.9 19.2l-.7 1.4"/></svg></div><b class="iw-temp">−4°</b><span class="iw-hl">Снег · −7° / −2°</span></div>';
+  const upd=()=>{const n=new Date();const wd=n.toLocaleDateString('ru',{weekday:'long'});const w=q('#iwWd');if(w)w.textContent=wd.toUpperCase();const m=q('#iwMo');if(m){const mo=n.toLocaleDateString('ru',{month:'long'});m.textContent=mo.charAt(0).toUpperCase()+mo.slice(1)}};
+  upd();setInterval(upd,30000);
+}
+/* --- точки страниц как в iOS 18 --- */
+const dots=q('#dots');if(dots){dots.style.cssText='display:flex;justify-content:center;gap:8px;margin-top:14px';[...dots.children].forEach(d=>{d.style.cssText='width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.38);font-size:0;color:transparent;transition:background .2s';});const obs=new MutationObserver(()=>{[...dots.children].forEach(d=>{d.style.background=d.classList.contains('on')?'#fff':'rgba(255,255,255,.38)'})});obs.observe(dots,{subtree:true,attributes:true,attributeFilter:['class']});}
+/* --- процент батареи внутри значка в строке состояния --- */
+const stSvg=q('#stIcons');
+if(stSvg){
+  const NS='http://www.w3.org/2000/svg';
+  const tx=document.createElementNS(NS,'text');tx.setAttribute('x','55.6');tx.setAttribute('y','10.35');tx.setAttribute('text-anchor','middle');tx.setAttribute('font-size','8.4');tx.setAttribute('font-weight','700');tx.setAttribute('font-family','-apple-system,Inter,system-ui,sans-serif');tx.setAttribute('letter-spacing','-.3');tx.setAttribute('fill','#fff');tx.setAttribute('id','stBattTxt');
+  const rect=stSvg.querySelector('.st-bf');stSvg.append(tx);
+  const upd=()=>{const v=Math.max(0,Math.min(100,typeof bl==='number'?bl:87));tx.textContent=v;const dark=document.documentElement.dataset.stDark==='1';tx.setAttribute('fill',dark?'#000':'#fff');const f=stSvg.querySelector('.st-bf');if(f)f.setAttribute('width',Math.max(1.6,17*v/100).toFixed(1));const inB=(f&&f.getAttribute('width')/1>=12);tx.setAttribute('fill',inB?'#000':(dark?'#000':'#fff'))};
+  upd();setInterval(upd,1000);
+}
+/* --- статус-бар: обновлять цвет текста батареи при смене приложения --- */
+const st=q('#st');if(st){const o=new MutationObserver(()=>{const tx=q('#stBattTxt');if(!tx)return;const light=getComputedStyle(st).color;tx.setAttribute('fill',(q('#stIcons .st-bf')?.getAttribute('width')>=12)?'#000':(light.includes('0, 0, 0')?'#000':'#fff'))});o.observe(q('#app'),{attributes:true,attributeFilter:['class','data-a']});}
+})();
+
+/* ================= Настройки как в iOS 18 ================= */
+(function(){
+'use strict';
+const q=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const si=(bg,path,extra='')=>`<i class="s18-ic" style="background:${bg}"><svg viewBox="0 0 24 24" ${extra}>${path}</svg></i>`;
+const F='fill="currentColor" stroke="none"', ST='fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"';
+const I={
+air:si('#ff9500',`<path ${F} d="M21.4 15.2 13.8 11V5.3a1.8 1.8 0 0 0-3.6 0V11l-7.6 4.2v1.9l7.6-2.2v4.2l-2.1 1.6v1.4l4-1.1 4 1.1V21l-2.3-1.5v-4.2l7.6 2.2z"/>`),
+wifi:si('#007aff',`<path ${ST} d="M3.6 9.4a13 13 0 0 1 16.8 0M6.7 12.9a8.5 8.5 0 0 1 10.6 0M9.8 16.2a4 4 0 0 1 4.4 0"/><circle cx="12" cy="19" r="1.3" ${F}/>`),
+bt:si('#007aff',`<path ${ST} d="M7.6 8.1 16.4 16.3 12 20V4l4.4 3.7-8.8 8.2"/>`),
+cell:si('#34c759',`<path ${F} d="M5 16.8h2.6V19H5zM9.2 13.2h2.6V19H9.2zM13.4 9.4h2.6V19h-2.6zM17.6 5h2.6v14h-2.6z"/>`),
+hot:si('#34c759',`<path ${ST} d="M10.2 13.8a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2M13.8 10.2a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/>`),
+batt:si('#34c759',`<rect x="3" y="8" width="16" height="8" rx="2.4" ${ST}/><path d="M21 10.6v2.8" ${ST}/><rect x="5" y="10" width="12" height="4" rx="1" ${F}/>`),
+gen:si('#8e8e93',`<path ${F} d="M19.1 12.9c0-.3.1-.6.1-.9s0-.6-.1-.9l2-1.6c.2-.1.2-.4.1-.6l-1.9-3.3c-.1-.2-.4-.3-.6-.2l-2.4 1c-.5-.4-1-.7-1.6-.9l-.4-2.5c0-.2-.2-.4-.5-.4h-3.8c-.2 0-.4.2-.5.4l-.4 2.5c-.6.2-1.1.6-1.6.9l-2.4-1c-.2-.1-.5 0-.6.2L2.7 8.9c-.1.2-.1.5.1.6l2 1.6c0 .3-.1.6-.1.9s0 .6.1.9l-2 1.6c-.2.1-.2.4-.1.6l1.9 3.3c.1.2.4.3.6.2l2.4-1c.5.4 1 .7 1.6.9l.4 2.5c0 .2.2.4.5.4h3.8c.2 0 .4-.2.5-.4l.4-2.5c.6-.2 1.1-.6 1.6-.9l2.4 1c.2.1.5 0 .6-.2l1.9-3.3c.1-.2.1-.5-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/>`),
+wp:si('#32ade6',`<circle cx="12" cy="12" r="2.6" ${ST}/><path ${ST} d="M12 4.2c1.6 1.5 2.4 3 2.4 4.4M12 19.8c-1.6-1.5-2.4-3-2.4-4.4M4.2 12c1.5-1.6 3-2.4 4.4-2.4M19.8 12c-1.5 1.6-3 2.4-4.4 2.4M6.5 6.5c2 .6 3.5 1.6 4.4 2.8M17.5 17.5c-2-.6-3.5-1.6-4.4-2.8M17.5 6.5c-.6 2-1.6 3.5-2.8 4.4M6.5 17.5c.6-2 1.6-3.5 2.8-4.4"/>`),
+sun:si('#007aff',`<circle cx="12" cy="12" r="4" ${ST}/><path ${ST} d="M12 2.8v2.1M12 19.1v2.1M2.8 12h2.1M19.1 12h2.1M5.5 5.5l1.5 1.5M17 17l1.5 1.5M18.5 5.5 17 7M7 17l-1.5 1.5"/>`),
+home:si('#5856d6',`<rect x="4" y="4" width="7" height="7" rx="1.8" ${F}/><rect x="13" y="4" width="7" height="7" rx="1.8" ${F}/><rect x="4" y="13" width="7" height="7" rx="1.8" ${F}/><rect x="13" y="13" width="7" height="7" rx="1.8" ${F}/>`),
+tweak:si('#af52de',`<path ${F} d="M12 3.5l2.2 5.6 5.8.5-4.4 3.8 1.3 5.7L12 16l-4.9 3.1 1.3-5.7L4 9.6l5.8-.5z"/>`)
+};
+const chev='<span class="s18-chev">›</span>';
+const bgCss=u=>String(u).replace(/"/g,"'").startsWith('url')?String(u).replace(/"/g,"'"):`url('${u}') center/cover no-repeat`;
+const swHtml=(on,act)=>`<button class="s18-sw${on?' on':''}" data-act="${act}" aria-label="Переключатель"></button>`;
+const bindSw=(root,fn)=>{root.querySelectorAll('.s18-sw').forEach(b=>b.onclick=e=>{e.stopPropagation();fn(b.dataset.act,b)})};
+const rowHtml=(o)=>`<div class="s18-row${o.nav?' nav':''}" ${o.data?'data-t="'+esc(o.data)+'"':''} ${o.id?'id="'+o.id+'"':''}>${o.icon||''}<span class="s18-lbl">${o.title}${o.sub?'<small>'+esc(o.sub)+'</small>':''}</span>${o.right||''}${o.nav?chev:''}</div>`;
+const backBtn='<div class="s18-back" id="s18Back"><span>‹</span> Настройки</div>';
+const bindBack=()=>{const b=q('#s18Back');if(b)b.onclick=()=>settings()};
+const applyIcons=()=>{const p=q('#ph');if(!p)return;const m=(S.sys&&S.sys.icons)||'light';p.classList.toggle('s-tint',m==='tint');p.classList.toggle('s-icondark',m==='dark')};
+const _ap18=apply;apply=()=>{_ap18();applyIcons()};
+
+/* ---------- Главная «Настройки» ---------- */
+const renderMain=()=>{
+  if(!S.cc)S.cc={wifi:true,bt:true,cell:true};if(!S.sys)S.sys={};
+  const B=q('#body');B.innerHTML='';q('#title').textContent='Настройки';
+  const batt=(bat&&typeof bat.level==='number')?Math.round(bat.level*100):(typeof bl==='number'?bl:87);
+  const wifiOn=S.cc?S.cc.wifi!==false:true,btOn=S.cc?S.cc.bt!==false:true;
+  let h='<div class="s18">';
+  h+='<div class="s18-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="s18q" placeholder="Поиск" autocomplete="off"></div>';
+  h+='<div class="s18-grp"><div class="s18-row s18-id" data-t="Apple ID аккаунт"><span class="s18-ava"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="4.1" fill="#fff"/><path d="M4.2 20.2c1.2-4 4.2-6 7.8-6s6.6 2 7.8 6z" fill="#fff"/></svg></span><span class="s18-lbl"><b>Войдите в аккаунт Apple ID</b><small>Войдите, чтобы пользоваться службами Apple.</small></span>'+chev+'</div></div>';
+  h+='<div class="s18-grp">';
+  h+=rowHtml({icon:I.air,title:'Авиарежим',right:swHtml(air,'air'),data:'Авиарежим'});
+  h+=rowHtml({icon:I.wifi,title:'Wi‑Fi',right:`<span class="s18-val">${wifiOn?(air?'Выкл.':'Дома'):'Выкл.'}</span>`,nav:true,data:'Wi‑Fi'});
+  h+=rowHtml({icon:I.bt,title:'Bluetooth',right:`<span class="s18-val">${btOn?(air?'Выкл.':'Вкл.') :'Выкл.'}</span>`,nav:true,data:'Bluetooth'});
+  h+=rowHtml({icon:I.cell,title:'Сотовая связь',right:'<span class="s18-val">Нет SIM</span>',nav:true,data:'Сотовая связь'});
+  h+=rowHtml({icon:I.hot,title:'Режим модема',right:'<span class="s18-val">Выкл.</span>',nav:true,data:'Режим модема'});
+  h+=rowHtml({icon:I.batt,title:'Аккумулятор',right:`<span class="s18-val">${batt}%</span>`,nav:true,data:'Аккумулятор'});
+  h+='</div>';
+  h+='<div class="s18-grp">';
+  h+=rowHtml({icon:I.gen,title:'Основные',nav:true,data:'Основные',id:'s18Gen'});
+  h+=rowHtml({icon:I.wp,title:'Обои',nav:true,data:'Обои',id:'s18Wp'});
+  h+=rowHtml({icon:I.sun,title:'Экран и яркость',nav:true,data:'Экран и яркость',id:'s18Disp'});
+  h+=rowHtml({icon:I.home,title:'Экран «Домой»',nav:true,data:'Экран Домой',id:'s18Home'});
+  if(S.jb)h+=rowHtml({icon:I.tweak,title:'Твики',nav:true,data:'Твики',id:'s18Tw'});
+  h+='</div></div>';
+  B.innerHTML=h;
+  B.scrollTop=0;
+  bindSw(B,(act)=>{if(act==='air'){air=!air;if(typeof apply==='function')apply();settings()}});
+  const on=(id,fn)=>{const e=q('#'+id);if(e)e.onclick=fn};
+  on('s18Gen',()=>settings('Об устройстве'));
+  on('s18Wp',()=>settings('Обои'));
+  on('s18Disp',()=>settings('Экран'));
+  on('s18Home',()=>settings('Рабочий стол'));
+  on('s18Tw',()=>open_('store','Силео'));
+  B.querySelectorAll('.s18-row[data-t]').forEach(r=>{
+    if(r.classList.contains('s18-id')){r.onclick=()=>note('Apple ID','Вход в аккаунт — имитация');return}
+    if(r.querySelector('.s18-sw')||(r.id&&r.id.startsWith('s18')))return;
+    r.onclick=()=>{
+      const t=r.dataset.t;
+      if(t==='Wi‑Fi'){S.cc.wifi=!wifiOn;save();note('Wi‑Fi',S.cc.wifi?'Подключено: Дома':'Wi‑Fi выключен');settings()}
+      else if(t==='Bluetooth'){S.cc.bt=!btOn;save();note('Bluetooth',S.cc.bt?'Bluetooth включён':'Bluetooth выключен');settings()}
+      else if(t==='Сотовая связь')note('Сотовая связь','SIM-карта не обнаружена — имитация');
+      else if(t==='Режим модема')note('Режим модема','Недоступно в браузере');
+      else if(t==='Аккумулятор')note('Аккумулятор','Заряд '+batt+'%');
+    };
+  });
+  const sq=q('#s18q');if(sq)sq.oninput=()=>{const v=sq.value.trim().toLowerCase();B.querySelectorAll('.s18-grp').forEach(g=>{let any=false;g.querySelectorAll('.s18-row').forEach(r=>{const m=!v||(r.dataset.t||r.textContent).toLowerCase().includes(v);r.style.display=m?'':'none';if(m)any=true});g.style.display=any?'':'none'})};
+};
+
+/* ---------- «Обои» ---------- */
+const renderWall=()=>{
+  const B=q('#body');B.innerHTML='';q('#title').textContent='Обои';
+  const cur=S.wall?`url('${S.wall}') center/cover`:(WP[S.wp||0]||WP[0])[1];
+  let h='<div class="s18">'+backBtn;
+  h+='<div class="s18-wp-pair">'+
+    `<div class="s18-wp-card" data-wpc="lock"><div class="s18-wp-prev" style="background:${bgCss(cur)}"><div class="s18-wp-t">9:41</div><div class="s18-wp-d">Понедельник, 9 июня</div></div><b>Экран блокировки</b><small>Настроить</small></div>`+
+    `<div class="s18-wp-card" data-wpc="home"><div class="s18-wp-prev" style="background:${bgCss(cur)}"><div class="s18-wp-mini"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><b>Экран «Домой»</b><small>Настроить</small></div>`+
+    '</div>';
+  h+='<div class="s18-sect">Обои iOS 18</div><div class="s18-wp-grid">';
+  WP.forEach((w,i)=>{const sel=!S.wall&&(S.wp||0)===i;h+=`<button class="s18-wp-th${sel?' sel':''}" data-wpi="${i}" style="background:${bgCss(w[1])}"><span>${esc(w[0])}</span>${sel?'<u>✓</u>':''}</button>`});
+  h+='</div>';
+  h+='<div class="s18-grp"><div class="s18-row nav" id="s18Photo"><span class="s18-lbl">Своё фото</span>'+chev+'</div></div>';
+  if(S.wall)h+='<div class="s18-grp"><div class="s18-row nav" id="s18DelWall"><span class="s18-lbl" style="color:#ff3b30">Убрать своё фото</span></div></div>';
+  h+='</div>';
+  B.innerHTML=h;B.scrollTop=0;bindBack();
+  B.querySelectorAll('[data-wpi]').forEach(b=>b.onclick=()=>{S.wp=+b.dataset.wpi;delete S.wall;save();wall();note('Обои',WP[S.wp][0]);settings('Обои')});
+  const ph=q('#s18Photo');if(ph)ph.onclick=()=>q('#photo').click();
+  const dw=q('#s18DelWall');if(dw)dw.onclick=()=>{delete S.wall;save();wall();settings('Обои')};
+  B.querySelectorAll('[data-wpc]').forEach(c=>c.onclick=()=>{const t=c.querySelector('.s18-wp-t');if(t){t.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.9,.3,1)'})}note('Обои','Выберите обои ниже')});
+};
+
+/* ---------- «Экран и яркость» ---------- */
+const renderDisp=()=>{
+  if(!S.t)S.t={};if(!S.sys)S.sys={};
+  const B=q('#body');B.innerHTML='';q('#title').textContent='Экран и яркость';
+  const dark=!!(S.sys&&S.sys.dark);
+  let h='<div class="s18">'+backBtn;
+  h+=`<div class="s18-grp"><div class="s18-appear"><button class="s18-ap${dark?'':' on'}" data-dark="0"><span class="s18-phone light"><i>9:41</i></span><b>Светлый</b></button><button class="s18-ap${dark?' on':''}" data-dark="1"><span class="s18-phone dark"><i>9:41</i></span><b>Тёмный</b></button></div></div>`;
+  h+='<div class="s18-sect">ЯРКОСТЬ</div><div class="s18-grp"><div class="s18-bright"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/></g></svg><input id="s18Br" type="range" min="10" max="100" value="'+(S.br??100)+'"><svg viewBox="0 0 24 24" style="width:22px;height:22px"><circle cx="12" cy="12" r="5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/></g></svg></div></div>';
+  h+='<div class="s18-grp">';
+  h+=rowHtml({title:'Автоблокировка',right:'<span class="s18-val">Через 2 минуты</span>',nav:true,id:'s18Auto'});
+  h+=rowHtml({title:'Ночной свет',right:swHtml(!!S.t.night,'night'),data:'Ночной свет'});
+  h+='</div></div>';
+  B.innerHTML=h;B.scrollTop=0;bindBack();
+  B.querySelectorAll('[data-dark]').forEach(b=>b.onclick=()=>{S.sys.dark=b.dataset.dark==='1';save();apply();settings('Экран')});
+  const br=q('#s18Br');if(br)br.oninput=()=>{const v=+br.value;S.br=v;if(typeof dim!=='undefined'&&dim)dim.style.opacity=(100-v)*.007;save()};
+  bindSw(B,(act)=>{if(act==='night'){S.t.night=!S.t.night;save();apply();settings('Экран')}});
+  const au=q('#s18Auto');if(au)au.onclick=()=>note('Автоблокировка','Через 2 минуты — имитация');
+};
+
+/* ---------- «Экран „Домой“» ---------- */
+const renderHome=()=>{
+  if(!S.sys)S.sys={};if(!S.t)S.t={};
+  const B=q('#body');B.innerHTML='';q('#title').textContent='Экран «Домой»';
+  const mode=(S.sys&&S.sys.icons)||'light';
+  let h='<div class="s18">'+backBtn;
+  h+='<div class="s18-sect">ЗНАЧКИ</div><div class="s18-grp"><div class="s18-seg" id="s18Icons">'+
+    `<button data-m="light" class="${mode==='light'?'on':''}"><span class="s18-icprev light"><i></i><i></i><i></i><i></i></span>Светлые</button>`+
+    `<button data-m="dark" class="${mode==='dark'?'on':''}"><span class="s18-icprev dark"><i></i><i></i><i></i><i></i></span>Тёмные</button>`+
+    `<button data-m="tint" class="${mode==='tint'?'on':''}"><span class="s18-icprev tint"><i></i><i></i><i></i><i></i></span>Тонированные</button>`+
+    '</div></div>';
+  h+='<div class="s18-grp">';
+  h+=rowHtml({title:'Новые загруженные приложения',right:'<span class="s18-val">С экрана «Домой»</span>',nav:true,id:'s18NewApp'});
+  h+=rowHtml({title:'Уведомления о значках',right:swHtml(!!(S.sys&&S.sys.bd),'bd'),data:'Уведомления о значках'});
+  h+=rowHtml({title:'Показывать в библиотеке',right:'<span class="s18-val">Недавние</span>',nav:true,id:'s18Lib'});
+  h+='</div></div>';
+  B.innerHTML=h;B.scrollTop=0;bindBack();
+  B.querySelectorAll('#s18Icons button').forEach(b=>b.onclick=()=>{S.sys.icons=b.dataset.m;save();apply();settings('Рабочий стол')});
+  bindSw(B,(act)=>{if(act==='bd'){S.sys.bd=!S.sys.bd;save();apply();settings('Рабочий стол')}});
+  const na=q('#s18NewApp');if(na)na.onclick=()=>note('Экран «Домой»','Новые приложения — имитация');
+  const lb=q('#s18Lib');if(lb)lb.onclick=()=>note('Библиотека приложений','Показывать: Недавние');
+};
+
+/* ---------- «Об устройстве» в стиле iOS 18 ---------- */
+const fixAbout=()=>{
+  const B=q('#body');if(!B)return;
+  const wrap=B.querySelector(':scope>div:not(.gap):not(.row)');
+  if(wrap&&wrap.querySelector('input')){
+    wrap.className='s18-grp';
+    wrap.innerHTML='<div class="s18-row"><span class="s18-lbl">Имя</span><input id="s18Name" class="s18-name" autocomplete="off"></div>';
+    const ni=q('#s18Name');ni.value=S.dn||'iPhone';ni.onchange=()=>{S.dn=ni.value||'iPhone';save()};
+  }
+  B.querySelectorAll(':scope>div:not(.gap):not(.s18-grp)').forEach(g=>g.classList.add('s18-grp'));
+  if(!q('#s18Back')){const bk=document.createElement('div');bk.className='gap s18-bk';bk.innerHTML=backBtn;B.prepend(bk);bindBack()}
+};
+
+/* ---------- обёртка над settings ---------- */
+const setLast=settings;
+settings=p=>{
+  setLast(p);
+  try{
+    if(!p)renderMain();
+    else if(p==='Обои')renderWall();
+    else if(p==='Экран')renderDisp();
+    else if(p==='Рабочий стол')renderHome();
+    else if(p==='Об устройстве')fixAbout();
+  }catch(e){console.error('settings18',e)}
+};
+applyIcons();
+})();

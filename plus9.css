@@ -275,7 +275,7 @@ button.sk-row:active{background:rgba(255,255,255,.05)}
 /* Настройки в светлом оформлении iOS 18 */
 #ph:not(.ecl-d) #app[data-a=set]{background:#f2f2f7!important;color:#000!important}
 #ph:not(.ecl-d) #app[data-a=set] #title{color:#000!important;font-weight:800;letter-spacing:-.6px;text-align:left;padding:calc(env(safe-area-inset-top) + 46px) 18px 4px!important;margin:0!important}
-#ph:not(.ecl-d) #app[data-a=set] #body .row,#ph:not(.ecl-d) #app[data-a=set] #body .cs,#ph:not(.ecl-d) #app[data-a=set] #body>div:not(.gap):not(.row){background:#fff!important;color:#000!important;border-color:#e5e5ea!important}
+#ph:not(.ecl-d) #app[data-a=set] #body .row,#ph:not(.ecl-d) #app[data-a=set] #body .cs,#ph:not(.ecl-d) #app[data-a=set] #body>div:not(.gap):not(.row):not(.s18){background:#fff!important;color:#000!important;border-color:#e5e5ea!important}
 #ph:not(.ecl-d) #app[data-a=set] #body .row{border-bottom:1px solid #e5e5ea;margin-bottom:0}
 #ph:not(.ecl-d) #app[data-a=set] #body>div.gap{background:none!important}
 #ph:not(.ecl-d) #app[data-a=set] #body>.row,#ph:not(.ecl-d) #app[data-a=set] #body>input{border-radius:12px!important;margin-bottom:14px;border-bottom:0}
@@ -287,3 +287,115 @@ button.sk-row:active{background:rgba(255,255,255,.05)}
 #ph:not(.ecl-d) #app[data-a=set] .seg .on{background:#fff!important;color:#000!important}
 #ph:not(.ecl-d) #app[data-a=set] .sw{background:#e9e9ef}
 #ph:not(.ecl-d) #app[data-a=set] .sw.on{background:#34c759}
+
+/* ================= iOS 18: виджеты, точки, полировка ================= */
+#wg{gap:15px;margin-top:46px}
+#wg .iw{flex:1;height:150px;border-radius:24px;padding:14px 15px;background:rgba(60,60,67,.32);-webkit-backdrop-filter:blur(26px) saturate(170%);backdrop-filter:blur(26px) saturate(170%);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;overflow:hidden;position:relative;text-shadow:0 1px 4px rgba(0,0,0,.22)}
+#wg .iw-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;font-weight:700;letter-spacing:.4px;opacity:.92}
+#wg .iw-cal .iw-wd{color:#ff453a;font-size:12px;font-weight:800;letter-spacing:.5px}
+#wg .iw-day{font-size:50px;line-height:1.02;font-weight:600;letter-spacing:-1.5px;margin-top:2px;font-family:-apple-system,"SF Pro Display","Inter",system-ui,sans-serif}
+#wg .iw-mo{font-size:13px;font-weight:700;opacity:.92;margin-top:-2px}
+#wg .iw-loc{font-size:14px;font-weight:700;letter-spacing:0}
+#wg .iw-wxi{width:20px;height:20px;opacity:.95}
+#wg .iw-temp{font-size:46px;line-height:1.05;font-weight:500;letter-spacing:-2px;margin-top:4px;font-family:-apple-system,"SF Pro Display","Inter",system-ui,sans-serif}
+#wg .iw-hl{font-size:12px;font-weight:600;opacity:.9;margin-top:auto}
+#dots b{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.38);font-size:0;display:inline-block;transition:background .2s}
+#dots b.on{background:#fff}
+#stBattTxt{pointer-events:none}
+
+/* ================= Настройки iOS 18 ================= */
+.s18{padding-bottom:44px}
+.s18-search{display:flex;align-items:center;gap:7px;background:#e3e3e8;border-radius:11px;padding:8px 10px;margin:4px 0 20px;color:#8e8e93}
+.s18-search svg{width:17px;height:17px;fill:none;stroke:#8e8e93;stroke-width:2.2;stroke-linecap:round;flex:none}
+.s18-search input{flex:1;font-size:17px;color:#000;background:none;border:0;outline:none;min-width:0;padding:0}
+.s18-search input::placeholder{color:#8e8e93}
+.s18-grp{background:#fff;border-radius:14px;margin:0 0 28px;overflow:hidden}
+.s18-row{display:flex;align-items:center;gap:12px;padding:9px 14px;min-height:46px;position:relative;font-size:17px;letter-spacing:-.2px;color:#000;box-sizing:border-box}
+.s18-row+.s18-row::before{content:"";position:absolute;top:0;left:56px;right:0;height:.5px;background:#d1d1d6}
+.s18-row:active{background:#e5e5ea}
+.s18-row.nav{cursor:pointer}
+.s18-ic{flex:none;width:29px;height:29px;border-radius:7px;display:grid;place-items:center;color:#fff}
+.s18-ic svg{width:20px;height:20px;display:block}
+.s18-lbl{flex:1;min-width:0;line-height:1.2}
+.s18-lbl b{display:block;font-weight:600;font-size:17px}
+.s18-lbl small{display:block;font-size:13px;color:#8e8e93;margin-top:2px;line-height:1.25}
+.s18-val{font-size:17px;color:#8e8e93}
+.s18-chev{color:#c7c7cc;font-size:23px;font-weight:400;line-height:1;margin-left:2px;flex:none}
+.s18-sw{flex:none;width:51px;height:31px;border-radius:16px;background:#e9e9eb;position:relative;transition:background .2s;padding:0}
+.s18-sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .22s cubic-bezier(.3,1.3,.5,1)}
+.s18-sw.on{background:#34c759}
+.s18-sw.on::after{transform:translateX(20px)}
+.s18-id{padding:12px 14px;cursor:pointer}
+.s18-ava{flex:none;width:58px;height:58px;border-radius:50%;background:linear-gradient(#c7c7cc,#aeaeb2);display:grid;place-items:center;overflow:hidden}
+.s18-ava svg{width:46px;height:46px;margin-top:12px}
+.s18-back{display:flex;align-items:center;gap:4px;color:#007aff;font-size:17px;padding:2px 2px 12px;cursor:pointer}
+.s18-back span{font-size:28px;line-height:1;margin-top:-4px}
+.s18-sect{font-size:13px;color:#8e8e93;padding:0 4px 7px;letter-spacing:.2px}
+/* Обои */
+.s18-wp-pair{display:flex;gap:18px;justify-content:center;margin:4px 0 24px}
+.s18-wp-card{flex:1;max-width:168px;text-align:center;cursor:pointer}
+.s18-wp-prev{aspect-ratio:9/19;border-radius:20px;background-size:cover!important;background-position:center!important;position:relative;overflow:hidden;box-shadow:0 3px 12px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;padding-top:20%;box-sizing:border-box}
+.s18-wp-t{font-size:36px;font-weight:700;color:#fff;letter-spacing:-1px;line-height:1;text-shadow:0 1px 6px rgba(0,0,0,.25);font-family:"SF Pro Rounded",ui-rounded,"Nunito",-apple-system,sans-serif}
+.s18-wp-d{font-size:8.5px;color:#fff;opacity:.92;margin-top:3px;text-shadow:0 1px 3px rgba(0,0,0,.3)}
+.s18-wp-mini{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:16px;padding:0 12px;width:100%;box-sizing:border-box}
+.s18-wp-mini i{aspect-ratio:1;border-radius:5px;background:rgba(255,255,255,.78);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.s18-wp-card b{display:block;font-size:13px;font-weight:600;margin-top:9px;color:#000;letter-spacing:-.1px}
+.s18-wp-card small{display:block;font-size:11px;color:#8e8e93;margin-top:1px}
+.s18-wp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px}
+.s18-wp-th{aspect-ratio:9/19;border-radius:16px;position:relative;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.16);display:flex;align-items:flex-end;padding:7px;box-sizing:border-box}
+.s18-wp-th span{font-size:10px;font-weight:700;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6);background:rgba(0,0,0,.3);padding:2px 6px;border-radius:6px}
+.s18-wp-th.sel{outline:3px solid #007aff;outline-offset:2px}
+.s18-wp-th u{position:absolute;top:7px;right:7px;width:21px;height:21px;border-radius:50%;background:#007aff;color:#fff;font-size:12px;display:grid;place-items:center;text-decoration:none;font-weight:700}
+/* Экран и яркость */
+.s18-appear{display:flex;justify-content:space-around;padding:18px 10px 14px}
+.s18-ap{display:flex;flex-direction:column;align-items:center;gap:9px;font-size:13px;color:#000;background:none}
+.s18-phone{width:76px;height:152px;border-radius:15px;position:relative;border:0;display:block;overflow:hidden;box-shadow:0 0 0 1px #d1d1d6}
+.s18-phone i{position:absolute;top:20px;left:0;right:0;text-align:center;font-style:normal;font-weight:700;font-size:21px;letter-spacing:-.5px}
+.s18-phone.light{background:linear-gradient(160deg,#dfe9ff,#f6e3ef)}
+.s18-phone.light i{color:#000}
+.s18-phone.dark{background:linear-gradient(160deg,#0d1322,#231633)}
+.s18-phone.dark i{color:#fff}
+.s18-ap.on .s18-phone{outline:3px solid #007aff;outline-offset:2px;box-shadow:none}
+.s18-bright{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.s18-bright svg{width:18px;height:18px;flex:none;color:#8e8e93}
+.s18-bright input{flex:1;accent-color:#007aff;height:28px;min-width:0}
+/* Экран «Домой» */
+.s18-seg{display:flex;padding:12px 8px 10px;gap:4px}
+.s18-seg button{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:500;color:#000;padding:6px 2px;border-radius:12px;background:none;white-space:nowrap}
+.s18-seg button.on{background:#f2f2f7}
+.s18-icprev{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px;border-radius:12px;width:72px;height:72px;box-sizing:border-box}
+.s18-icprev i{display:block;border-radius:6px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.s18-icprev.light{background:linear-gradient(150deg,#cfe0ff,#f3d7e8)}
+.s18-icprev.dark{background:linear-gradient(150deg,#0b0f1a,#1b1230)}
+.s18-icprev.dark i{background:#3a3a3c}
+.s18-icprev.tint{background:linear-gradient(150deg,#1c2a4a,#3a2a5a)}
+.s18-icprev.tint i{background:#8ea2ff}
+.s18-seg button.on .s18-icprev{outline:2.5px solid #007aff;outline-offset:2px}
+/* Значки: тёмные и тонированные на рабочем столе */
+#ph.s-icondark .page .ic i,#ph.s-icondark #dock .ic i{filter:brightness(.72) saturate(1.05)}
+#ph.s-tint .page .ic i,#ph.s-tint #dock .ic i{filter:grayscale(1) brightness(1.02) contrast(1.05)}
+#ph.s-tint{filter:saturate(.85)}
+
+/* Настройки iOS 18: исправления конфликтов со старыми стилями */
+#app[data-a=set] #body>.s18{display:block!important;flex:none!important}
+.s18 .s18-grp{flex:none!important;height:auto!important}
+.s18-row.nav::after{display:none!important;content:none!important}
+.s18-row .s18-val,.s18-row .s18-chev{flex:none!important}
+.s18-row .s18-lbl{white-space:normal}
+.s18-val{white-space:nowrap}
+.s18-search input{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;color:#000!important;font-size:17px!important;height:22px!important;line-height:22px!important;appearance:none;-webkit-appearance:none}
+.s18-search input:focus{outline:none!important}
+.s18-wp-prev,.s18-wp-th{background-size:cover!important;background-position:center!important}
+#app[data-a=set] #body .s18-search input{background:transparent!important;position:static!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;height:22px!important;line-height:22px!important;color:#000!important;font-size:17px!important}
+
+/* Об устройстве (iOS 18) */
+.s18-bk{padding:0 0 4px}
+.s18-name{flex:none;width:52%;text-align:right;background:transparent!important;border:0!important;outline:none;color:#8e8e93!important;font-size:17px!important;padding:0!important;margin:0!important;position:static!important;min-width:0;user-select:text;-webkit-user-select:text}
+.s18-grp>.row:last-child{border-bottom:0!important;border-radius:0!important}
+.s18-grp>.row:first-child{border-radius:0!important}
+.s18-grp>.row{padding:11px 14px!important;min-height:46px!important;box-sizing:border-box}
+#ph:not(.ecl-d) #app[data-a=set] #body .s18-grp>.row{border-bottom:1px solid #e5e5ea!important}
+#ph:not(.ecl-d) #app[data-a=set] #body .s18-grp>.row:last-child{border-bottom:0!important}
+#ph #app[data-a=set] #body .s18-name{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;position:static!important;text-align:right;color:#8e8e93!important;font-size:17px!important;height:auto!important;line-height:1.3!important;flex:none;width:52%;min-width:0}
+#ph:not(.ecl-d) #app[data-a=set] #body>.gap.s18-bk{background:none!important;height:auto!important;padding:0 0 6px!important}
+.s18-bk{background:none!important}
