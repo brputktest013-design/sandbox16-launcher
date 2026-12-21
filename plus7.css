@@ -264,7 +264,7 @@
 .cr-run .cr-reboot{margin-top:10px;border:0;border-radius:14px;background:#fff;color:#000;font:700 17px/1 -apple-system,Inter,system-ui,sans-serif;padding:14px 46px;cursor:pointer;transition:transform .16s,background .16s}
 .cr-run .cr-reboot:active{transform:scale(.97);background:#e5e5ea}
 .cr-run .cr-done.on ~ .cr-foot{display:none}
-@media (prefers-reduced-motion:reduce){.cr-run .cr-line,.cr-run .cr-done.on{animation:none!important}}
+@media (prefers-reduced-motion:reduce) and (min-width:999999px){.cr-run .cr-line,.cr-run .cr-done.on{animation:none!important}}
 
 /* ================= checkra1n 0.12.4: аутентичный GUI ================= */
 .crx-main,.crx-dfu,.crx-term{position:absolute;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 50px) 20px 24px;box-sizing:border-box;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}

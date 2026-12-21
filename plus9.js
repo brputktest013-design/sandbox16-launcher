@@ -1511,14 +1511,15 @@ window.__adaptDevice=(force)=>{
     const dpw=+d.dpw||390;
     const ic=dpw<360?58:(dpw<390?62:(dpw<420?66:70));
     if(+l.ic!==ic){l.ic=ic;changed=true}
-    let anim=true,spd=100;
+    let spd=100;
     if(d.animScale!=null){
       const sc=+d.animScale;
-      if(sc<=0.05){anim=false;spd=100}
-      else{spd=Math.max(50,Math.min(200,Math.round((100/sc)/5)*5));if(Math.abs(100/sc-spd)>1)spd=Math.max(50,Math.min(200,Math.round(100/sc)))}
+      if(sc>0.05){spd=Math.max(50,Math.min(200,Math.round((100/sc)/5)*5));if(Math.abs(100/sc-spd)>1)spd=Math.max(50,Math.min(200,Math.round(100/sc)))}
     }
-    if(l.anim!==anim){l.anim=anim;changed=true}
     if(+l.spd!==spd){l.spd=spd;changed=true}
+    /* исправление: прежняя версия могла сама выключить анимации, если в системе они отключены */
+    if(l.anim===false&&l.autoDev!==false&&!l._fixanim&&d.animScale!=null&&+d.animScale<=0.05){l.anim=true;changed=true}
+    if(!l._fixanim){l._fixanim=true;changed=true}
     save();
     if(changed){
       apply();
@@ -1712,4 +1713,78 @@ const lnSettings=settings;settings=p=>{lnSettings(p);if(p==='Лаунчер'){tr
 
 /* ---------- запуск ---------- */
 try{ln();renderWidgets();applyLn();window.__ln=ln;window.__lnAnim=()=>{const l=ln();return{spd:+l.spd||100,anim:l.anim!==false,open:+l.open||0,spring:+l.spring||0,matR:+l.matR||24,scrim:l.scrim==null?25:+l.scrim}};setTimeout(()=>{try{window.__adaptDevice&&window.__adaptDevice();window.__applyClockLook&&window.__applyClockLook()}catch(e){}},300)}catch(e){console.error('lnInit',e)}
+})();
+
+/* ---------- видимая анимация запуска приложений Android (не зависит от системных анимаций) ---------- */
+(function(){
+  const cfg=()=>{try{return window.__lnAnim?window.__lnAnim():{spd:100,anim:true,open:4,spring:50,matR:24,scrim:25}}catch(e){return{spd:100,anim:true,open:4,spring:50,matR:24,scrim:25}}};
+  const bgOf=el=>{try{const cs=el?getComputedStyle(el):null;const im=el&&el.querySelector&&el.querySelector('img');if(im&&im.src)return 'url("'+im.src+'") center/cover no-repeat';if(cs&&cs.backgroundImage&&cs.backgroundImage!=='none')return cs.backgroundImage}catch(e){}return '#3a3a3c'};
+  const overlayLaunch=(iconEl,cb)=>{
+    try{
+      const l=cfg(),style=+l.open||0;
+      if(l.anim===false||style===3){cb();return}
+      const phEl=document.getElementById('ph');if(!phEl){cb();return}
+      const P=phEl.getBoundingClientRect();
+      const r=(iconEl&&iconEl.getBoundingClientRect)?iconEl.getBoundingClientRect():null;
+      const rect=(r&&r.width)?r:{left:P.left+P.width/2-33,top:P.top+P.height/2-33,width:66,height:66};
+      const sp=Math.max(.45,Math.min(1.6,(100/Math.max(30,+l.spd||100))));
+      const rad=Math.max(8,Math.min(48,+l.matR||24)),sc=Math.max(0,Math.min(70,l.scrim==null?25:+l.scrim))/100;
+      const springP=Math.max(0,Math.min(100,+l.spring||0))/100;
+      const scrim=document.createElement('div');scrim.id='lnLaunchScrim';
+      scrim.style.cssText='position:absolute;inset:0;z-index:58;background:#000;opacity:0;pointer-events:none;';
+      const ov=document.createElement('div');ov.id='lnLaunch';ov.style.pointerEvents='none';
+      const D=Math.round((style===4?280:260)*sp);
+      let anims=[];
+      if(style===2){
+        ov.style.cssText='position:absolute;inset:0;z-index:59;background:#000;border-radius:'+rad+'px 0 0;overflow:hidden;';
+        ov.innerHTML='<div style="position:absolute;inset:0;background:'+bgOf(iconEl)+';opacity:.25"></div>';
+        phEl.append(scrim,ov);
+        anims.push(ov.animate([{transform:'translateY(100%)'},{transform:'translateY(0)'}],{duration:D,easing:'cubic-bezier(.2,0,0,1)',fill:'forwards'}));
+        anims.push(scrim.animate([{opacity:0},{opacity:sc}],{duration:D,easing:'ease-out',fill:'forwards'}));
+      }else{
+        ov.style.cssText='position:absolute;z-index:59;background:'+bgOf(iconEl)+';left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px;border-radius:'+(rect.width*.225)+'px;overflow:hidden;box-shadow:0 10px 30px #0006;';
+        phEl.append(scrim,ov);
+        const full={left:'0px',top:'0px',width:P.width+'px',height:P.height+'px',borderRadius:'0px',opacity:1};
+        if(style===4){
+          anims.push(ov.animate([{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px',borderRadius:(rect.width*.225)+'px',opacity:1},full],{duration:D,easing:'cubic-bezier(.2,0,0,'+(1+springP*.35).toFixed(2)+')',fill:'forwards'}));
+          anims.push(scrim.animate([{opacity:0},{opacity:sc}],{duration:D,easing:'ease-out',fill:'forwards'}));
+        }else if(style===0){
+          ov.style.left=(rect.left+rect.width/2-rect.width*.75)+'px';ov.style.top=(rect.top+rect.height/2-rect.height*.75)+'px';ov.style.width=(rect.width*1.5)+'px';ov.style.height=(rect.height*1.5)+'px';
+          anims.push(ov.animate([{transform:'scale(.55)',opacity:0},{transform:'scale(1.04)',opacity:1,offset:.7},{transform:'scale(1)',opacity:1}],{duration:D,easing:'cubic-bezier(.2,1.1,.3,1)',fill:'forwards'}));
+          anims.push(scrim.animate([{opacity:0},{opacity:sc}],{duration:D,easing:'ease-out',fill:'forwards'}));
+        }else{
+          anims.push(ov.animate([{opacity:0},{opacity:1}],{duration:D,easing:'ease-out',fill:'forwards'}));
+          anims.push(scrim.animate([{opacity:0},{opacity:sc}],{duration:D,easing:'ease-out',fill:'forwards'}));
+        }
+      }
+      if(iconEl&&iconEl.animate){try{iconEl.animate([{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:D*.7,easing:'ease-out'})}catch(e){}}
+      let fired=false;const go=()=>{if(fired)return;fired=true;try{cb()}catch(e){};setTimeout(()=>{try{ov.remove();scrim.remove()}catch(e){}},380*sp)};
+      setTimeout(go,Math.round(D*.82));
+      try{anims[0].finished.then(go).catch(()=>{})}catch(e){}
+    }catch(e){cb()}
+  };
+  const orig=window.__launchAndroid;
+  window.__launchAndroid=(pkg,iconEl)=>{
+    const doLaunch=()=>{if(typeof orig==='function')orig(pkg,iconEl);else try{Android.launch(pkg)}catch(e){}};
+    overlayLaunch(iconEl,doLaunch);
+  };
+  /* Возврат на стол из любого приложения: видимая анимация по выбранному стилю */
+  window.__onReturnHome=()=>{
+    try{
+      const l=cfg(),style=+l.open||0;if(l.anim===false||style===3)return;
+      const hmEl=document.getElementById('hm')||document.getElementById('grid');
+      const phEl=document.getElementById('ph');if(!hmEl||!phEl)return;
+      const D=Math.round(320*(+l.spd||100)/100);
+      if(style===4){
+        hmEl.animate([{transform:'scale(.93)',opacity:.82},{transform:'scale(1)',opacity:1}],{duration:D,easing:'cubic-bezier(.2,0,0,1)'});
+        const sc=document.getElementById('lnScrim');if(sc)sc.animate([{opacity:.25},{opacity:0}],{duration:D,easing:'ease-out'});
+      }else if(style===0){
+        hmEl.animate([{transform:'scale(.86)',opacity:.5},{transform:'scale(1.02)',opacity:1,offset:.7},{transform:'scale(1)',opacity:1}],{duration:D,easing:'cubic-bezier(.2,1.1,.3,1)'});
+      }else if(style===1){
+        hmEl.animate([{opacity:0},{opacity:1}],{duration:D,easing:'ease-out'});
+      }else{
+        hmEl.animate([{transform:'translateY(12%)',opacity:.6},{transform:'none',opacity:1}],{duration:D,easing:'cubic-bezier(.2,0,0,1)'});
+      }
+    }catch(e){}
+  };
 })();

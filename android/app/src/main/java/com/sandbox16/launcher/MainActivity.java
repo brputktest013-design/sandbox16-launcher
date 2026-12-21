@@ -718,6 +718,9 @@ public class MainActivity extends Activity {
                 applyShowWhenLocked(true);
                 web.evaluateJavascript("window.__lockLauncher&&window.__lockLauncher()", null);
             }
+            if (wasPaused && !suppressLock && !cameFromHome) {
+                web.evaluateJavascript("window.__onReturnHome&&window.__onReturnHome()", null);
+            }
             web.evaluateJavascript("window.__refreshDefault&&window.__refreshDefault()", null);
             web.evaluateJavascript("window.__refreshLockService&&window.__refreshLockService()", null);
         }

@@ -40,7 +40,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .t-mono #grid i{filter:grayscale(1)}
 .t-nolabel .ic{font-size:0}
 .t-jiggle .ic i{animation:jig .25s infinite alternate ease-in-out}@keyframes jig{from{rotate:-3deg}to{rotate:3deg}}
-@media(prefers-reduced-motion:reduce){.full,#isl,#app,#lock{transition:none}.row,.t-jiggle .ic i{animation:none}}
+@media (prefers-reduced-motion:reduce) and (min-width:999999px) and (min-width:999999px){.full,#isl,#app,#lock{transition:none}.row,.t-jiggle .ic i{animation:none}}
 #dock{position:absolute;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;justify-content:space-around;padding:14px 4px;border-radius:32px;background:#ffffff40;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}#dock .ic{font-size:0}
 #wg{display:flex;gap:14px;margin-top:52px}#wg div{flex:1;height:140px;border-radius:22px;padding:14px;background:#ffffff33;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:14px}#wg b{display:block;font-size:42px;font-weight:500}#grid{margin-top:22px}
 .ic svg{width:40px;height:40px}
@@ -101,7 +101,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 .t-cask #body .row{animation:cask var(--ck,.5s) both}.t-float #dock{left:var(--fl,44px);right:var(--fl,44px);bottom:var(--fb,40px)}
 .t-velvet #nt{border-left-color:var(--va,#a855f7);background:color-mix(in srgb,var(--va,#a855f7) 22%,#0c0c10)}
 .t-nowg.keepd #wg{display:flex}.t-nowg.keepd #wg div:last-child{display:none}.dsh #dock .ic i{box-shadow:0 6px 14px #0006}.eco2 *{transition:none!important;animation:none!important}
-@media(prefers-reduced-motion:reduce){.t-jiggle .ic i,.t-cask #body .row{animation:none}}
+@media (prefers-reduced-motion:reduce) and (min-width:999999px) and (min-width:999999px){.t-jiggle .ic i,.t-cask #body .row{animation:none}}
 .xg{display:grid;grid-template-columns:repeat(4,1fr);gap:22px 8px;margin-top:56px;align-content:start}.snl .ic{font-size:0!important}.snl #dock .ic{font-size:0}.t-mono .xg i{filter:grayscale(var(--mg,1))}
 .page .ic{font-size:11px;text-shadow:0 1px 3px #0006;letter-spacing:.1px}.ic i{border-radius:var(--r,22.5%);box-shadow:inset 0 1px 0 #ffffff38}
 #dock{left:10px;right:10px;border-radius:36px;padding:14px 6px}
@@ -282,7 +282,7 @@ if(S.wp==null||S.wp<0||S.wp>=WP.length)S.wp=0;const wall=()=>{$('#ph').style.bac
 const base2=open_;open_=(id,name)=>{$('#app').dataset.a=id;base2(id,name);if(id=='set')$('#body').append(row('Готовые обои',WP[S.wp||0][0],'Сменить',()=>{S.wp=((S.wp||0)+1)%WP.length;delete S.wall;save();wall();open_(id,name)}))};
 let from=null,rect=null,ha;const app=$('#app');app.style.transition='none';
 $('#ph').addEventListener('click',e=>{const b=e.target.closest('.ic');if(b)from=b.querySelector('i')},true);
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let spring='cubic-bezier(.22,1,.36,1)';
+const calm=false;let spring='cubic-bezier(.22,1,.36,1)';
 const small=()=>{const P=$('#ph').getBoundingClientRect(),r=rect;return{transform:`translate(${r.left-P.left}px,${r.top-P.top}px) scale(${r.width/P.width},${r.height/P.height})`,borderRadius:'90px',opacity:.4}},big={transform:'none',borderRadius:'0px',opacity:1};
 const AK=()=>S.sys?.anim||0,aIn=()=>[[small(),big],[{opacity:0,transform:'scale(1.06)'},{opacity:1,transform:'none'}],[{transform:'translateY(100%)'},{transform:'none'}],null][AK()]||null,aOut=()=>[[big,{...small(),opacity:0}],[{opacity:1},{opacity:0}],[{transform:'none'},{transform:'translateY(100%)'}],null][AK()]||null;
 const back=(a,b)=>{ha?.cancel();ha=hm.animate([a,b],{duration:420*(window.__lnSpd?window.__lnSpd():1),easing:spring,fill:'forwards'})},near={transform:'none'},far={transform:'scale(.93)'};
