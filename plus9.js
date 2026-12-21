@@ -1286,6 +1286,10 @@ const ln=()=>{
   for(const k in LN_DEF){if(S.ln[k]===undefined)S.ln[k]=Array.isArray(LN_DEF[k])?LN_DEF[k].slice():LN_DEF[k]}
   if(!Array.isArray(S.ln.widgets))S.ln.widgets=LN_DEF.widgets.slice();
   S.ln.widgets=S.ln.widgets.filter((w,i,a)=>WIDGETS[w]&&a.indexOf(w)===i).slice(0,4);
+  /* миграция: старые версии могли сохранить anim=false; один раз включаем анимации */
+  if(S.ln._fixanim!==2){S.ln._fixanim=2;S.ln.anim=true;try{save()}catch(e){}}
+  S.ln.spd=Math.max(30,Math.min(200,+S.ln.spd||100));
+  if(![0,1,2,3,4].includes(+S.ln.open))S.ln.open=4;
   S.sys=S.sys||{};
   return S.ln;
 };
@@ -1660,7 +1664,7 @@ function renderLn(){
     const k=seg.dataset.lnseg;
     seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
       const l2=ln(),v=b.dataset.v;
-      if(k==='open')l2.open=+v;
+      if(k==='open'){l2.open=+v;if(+v!==3&&l2.anim===false)l2.anim=true}
       else if(k==='cols')l2.cols=+v;
       else if(k==='icons'){S.sys.icons=v;save();apply();renderLn();return}
       save();apply();renderLn();
@@ -1751,14 +1755,15 @@ try{ln();renderWidgets();applyLn();window.__ln=ln;window.__lnAnim=()=>{const l=l
       const phEl=document.getElementById('ph');if(!phEl){cb();return}
       const P=phEl.getBoundingClientRect();
       const r=(iconEl&&iconEl.getBoundingClientRect)?iconEl.getBoundingClientRect():null;
-      const rect=(r&&r.width)?r:{left:P.left+P.width/2-33,top:P.top+P.height/2-33,width:66,height:66};
+      const vis=r&&r.width>2&&r.height>2&&r.right>P.left&&r.left<P.right&&r.bottom>P.top&&r.top<P.bottom;
+      const rect=vis?{left:r.left-P.left,top:r.top-P.top,width:r.width,height:r.height}:{left:P.width/2-33,top:P.height/2-33,width:66,height:66};
       const sp=Math.max(.45,Math.min(1.6,(100/Math.max(30,+l.spd||100))));
       const rad=Math.max(8,Math.min(48,+l.matR||24)),sc=Math.max(0,Math.min(70,l.scrim==null?25:+l.scrim))/100;
       const springP=Math.max(0,Math.min(100,+l.spring||0))/100;
       const scrim=document.createElement('div');scrim.id='lnLaunchScrim';
       scrim.style.cssText='position:absolute;inset:0;z-index:58;background:#000;opacity:0;pointer-events:none;';
       const ov=document.createElement('div');ov.id='lnLaunch';ov.style.pointerEvents='none';
-      const D=Math.round((style===4?280:260)*sp);
+      const D=Math.round((style===4?320:290)*sp);
       let anims=[];
       if(style===2){
         ov.style.cssText='position:absolute;inset:0;z-index:59;background:#000;border-radius:'+rad+'px 0 0;overflow:hidden;';
@@ -1783,8 +1788,8 @@ try{ln();renderWidgets();applyLn();window.__ln=ln;window.__lnAnim=()=>{const l=l
         }
       }
       if(iconEl&&iconEl.animate){try{iconEl.animate([{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:D*.7,easing:'ease-out'})}catch(e){}}
-      let fired=false;const go=()=>{if(fired)return;fired=true;try{cb()}catch(e){};setTimeout(()=>{try{ov.remove();scrim.remove()}catch(e){}},380*sp)};
-      setTimeout(go,Math.round(D*.82));
+      let fired=false;const go=()=>{if(fired)return;fired=true;try{cb()}catch(e){};setTimeout(()=>{try{ov.remove();scrim.remove()}catch(e){}},420*sp)};
+      setTimeout(go,Math.round(D*.86));
       try{anims[0].finished.then(go).catch(()=>{})}catch(e){}
     }catch(e){cb()}
   };

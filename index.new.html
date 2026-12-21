@@ -2441,7 +2441,7 @@ const matAnim=(opening,icon,r)=>{
   if(icon){try{icon.animate(opening?[{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}]:[{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:dur*.55,easing:ease})}catch(e){}}
   return true;
 };
-const base3=open_;open_=(id,name)=>{const was=app.classList.contains('on');if(!was&&from)rect=from.getBoundingClientRect();base3(id,name);if(!was&&rect&&!calm&&app.classList.contains('on')&&!motion(true,from,rect)){const k=AK();if(k===4){if(matAnim(true,from,rect))back(near,far)}else if(aIn()){app.style.transformOrigin='0 0';app.animate(aIn(),{duration:(k?300:420)*(window.__lnSpd?window.__lnSpd():1),easing:spring});back(near,far)}}};
+const base3=open_;open_=(id,name)=>{const was=app.classList.contains('on');if(!was){if(from){const rr=from.getBoundingClientRect();if(rr.width>2&&rr.height>2)rect=rr}if(!rect||!rect.width||rect.width<2){const P=$('#ph').getBoundingClientRect();rect={left:P.left+P.width/2-33,top:P.top+P.height/2-33,width:66,height:66}}}base3(id,name);if(!was&&rect&&!calm&&app.classList.contains('on')&&!motion(true,from,rect)){const k=AK();if(k===4){if(matAnim(true,from,rect))back(near,far)}else if(aIn()){app.style.transformOrigin='0 0';app.animate(aIn(),{duration:(k?300:420)*(window.__lnSpd?window.__lnSpd():1),easing:spring});back(near,far)}}};
 const base4=home;home=()=>{const was=app.classList.contains('on');base4();if(was&&rect&&!calm&&!motion(false,from,rect)){const k=AK();if(k===4){if(matAnim(false,from,rect))back(far,near)}else if(aOut()){app.animate(aOut(),{duration:(k?260:360)*(window.__lnSpd?window.__lnSpd():1),easing:spring});back(far,near)}}};$('#bar').onclick=()=>home();
 TW.push(['eco','Экономия заряда','Без снега и лишних анимаций'],['big','Крупный текст','Читать проще'],['wake','Экран не гаснет','Если браузер это поддерживает'],['dbl','Двойное касание','Блокирует экран с рабочего стола']);
 let lk;const baseApply=apply;apply=()=>{baseApply();if(S.t.eco){cancelAnimationFrame(raf);x.clearRect(0,0,cv.width,cv.height)}if(S.t.wake)navigator.wakeLock?.request('screen').then(l=>lk=l).catch(()=>{});else{lk?.release();lk=null}};
@@ -6496,6 +6496,10 @@ const ln=()=>{
   for(const k in LN_DEF){if(S.ln[k]===undefined)S.ln[k]=Array.isArray(LN_DEF[k])?LN_DEF[k].slice():LN_DEF[k]}
   if(!Array.isArray(S.ln.widgets))S.ln.widgets=LN_DEF.widgets.slice();
   S.ln.widgets=S.ln.widgets.filter((w,i,a)=>WIDGETS[w]&&a.indexOf(w)===i).slice(0,4);
+  /* миграция: старые версии могли сохранить anim=false; один раз включаем анимации */
+  if(S.ln._fixanim!==2){S.ln._fixanim=2;S.ln.anim=true;try{save()}catch(e){}}
+  S.ln.spd=Math.max(30,Math.min(200,+S.ln.spd||100));
+  if(![0,1,2,3,4].includes(+S.ln.open))S.ln.open=4;
   S.sys=S.sys||{};
   return S.ln;
 };
@@ -6870,7 +6874,7 @@ function renderLn(){
     const k=seg.dataset.lnseg;
     seg.querySelectorAll('button').forEach(b=>b.onclick=()=>{
       const l2=ln(),v=b.dataset.v;
-      if(k==='open')l2.open=+v;
+      if(k==='open'){l2.open=+v;if(+v!==3&&l2.anim===false)l2.anim=true}
       else if(k==='cols')l2.cols=+v;
       else if(k==='icons'){S.sys.icons=v;save();apply();renderLn();return}
       save();apply();renderLn();
@@ -6961,14 +6965,15 @@ try{ln();renderWidgets();applyLn();window.__ln=ln;window.__lnAnim=()=>{const l=l
       const phEl=document.getElementById('ph');if(!phEl){cb();return}
       const P=phEl.getBoundingClientRect();
       const r=(iconEl&&iconEl.getBoundingClientRect)?iconEl.getBoundingClientRect():null;
-      const rect=(r&&r.width)?r:{left:P.left+P.width/2-33,top:P.top+P.height/2-33,width:66,height:66};
+      const vis=r&&r.width>2&&r.height>2&&r.right>P.left&&r.left<P.right&&r.bottom>P.top&&r.top<P.bottom;
+      const rect=vis?{left:r.left-P.left,top:r.top-P.top,width:r.width,height:r.height}:{left:P.width/2-33,top:P.height/2-33,width:66,height:66};
       const sp=Math.max(.45,Math.min(1.6,(100/Math.max(30,+l.spd||100))));
       const rad=Math.max(8,Math.min(48,+l.matR||24)),sc=Math.max(0,Math.min(70,l.scrim==null?25:+l.scrim))/100;
       const springP=Math.max(0,Math.min(100,+l.spring||0))/100;
       const scrim=document.createElement('div');scrim.id='lnLaunchScrim';
       scrim.style.cssText='position:absolute;inset:0;z-index:58;background:#000;opacity:0;pointer-events:none;';
       const ov=document.createElement('div');ov.id='lnLaunch';ov.style.pointerEvents='none';
-      const D=Math.round((style===4?280:260)*sp);
+      const D=Math.round((style===4?320:290)*sp);
       let anims=[];
       if(style===2){
         ov.style.cssText='position:absolute;inset:0;z-index:59;background:#000;border-radius:'+rad+'px 0 0;overflow:hidden;';
@@ -6993,8 +6998,8 @@ try{ln();renderWidgets();applyLn();window.__ln=ln;window.__lnAnim=()=>{const l=l
         }
       }
       if(iconEl&&iconEl.animate){try{iconEl.animate([{transform:'scale(1)'},{transform:'scale(1.14)'},{transform:'scale(1)'}],{duration:D*.7,easing:'ease-out'})}catch(e){}}
-      let fired=false;const go=()=>{if(fired)return;fired=true;try{cb()}catch(e){};setTimeout(()=>{try{ov.remove();scrim.remove()}catch(e){}},380*sp)};
-      setTimeout(go,Math.round(D*.82));
+      let fired=false;const go=()=>{if(fired)return;fired=true;try{cb()}catch(e){};setTimeout(()=>{try{ov.remove();scrim.remove()}catch(e){}},420*sp)};
+      setTimeout(go,Math.round(D*.86));
       try{anims[0].finished.then(go).catch(()=>{})}catch(e){}
     }catch(e){cb()}
   };
