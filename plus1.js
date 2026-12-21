@@ -20,7 +20,8 @@ const syncStBar=()=>{
     const id=a.dataset.a,sd=ph.classList.contains('s-dark'),el=ph.classList.contains('ecl-l'),ed=ph.classList.contains('ecl-d');
     if(id==='set')light=true;
     else if(id==='store')light=!sd&&!ed;
-    else if(id==='calc'||id==='timer'||id==='ame')light=false;
+    else if(id==='calc'||id==='timer')light=false;
+    else if(id==='ame')light=!(sd||ed);
     else light=!ed&&(el||!sd);
     if(el&&id!=='calc'&&id!=='timer'&&id!=='ame'&&id!=='store')light=true;
     if(sd&&id==='store')light=false;

@@ -1452,6 +1452,7 @@ function showLnMenu(kind,wid){
   else items.push({ic:MIC.done,c:'#30d158',t:'Готово',s:'Выйти из редактирования',fn:()=>{closeLnMenu();try{setEdit(false)}catch(e){}}});
   if(!editing)items.push({ic:MIC.wall,c:'#bf5af2',t:'Обои',s:'Сменить фон рабочего стола',fn:()=>openLnPage('Обои')});
   if(!editing)items.push({ic:MIC.rec,c:'#5e5ce6',t:'Недавние приложения',s:'Открытые приложения и TrollStore',fn:()=>{try{window.__recents&&window.__recents()}catch(e){}}});
+  if(!editing&&S.t&&S.t.gravitation)items.push({ic:MIC.refresh,c:'#ff9f0a',t:'Встряхнуть значки',s:'Gravitation: отцепить или вернуть значки',fn:()=>{try{window.__gvShake&&window.__gvShake()}catch(e){}}});
   items.push({ic:MIC.gear,c:'#8e8e93',t:'Настройки лаунчера',s:'Анимации, сетка, док и виджеты',fn:()=>openLnPage('Лаунчер')});
   body.innerHTML='';
   items.forEach(it=>{
@@ -1473,6 +1474,7 @@ if(setBtn)setBtn.onclick=e=>{e.stopPropagation();openLnPage('Лаунчер')};
 
 const isHomeIdle=()=>{
   try{
+    if(window.__gvUnhinged&&window.__gvUnhinged())return false;
     if(!q('#lock').classList.contains('off'))return false;
     if(q('#app').classList.contains('on'))return false;
     if(q('#cc').classList.contains('on'))return false;
@@ -1494,7 +1496,6 @@ hmEl.addEventListener('pointerdown',e=>{
   if(t.closest('.ic,#dock,#mnu,#sws,#nts,#lnMenu,#lnWg,#spot,#fd,#cc,.wide,.wstack,#st,#lnEditBar'))return;
   const iw=t.closest('.iw[data-w]');
   if(!iw&&!(t.closest('.page')||t.closest('#wg')||t===hmEl))return;
-  if(!iw&&S.t&&S.t.grav)return;
   if(!iw&&phEl.classList.contains('edit'))return;
   clearLp();
   const x=e.clientX,y=e.clientY;
@@ -1577,7 +1578,7 @@ function renderLn(){
   h+=slRow('matR','Скругление окна (Material)',8,48,2,' пкс',l.matR);
   h+=slRow('scrim','Затемнение фона (Material)',0,70,5,'%',l.scrim);
   h+='<div class="ln-hint">Стиль «Material» раскрывает приложение из значка, как в Material Launcher: окно растёт из места значка с закруглёнными углами. Настройки действуют на все приложения лаунчера и на запуск приложений Android.</div>';
-  h+=swRow('wave','Появление значков','Значки всплывают при возврате на стол',l.wave!==false);
+  h+=swRow('wave','Подпрыгивание значков','Значки подпрыгивают после разблокировки и при возврате на стол',l.wave!==false);
   h+=swRow('press','Отклик на нажатие','Значок сжимается при касании',l.press!==false);
   h+=slRow('parallax','Параллакс обоев',0,100,5,'%',l.parallax);
   h+=swRow('notif','Анимация уведомлений','Баннеры плавно выезжают сверху',l.notif!==false);
@@ -1852,4 +1853,380 @@ try{ln();renderWidgets();applyLn();window.__ln=ln;window.__lnAnim=()=>{const l=l
   }
   const prev=apply;apply=()=>{prev();applyNewTw()};
   try{applyNewTw()}catch(e){}
+})();
+
+/* ================= Dock: MoreDock + EarlyDock, подпрыгивание значков, Gravitation ================= */
+(function(){
+'use strict';
+const q=s=>document.querySelector(s);
+const ph=q('#ph'),lock=q('#lock'),app=q('#app'),pages=q('#pages'),dock=q('#dock'),grid=q('#grid');
+if(!ph||!lock||!app||!pages||!dock)return;
+
+/* ---------- новые твики Sileo: EarlyDock и MoreDock ---------- */
+[['earlydock','EarlyDock','Док появляется раньше значков: при закрытии приложения и возврате на рабочий стол док уже на месте','Рабочий стол','#7dd3fc','#0369a1','<rect x="6" y="26" width="36" height="14" rx="6"/><rect class="f" x="11" y="30" width="7" height="6" rx="2"/><rect x="20" y="30" width="7" height="6" rx="2"/><rect x="29" y="30" width="7" height="6" rx="2"/><path d="M24 6v13M18 12l6-6 6 6"/>'],
+ ['moredock','MoreDock','Больше значков в доке: до 8 приложений, добавление и удаление через долгое нажатие на значок','Рабочий стол','#fda4af','#9f1239','<rect x="5" y="27" width="38" height="14" rx="6"/><rect class="f" x="9" y="31" width="6" height="6" rx="2"/><rect x="17" y="31" width="6" height="6" rx="2"/><rect x="25" y="31" width="6" height="6" rx="2"/><rect x="33" y="31" width="6" height="6" rx="2"/><path d="M12 20V8M24 22V6M36 20V8"/>']].forEach(([k,n,d,cat,c1,c2,gly])=>{
+  if(!TW.some(t=>t[0]===k))TW.push([k,n,d]);
+  CAT[k]=cat;AVC[k]=[c1,c2];if(!GL[k])GL[k]=gly;
+  if(window.__PM&&!window.__PM[k]){
+    const AU=['Havoc Team','Sileo Team','Сообщество Sileo'],h=k.split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+    window.__PM[k]={id:'com.sandbox.'+k,ver:'1.'+(1+h%8)+'.'+(h%7),author:AU[h%3],repo:'Havoc',size:14+h%96,long:d+'. Твик для iOS 18 (arm64e). Меняет интерфейс в этой имитации и никак не затрагивает настоящий iPhone.'};
+  }
+});
+TS.earlydock=[Rg('d','Задержка значков',0,240,20,100,' мс')];
+TS.moredock=[Rg('n','Слотов в доке',5,8,1,6),Bn('Сбросить док','Вернуть стандартные 4 значка',()=>{S.wdock=null;S.adock=null;save();icons();try{note('MoreDock','Док сброшен')}catch(e){}})];
+
+/* ---------- MoreDock: логика дока ---------- */
+const DEF_DOCK=['notes','calc','store','set'];
+window.__dockMax=()=>{try{if(S.t&&S.t.moredock){const n=+cf('moredock','n');return Math.max(5,Math.min(8,isNaN(n)?6:n))}}catch(e){}return 4};
+window.__dockIds=()=>{
+  const max=window.__dockMax();
+  const all=[...Object.keys(APPS).map(id=>id),...(S.apps||[]).map(n=>'app:'+n)];
+  let d=Array.isArray(S.wdock)?S.wdock.slice():DEF_DOCK.slice();
+  d=d.filter((k,i,a)=>all.includes(k)&&a.indexOf(k)===i).slice(0,max);
+  return d;
+};
+window.__dockMenuItems=b=>{
+  try{
+    const inD=!!b.closest('#dock');
+    if(window.__andMode){
+      const pkg=b.dataset&&b.dataset.p;if(!pkg)return [];
+      if(!S.t||!S.t.moredock)return [['MoreDock','Включите твик MoreDock в Sileo, чтобы менять док',()=>{try{note('MoreDock','Твик MoreDock выключен')}catch(e){}}]];
+      const max=window.__dockMax(),cur=()=>Array.isArray(S.adock)?S.adock.slice():[...dock.querySelectorAll('.ic')].map(x=>x.dataset.p).filter(Boolean);
+      if(inD)return [['Убрать из дока',()=>{const a=cur().filter(p=>p!==pkg);S.adock=a.length?a.slice(0,max):null;save();icons();try{note('MoreDock','Значок убран из дока')}catch(e){}}]];
+      if(cur().length>=max)return [['Док заполнен',()=>{try{note('MoreDock','В доке уже '+max+' значков — увеличьте число слотов в настройках твика')}catch(e){}}]];
+      return [['Добавить в док',()=>{const a=cur();if(a.indexOf(pkg)<0)a.push(pkg);S.adock=a.slice(0,max);save();icons();try{note('MoreDock','Значок добавлен в док')}catch(e){}}]];
+    }
+    const k=b.dataset&&b.dataset.k;if(!k)return [];
+    if(!S.t||!S.t.moredock)return [['MoreDock','Включите твик MoreDock в Sileo, чтобы менять док',()=>{try{note('MoreDock','Твик MoreDock выключен')}catch(e){}}]];
+    const max=window.__dockMax();
+    if(inD)return [['Убрать из дока',()=>{const a=window.__dockIds().filter(x=>x!==k);S.wdock=a.length?a.slice(0,max):null;save();icons();try{note('MoreDock','Значок убран из дока')}catch(e){}}]];
+    if(window.__dockIds().length>=max)return [['Док заполнен',()=>{try{note('MoreDock','В доке уже '+max+' значков — увеличьте число слотов в настройках твика')}catch(e){}}]];
+    return [['Добавить в док',()=>{const a=window.__dockIds();if(a.indexOf(k)<0)a.push(k);S.wdock=a.slice(0,max);save();icons();try{note('MoreDock','Значок добавлен в док')}catch(e){}}]];
+  }catch(e){return []}
+};
+let lastDn='',lastDsz='';
+const syncDock=()=>{
+  try{
+    const W=ph.clientWidth||390,max=window.__dockMax(),on=!!(S.t&&S.t.moredock);
+    const dn=String(on?max:4);
+    const sz=Math.max(36,Math.min(66,Math.floor((W-40)/(+dn))-5))+'px';
+    if(dn!==lastDn){lastDn=dn;ph.style.setProperty('--dn',dn)}
+    if(sz!==lastDsz){lastDsz=sz;ph.style.setProperty('--dicsz',sz)}
+  }catch(e){}
+};
+
+/* ---------- подпрыгивание значков (bounce) ---------- */
+window.__iconBounce=()=>{
+  try{
+    if(!S.ln||S.ln.wave===false)return;
+    if(window.__gvUnhinged&&window.__gvUnhinged())return;
+    const sp=window.__lnSpd?window.__lnSpd():1;if(sp<=0.01)return;
+    if(!lock.classList.contains('off'))return;
+    if(app.classList.contains('on'))return;
+    if(!pages||!pages.children.length)return;
+    const pg=pages.children[Math.max(0,Math.min(pages.children.length-1,Math.round(pages.scrollLeft/Math.max(1,pages.clientWidth))))];
+    const gr=pg?pg.querySelector('#grid,.xg'):null;
+    const cols=(()=>{if(!gr)return 4;const cs=getComputedStyle(gr).gridTemplateColumns;const n=(cs||'').trim().split(/\s+/).filter(x=>x&&x!=='none'&&x!=='0px').length;return n>=2?n:4})();
+    document.querySelectorAll('#pages .ic,#dock .ic').forEach(b=>{try{(b.getAnimations?b.getAnimations():[]).forEach(a=>{if(a.id==='icb')a.cancel()})}catch(e){}});
+    const kf=[{transform:'translateY(30px) scale(.3)',opacity:0,offset:0},{transform:'translateY(-10px) scale(1.1)',opacity:1,offset:.32},{transform:'translateY(5px) scale(.95)',opacity:1,offset:.52},{transform:'translateY(-3px) scale(1.04)',opacity:1,offset:.7},{transform:'translateY(1px) scale(.99)',opacity:1,offset:.86},{transform:'none',opacity:1,offset:1}];
+    const base=830*sp,list=pg?[...pg.querySelectorAll('.ic')]:[];
+    list.forEach((b,i)=>{const r=Math.floor(i/cols),c=i%cols;try{b.animate(kf,{duration:base,delay:(r*29+c*14)*sp,easing:'linear',fill:'backwards',id:'icb'})}catch(e){}});
+    const rows=Math.ceil(list.length/cols);
+    [...dock.querySelectorAll('.ic')].forEach((b,c)=>{try{b.animate(kf,{duration:base,delay:(rows*29+16+c*15)*sp,easing:'linear',fill:'backwards',id:'icb'})}catch(e){}});
+  }catch(e){}
+};
+
+/* ---------- EarlyDock ---------- */
+const edProps=['display','gridTemplateColumns','justifyContent','alignItems','justifyItems','paddingTop','paddingRight','paddingBottom','paddingLeft','borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius','background','backgroundColor','backgroundImage','boxShadow','columnGap','rowGap','boxSizing','backdropFilter','webkitBackdropFilter'];
+const copyDock=(src,dst)=>{
+  const cs=getComputedStyle(src);edProps.forEach(p=>{try{if(cs[p]!=null&&cs[p]!=='')dst.style[p]=cs[p]}catch(e){}});
+  dst.style.position='absolute';dst.style.pointerEvents='none';dst.style.zIndex='5';dst.style.margin='0';dst.style.transform='none';
+  [...src.children].forEach((c,i)=>{const t=dst.children[i];if(!t)return;const ci=c.querySelector('i'),ti=t.querySelector('i'),cl=c.querySelector('.icl'),tl=t.querySelector('.icl'),cc=getComputedStyle(c);
+    if(ti&&ci){const s=getComputedStyle(ci);['width','height','borderTopLeftRadius','borderTopRightRadius','borderBottomLeftRadius','borderBottomRightRadius','background','backgroundImage','backgroundSize','backgroundPosition','backgroundColor','color','display','placeItems','alignItems','justifyContent','fontSize','fontWeight','boxShadow','border','transform','overflow'].forEach(p=>{try{if(s[p]!=null&&s[p]!=='')ti.style[p]=s[p]}catch(e){}});ti.style.margin='0';
+      ti.querySelectorAll('svg').forEach(sv=>{sv.style.width='100%';sv.style.height='100%'});
+      ti.querySelectorAll('img').forEach(im=>{im.style.width='100%';im.style.height='100%';im.style.objectFit='cover';im.style.borderRadius='inherit';im.style.display='block'});
+      ti.querySelectorAll('span.bd').forEach(bd=>{bd.style.display='none'});
+    }
+    if(tl)tl.style.display='none';
+    t.style.margin='0';t.style.maxWidth='none';t.style.pointerEvents='none';t.style.fontSize=cc.fontSize;t.style.display='flex';t.style.flexDirection='column';t.style.alignItems='center';t.style.justifyContent='center';t.style.transform='none';
+  });
+};
+let edTimer=null;
+const earlyDockWeb=()=>{
+  try{
+    if(!S.t||!S.t.earlydock)return;
+    if(!lock.classList.contains('off'))return;
+    if(!dock.children.length)return;
+    const P=ph.getBoundingClientRect(),r=dock.getBoundingClientRect();if(!r.width||!r.height)return;
+    const old=q('#edDock');if(old)old.remove();clearTimeout(edTimer);
+    const c=dock.cloneNode(true);c.id='edDock';copyDock(dock,c);
+    c.style.left=(r.left-P.left)+'px';c.style.top=(r.top-P.top)+'px';c.style.width=r.width+'px';c.style.height=r.height+'px';c.style.visibility='visible';c.style.opacity='1';
+    ph.append(c);dock.style.visibility='hidden';
+    const sp=window.__lnSpd?window.__lnSpd():1,D=Math.max(140,420*sp);
+    const kf=[{transform:'translateY(46px) scale(.72)',opacity:0,offset:0},{transform:'translateY(-6px) scale(1.06)',opacity:1,offset:.45},{transform:'translateY(2px) scale(.99)',opacity:1,offset:.7},{transform:'none',opacity:1,offset:1}];
+    try{c.animate(kf,{duration:D,easing:'cubic-bezier(.2,.9,.25,1)',fill:'both'})}catch(e){}
+    edTimer=setTimeout(()=>{try{c.remove()}catch(e){};try{dock.style.visibility=''}catch(e){};edTimer=null},Math.max(200,400*sp));
+  }catch(e){try{dock.style.visibility='';const o=q('#edDock');if(o)o.remove()}catch(_){}}
+};
+
+/* ---------- Gravitation (как оригинальный твик Kritanta) ---------- */
+const GV={unhinged:false,bodies:[],raf:0,last:0,acc:0,gx:0,gy:0,hasTilt:false,manual:false,fg:true,finger:null,scroll:0,listeners:0,lastShake:-1e9,prevAcc:null,W:0,H:0};
+const gvEnabled=()=>!!(S.t&&S.t.gravitation);
+const gvFg=()=>{try{return cf('gravitation','fg')!==false}catch(e){return true}};
+const gvCanUnhinge=()=>{try{
+  if(!gvEnabled())return false;
+  if(!lock.classList.contains('off'))return false;
+  if(app.classList.contains('on'))return false;
+  if(ph.classList.contains('edit'))return false;
+  const sws=q('#sws');if(sws&&sws.style.display==='flex')return false;
+  const mnu=q('#mnu');if(mnu&&mnu.style.display==='block')return false;
+  return true;
+}catch(e){return false}};
+const gvCollect=()=>{
+  const P=ph.getBoundingClientRect(),W=P.width,H=P.height;
+  const pg=pages.children[Math.max(0,Math.min(pages.children.length-1,Math.round(pages.scrollLeft/Math.max(1,pages.clientWidth))))];
+  const els=[...(pg?pg.querySelectorAll('.ic'):[]),...dock.querySelectorAll('.ic')],out=[];
+  els.forEach((b,idx)=>{
+    const i=b.querySelector('i');if(!i)return;
+    const br=b.getBoundingClientRect(),ir=i.getBoundingClientRect();if(!br.width||!ir.width)return;
+    const cx=ir.left-P.left+ir.width/2,cy=ir.top-P.top+ir.height/2,size=Math.min(ir.width,ir.height);
+    out.push({b,i,x:cx,y:cy,dx:0,dy:0,vx:0,vy:0,ang:0,va:0,r:size*0.46,size,ox:ir.left-br.left+ir.width/2,oy:ir.top-br.top+ir.height/2,homeX:cx,homeY:cy,idx});
+  });
+  return {bodies:out,W,H};
+};
+const gvRender=()=>{
+  for(const o of GV.bodies){
+    o.dx=o.x-o.homeX;o.dy=o.y-o.homeY;
+    o.b.style.transform='translate3d('+o.dx.toFixed(2)+'px,'+o.dy.toFixed(2)+'px,0) rotate('+o.ang.toFixed(2)+'deg)';
+  }
+};
+const gvStep=(dt)=>{
+  const G=1000,W=GV.W,H=GV.H,top=26,bot=H-6,left=4,right=W-4;
+  const fg=GV.fg&&GV.finger?GV.finger:null;
+  let gx=GV.gx,gy=GV.gy;
+  if(!GV.hasTilt&&!GV.manual){const t=performance.now()/1000;gx=0.18*Math.sin(t*0.9)+0.12*Math.cos(t*1.7);gy=0.55+0.1*Math.sin(t*1.3)}
+  GV.acc+=dt;const h=1/120;let n=0;
+  while(GV.acc>=h&&n<8){
+    GV.acc-=h;n++;const s=h,B=GV.bodies;
+    for(const o of B){
+      o.vx+=gx*3*G*s;o.vy+=gy*3*G*s;
+      if(fg){
+        const ddx=fg.x-o.x,ddy=fg.y-o.y,r=Math.hypot(ddx,ddy);
+        if(r>1&&r<420){
+          const force=Math.max(0.5,Math.min(6,fg.force)),strength=50*force,minR=100,rr=Math.max(r,minR);
+          const a=strength*25*(minR/rr)*(minR/rr)*(r>minR?1:0.55);
+          o.vx+=ddx/r*a*s;o.vy+=ddy/r*a*s;
+          const fd=Math.exp(-1.6*s);o.vx*=fd;o.vy*=fd;
+        }
+      }
+      const damp=Math.exp(-0.35*s);o.vx*=damp;o.vy*=damp;
+      const sp=Math.hypot(o.vx,o.vy);if(sp>2600){o.vx*=2600/sp;o.vy*=2600/sp}
+      o.x+=o.vx*s;o.y+=o.vy*s;
+      const want=(o.vx/o.size)*72;o.va+=(want-o.va)*Math.min(1,6*s);o.ang+=o.va*s;
+    }
+    for(const o of B){
+      const r=o.r;
+      if(o.x<left+r){o.x=left+r;if(o.vx<0){o.vx=-o.vx*0.45;o.va*=0.8}}
+      if(o.x>right-r){o.x=right-r;if(o.vx>0){o.vx=-o.vx*0.45;o.va*=0.8}}
+      if(o.y<top+r){o.y=top+r;if(o.vy<0){o.vy=-o.vy*0.45;o.va*=0.8}}
+      if(o.y>bot-r){o.y=bot-r;if(o.vy>0){o.vy=-o.vy*0.45;o.va*=0.8}}
+    }
+    for(let a=0;a<B.length;a++)for(let c=a+1;c<B.length;c++){
+      const A=B[a],C=B[c];const dx=C.x-A.x,dy=C.y-A.y,d=Math.hypot(dx,dy),min=A.r+C.r;
+      if(d<min&&d>0.0001){
+        const nx=dx/d,ny=dy/d,pen=min-d;
+        A.x-=nx*pen*0.5;A.y-=ny*pen*0.5;C.x+=nx*pen*0.5;C.y+=ny*pen*0.5;
+        const rvx=C.vx-A.vx,rvy=C.vy-A.vy,vn=rvx*nx+rvy*ny;
+        if(vn<0){
+          const j=-(1+0.42)*vn/2;
+          A.vx-=nx*j;A.vy-=ny*j;C.vx+=nx*j;C.vy+=ny*j;
+          const tx=-ny,ty=nx,vt=rvx*tx+rvy*ty,jt=Math.max(-200,Math.min(200,vt*0.12));
+          A.vx+=tx*jt*0.3;A.vy+=ty*jt*0.3;C.vx-=tx*jt*0.3;C.vy-=ty*jt*0.3;
+          A.va+=vt*0.5;C.va-=vt*0.5;
+        }
+      }
+    }
+  }
+};
+const gvLoop=ts=>{
+  if(!GV.unhinged)return;
+  GV.raf=requestAnimationFrame(gvLoop);
+  if(!GV.last){GV.last=ts;return}
+  let dt=(ts-GV.last)/1000;GV.last=ts;if(dt<=0)return;if(dt>0.05)dt=0.05;
+  if(pages.scrollLeft!==GV.scroll)pages.scrollLeft=GV.scroll;
+  gvStep(dt);gvRender();
+};
+const gvUnhinge=()=>{
+  if(GV.unhinged||!gvCanUnhinge())return false;
+  const col=gvCollect();if(!col.bodies.length)return false;
+  GV.bodies=col.bodies;GV.W=col.W;GV.H=col.H;GV.unhinged=true;GV.scroll=pages.scrollLeft;GV.finger=null;GV.last=0;GV.acc=0;GV.fg=gvFg();
+  GV.bodies.forEach((o,k)=>{
+    try{o.b.getAnimations().forEach(a=>{if(a.id==='icb')a.cancel()})}catch(e){}
+    o.b.style.transition='none';o.b.style.translate='';
+    o.b.style.transformOrigin=o.ox.toFixed(1)+'px '+o.oy.toFixed(1)+'px';
+    o.b.style.willChange='transform';o.b.style.zIndex=String(30+((k*7)%20));
+    o.b.style.transform='translate3d(0px,0px,0) rotate(0deg)';
+  });
+  ph.classList.add('gv-on');
+  try{GV.bodies.forEach((o,k)=>{o.i.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:260,delay:k*8,easing:'ease-out'})})}catch(e){}
+  try{cancelAnimationFrame(GV.raf)}catch(e){}GV.raf=requestAnimationFrame(gvLoop);
+  return true;
+};
+const gvRehinge=instant=>{
+  try{ph.classList.remove('gv-on')}catch(e){}
+  if(!GV.unhinged)return;
+  GV.unhinged=false;try{cancelAnimationFrame(GV.raf)}catch(e){}GV.raf=0;
+  const sp=window.__lnSpd?window.__lnSpd():1;
+  const dur=instant?1:Math.max(520,1000*Math.min(1.4,Math.max(.55,sp)));
+  const B=GV.bodies;GV.bodies=[];GV.finger=null;
+  B.forEach((o,k)=>{
+    const from='translate3d('+o.dx.toFixed(2)+'px,'+o.dy.toFixed(2)+'px,0) rotate('+o.ang.toFixed(2)+'deg)',to='translate3d(0px,0px,0) rotate(0deg)';
+    let cleared=false;
+    const clear=()=>{if(cleared)return;cleared=true;try{o.b.style.transform='';o.b.style.transformOrigin='';o.b.style.willChange='';o.b.style.zIndex='';o.b.style.transition='';o.b.style.translate=''}catch(e){}};
+    if(instant){clear();return}
+    try{
+      const a=o.b.animate([{transform:from},{transform:to}],{duration:dur,delay:k*10,easing:'cubic-bezier(.22,1.22,.36,1)',fill:'forwards'});
+      a.onfinish=()=>{try{a.cancel()}catch(e){};clear()};
+      a.oncancel=()=>{clear()};
+      setTimeout(()=>{if(!cleared){try{a.cancel()}catch(e){};clear()}},dur+k*10+160);
+    }catch(e){clear()}
+  });
+};
+const gvToggle=()=>{
+  if(!gvEnabled()){try{note('Gravitation','Включите твик в Sileo')}catch(e){};return false}
+  if(GV.unhinged){gvRehinge();return false}
+  if(!gvCanUnhinge())return false;
+  const ok=gvUnhinge();
+  if(ok){try{navigator.vibrate?.(18)}catch(e){};try{note('Gravitation','Значки отцеплены — наклоняйте телефон')}catch(e){}}
+  return ok;
+};
+window.__gvShake=()=>{try{return gvToggle()}catch(e){return false}};
+window.__gvUnhinged=()=>GV.unhinged;
+window.__gvRehinge=gvRehinge;
+window.__gvTilt=(beta,gamma)=>{const b=(+beta||0)*Math.PI/180,g=(+gamma||0)*Math.PI/180;GV.gx=Math.sin(g);GV.gy=Math.sin(b)*Math.cos(g);GV.hasTilt=true;GV.manual=true};
+window.__gvFinger=(x,y,force)=>{GV.finger=(x==null)?null:{x:+x,y:+y,force:force==null?2:+force}};
+window.__gvState=()=>({on:gvEnabled(),unhinged:GV.unhinged,n:GV.bodies.length,gx:GV.gx,gy:GV.gy,fg:GV.fg,hasTilt:GV.hasTilt,finger:!!GV.finger,bodies:GV.bodies.map(o=>({x:+o.x.toFixed(1),y:+o.y.toFixed(1),vx:+o.vx.toFixed(1),vy:+o.vy.toFixed(1),ang:+o.ang.toFixed(1)}))});
+window.__gvStepFor=ms=>{try{if(!GV.unhinged)return;const n=Math.max(1,Math.min(1200,Math.round((+ms||0)/1000*120)));for(let i=0;i<n;i++)gvStep(1/120);gvRender()}catch(e){}};
+const gvOrient=e=>{
+  if(!gvEnabled())return;
+  if(e.beta==null&&e.gamma==null)return;
+  const b=(+e.beta||0)*Math.PI/180,g=(+e.gamma||0)*Math.PI/180;
+  GV.gx=Math.sin(g);GV.gy=Math.sin(b)*Math.cos(g);GV.hasTilt=true;
+};
+const gvMotion=e=>{
+  if(!gvEnabled())return;
+  const now=performance.now();let mag=0,delta=0;
+  const a=e.acceleration;
+  if(a&&(a.x!=null||a.y!=null||a.z!=null))mag=Math.hypot(a.x||0,a.y||0,a.z||0);
+  const g=e.accelerationIncludingGravity;
+  if(g&&(g.x!=null||g.y!=null||g.z!=null)){
+    if(GV.prevAcc)delta=Math.hypot((g.x||0)-GV.prevAcc.x,(g.y||0)-GV.prevAcc.y,(g.z||0)-GV.prevAcc.z);
+    GV.prevAcc={x:g.x||0,y:g.y||0,z:g.z||0};
+  }
+  if(now-GV.lastShake<1200)return;
+  if(mag>13||delta>24){GV.lastShake=now;if(GV.unhinged||gvCanUnhinge())gvToggle()}
+};
+const gvPos=e=>{const P=ph.getBoundingClientRect();return{x:e.clientX-P.left,y:e.clientY-P.top}};
+const gvDown=e=>{
+  if(!GV.unhinged||!gvFg()||GV.finger)return;
+  const p=gvPos(e);let force=2;
+  if(e.pointerType==='mouse')force=1.2;else if(e.pressure>0&&Math.abs(e.pressure-0.5)>0.01)force=Math.max(1,Math.min(6,e.pressure*3));
+  GV.finger={x:p.x,y:p.y,force,id:e.pointerId};
+};
+const gvMove=e=>{
+  if(!GV.unhinged||!GV.finger)return;
+  if(e.pointerId===GV.finger.id){const p=gvPos(e);GV.finger.x=p.x;GV.finger.y=p.y;if(e.pointerType!=='mouse'&&e.pressure>0&&Math.abs(e.pressure-0.5)>0.01)GV.finger.force=Math.max(1,Math.min(6,e.pressure*3))}
+};
+const gvUp=e=>{if(GV.finger&&(e.pointerId==null||e.pointerId===GV.finger.id))GV.finger=null};
+const gvPrevent=e=>{if(GV.unhinged){try{e.preventDefault()}catch(_){}}};
+const gvBlockClick=e=>{if(GV.unhinged){e.stopPropagation();e.preventDefault()}};
+const gvAttach=()=>{
+  if(GV.listeners)return;GV.listeners=1;
+  window.addEventListener('deviceorientation',gvOrient,true);
+  window.addEventListener('devicemotion',gvMotion,true);
+  ph.addEventListener('pointerdown',gvDown,true);
+  window.addEventListener('pointermove',gvMove,true);
+  window.addEventListener('pointerup',gvUp,true);
+  window.addEventListener('pointercancel',gvUp,true);
+  window.addEventListener('touchmove',gvPrevent,{capture:true,passive:false});
+  ph.addEventListener('click',gvBlockClick,true);
+  ph.addEventListener('contextmenu',gvBlockClick,true);
+};
+const gvDetach=()=>{
+  if(!GV.listeners)return;GV.listeners=0;
+  window.removeEventListener('deviceorientation',gvOrient,true);
+  window.removeEventListener('devicemotion',gvMotion,true);
+  ph.removeEventListener('pointerdown',gvDown,true);
+  window.removeEventListener('pointermove',gvMove,true);
+  window.removeEventListener('pointerup',gvUp,true);
+  window.removeEventListener('pointercancel',gvUp,true);
+  window.removeEventListener('touchmove',gvPrevent,{capture:true,passive:false});
+  ph.removeEventListener('click',gvBlockClick,true);
+  ph.removeEventListener('contextmenu',gvBlockClick,true);
+};
+window.__gvAsk=()=>{
+  try{
+    const req=[];
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function')req.push(DeviceOrientationEvent.requestPermission().catch(()=>'denied'));
+    if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')req.push(DeviceMotionEvent.requestPermission().catch(()=>'denied'));
+    if(req.length)Promise.all(req).then(()=>{try{window.__gvRefresh&&window.__gvRefresh()}catch(e){}}).catch(()=>{});
+  }catch(e){}
+};
+window.__gvRefresh=()=>{
+  try{
+    const en=gvEnabled();
+    if(en){gvAttach();GV.fg=gvFg()}
+    else{if(GV.unhinged)gvRehinge(true);gvDetach();try{ph.classList.remove('gv-on')}catch(e){}GV.finger=null}
+  }catch(e){}
+};
+const gvPill=document.createElement('div');gvPill.id='gvPill';gvPill.innerHTML='<b>GRAVITATION</b> · встряхните устройство, чтобы вернуть значки';ph.append(gvPill);
+try{new MutationObserver(()=>{if(!lock.classList.contains('off')&&GV.unhinged)gvRehinge(true)}).observe(lock,{attributes:true,attributeFilter:['class']})}catch(e){}
+
+/* ---------- Gravitation: подсказка в карточке твика ---------- */
+const tvG=tview;tview=(k,box,full)=>{
+  tvG(k,box,full);
+  if(k!=='gravitation'||!box)return;
+  try{
+    const h=document.createElement('div');h.className='gv-head';h.innerHTML='GRAVITATION'.split('').map((c,i)=>'<span style="--i:'+i+'">'+c+'</span>').join('');
+    box.insertBefore(h,box.firstChild);
+    const p=box.querySelector('p.td');
+    if(p){const w=document.createElement('div');w.className='gv-notes';w.innerHTML='<p class="gv-warn"><b>Finger Gravity will disable page scrolling while icons are unhinged.</b><small>Finger Gravity отключит прокрутку страниц, пока значки отцеплены.</small></p><p class="gv-hint"><b>SHAKE YOUR DEVICE TO UNHINGE YOUR ICONS!</b><small>Встряхните устройство, чтобы отцепить значки. На компьютере или без датчика используйте кнопку «Встряхнуть значки» в меню рабочего стола (долгое нажатие) или в настройках ниже.</small></p>';p.after(w)}
+  }catch(e){}
+};
+
+/* ---------- обёртки: icons/apply/home/open_ и возврат на стол Android ---------- */
+const dockSig=()=>(S.t&&S.t.moredock?1:0)+'|'+(window.__dockMax?window.__dockMax():4)+'|'+(Array.isArray(S.adock)?S.adock.join(','):'');
+let lastDockSig='';
+const icWrap=icons;icons=()=>{
+  try{if(GV.unhinged)gvRehinge(true)}catch(e){}
+  icWrap();try{syncDock()}catch(e){}
+};
+const apWrap=apply;apply=()=>{
+  apWrap();try{syncDock()}catch(e){}
+  try{window.__gvRefresh&&window.__gvRefresh()}catch(e){}
+  try{const sg=dockSig();if(sg!==lastDockSig){lastDockSig=sg;if(window.__andMode){window.__andBuild&&window.__andBuild()}else{icons()}}}catch(e){}
+};
+const homeG=home;home=()=>{
+  const was=app.classList.contains('on');homeG();
+  if(GV.unhinged)gvRehinge();
+  if(was)setTimeout(earlyDockWeb,0);
+};
+const openG=open_;open_=(id,name)=>{if(GV.unhinged)gvRehinge(true);openG(id,name)};
+const orhG=window.__onReturnHome;
+window.__onReturnHome=()=>{
+  try{
+    const l=window.__lnAnim?window.__lnAnim():{};
+    if(S.t&&S.t.earlydock&&l.anim!==false&&dock&&dock.children.length){
+      const sp=window.__lnSpd?window.__lnSpd():1,D=Math.max(120,360*sp);
+      try{dock.querySelectorAll('.ic').forEach((b,i)=>{const ic=b.querySelector('i');if(ic&&ic.animate)ic.animate([{transform:'translateY(26px) scale(.6)',opacity:0},{transform:'translateY(-5px) scale(1.06)',opacity:1,offset:.5},{transform:'translateY(2px) scale(.98)',opacity:1,offset:.75},{transform:'none',opacity:1}],{duration:D,delay:i*24*sp,easing:'cubic-bezier(.2,.9,.25,1)',fill:'backwards'})})}catch(e){}
+      const delay=Math.max(0,Math.min(240,+cf('earlydock','d')||0));
+      if(delay>0){setTimeout(()=>{try{typeof orhG==='function'&&orhG()}catch(e){};setTimeout(()=>{try{window.__iconBounce&&window.__iconBounce()}catch(e){}},140)},delay);return}
+    }
+  }catch(e){}
+  try{typeof orhG==='function'&&orhG()}catch(e){}
+  setTimeout(()=>{try{window.__iconBounce&&window.__iconBounce()}catch(e){}},140);
+};
+window.addEventListener('resize',()=>{try{syncDock()}catch(e){}});
+/* начальная синхронизация */
+try{lastDockSig=dockSig();syncDock();icons();window.__gvRefresh&&window.__gvRefresh()}catch(e){}
 })();

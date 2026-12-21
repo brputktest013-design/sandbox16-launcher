@@ -162,9 +162,7 @@ const JB_METHODS=[
   ]}
 ];
 
-let tab='home',view=null,job=0,ipaBusy={};
-const activeId=()=>S.jb?(S.jbn||'amethyst'):null;
-const byId=id=>JB_METHODS.find(m=>m.id===id)||JB_METHODS[0];
+let tab='apps',view=null,job=0,ipaBusy={},tsQ='';
 const FW=[
  {k:'18.0',v:'iOS 18.0',b:'22A3354',native:true,d:'Нативная версия iPhone 14 Pro · джейлбрейки для iOS 18'},
  {k:'16.0',v:'iOS 16.0',b:'20A362',d:'Аметист, Dopamine, Serotonin, Bootstrap'},
@@ -181,54 +179,6 @@ const compat=m=>(m.fw||[NATIVE_K]).includes(curFW().k);
 const rbMethods=k=>JB_METHODS.filter(m=>(m.fw||[]).includes(k));
 const isImit=m=>m.id==='palera1n'||m.id==='checkra1n';
 function toast(msg){if(typeof note==='function')note('TrollStore',msg)}
-function pillHTML(cls){
-  if(S.safe)return `<span class="${cls} safe">● Безопасный режим</span>`;
-  if(S.jb){const m=byId(activeId());return `<span class="${cls} on">● Активен · ${m.name}</span>`}
-  return `<span class="${cls} off">● Джейлбрейк не установлен</span>`;
-}
-function headHTML(){
-  const st=S.safe?'safe">Безопасный<br>режим':S.jb?'on">Джейлбрейк<br>активен':'off">Не<br>установлен';
-  return `<div class="ts-head"><div class="ts-logo">${TS_SVG}</div><div><h2>TrollStore</h2><small>Версия 2.0.15 · CoreTrust</small></div><div class="ts-state ${st}</div></div>`+
-    `<div class="ts-tabs">${TABS.map(([id,n,ico])=>`<button class="ts-tab${tab===id?' on':''}" data-tab="${id}">${ico}<span>${n}</span></button>`).join('')}</div>`;
-}
-function icoBox(m,cls){return `<span class="ts-ico ${cls||''}">${m.ico}</span>`}
-function exploitDot(e){return `<span class="ts-exp-ico">${I.bug}</span>`}
-
-function viewHome(){
-  const act=activeId(),cur=curFW(),rbOn=rolled();
-  const rbCard=`<button class="ts-item" data-tab2="rb" style="margin-bottom:12px"><span class="ts-ico" style="background:linear-gradient(145deg,#f59e0b,#ef4444)">${I.rb.replace('<svg','<svg style="fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"')}</span><span class="ts-item-main"><b>Откат iOS<em>${rbOn?'активен':'новое'}</em></b><p>${rbOn?'Сейчас установлена '+cur.v+' · доступны Fugu15, unc0ver, Taurine и другие':'Откатитесь на iOS 16.0, 15.4.1 или 14.8 — откроются Аметист, Dopamine, Fugu15, unc0ver и Taurine'}</p></span><i>›</i></button>`;
-  const jbCards=JB_METHODS.map(m=>{
-    const on=act===m.id,ok=compat(m);
-    return `<button class="ts-item${ok?'':' lock'}" data-method="${m.id}">${icoBox(m)}<span class="ts-item-main"><b>${m.name}<em>v${m.ver}</em></b><p>${m.kind} · ${m.support}</p><span class="ts-meta">${m.devices}</span></span>${on?'<span class="ts-badge">Активен</span>':ok?'<i>›</i>':'<span class="ts-lockbadge">'+I.lock+'Откат</span>'}</button>`;
-  }).join('');
-  const exCards=EXPLOITS.slice(0,3).map(e=>`<div class="ts-exp ${e.c}"><div class="ts-exp-top"><span class="ts-exp-ico">${I.bug}</span><div><b>${e.n}</b><small>${e.t}</small></div><span class="ts-exp-tag">${e.tag}</span></div></div>`).join('');
-  return `<div class="ts-hero"><div class="ts-logo">${TS_SVG}</div><h2>TrollStore</h2><p>Установщик IPA с постоянной подписью и хаб джейлбрейков для iOS 18 и iOS 16. Выберите способ, запустите эксплойт и получите Sileo.</p><div class="ts-pills">${pillHTML('ts-pill')}<span class="ts-pill">iPhone 14 Pro · ${cur.v}${rbOn?' · откат':''}</span></div></div>`+
-    `<div class="ts-stats"><div class="ts-stat"><b>${JB_METHODS.length}</b><small>джейлбрейка</small></div><div class="ts-stat"><b>${EXPLOITS.length}</b><small>эксплойтов</small></div><div class="ts-stat"><b>${S.apps?S.apps.length:0}</b><small>IPA установлено</small></div></div>`+
-    rbCard+`<div class="ts-h">Джейлбрейки</div><div class="ts-list">${jbCards}</div>`+
-    `<div class="ts-h">Эксплойты</div><div class="ts-list">${exCards}</div>`+
-    `<button class="ts-item" data-tab2="exp" style="margin-top:10px"><span class="ts-ico" style="background:linear-gradient(145deg,#f97316,#ef4444)">${I.bug.replace('<svg','<svg style="fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"')}</span><span class="ts-item-main"><b>Все эксплойты</b><p>kfd, CoreTrust, MacDirtyCow, checkm8 и другие — с описанием и поддержкой версий</p></span><i>›</i></button>`+
-    `<button class="ts-item" data-tab2="ipa" style="margin-top:10px"><span class="ts-ico" style="background:linear-gradient(145deg,#0ea5e9,#6366f1)">${I.box.replace('<svg','<svg style="fill:none;stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round"')}</span><span class="ts-item-main"><b>Установка IPA</b><p>Filza, NewTerm, iCleaner Pro и другие приложения в один тап</p></span><i>›</i></button>`+
-    `<div class="ts-foot"><b>Имитация</b>TrollStore, Sileo и джейлбрейки работают только внутри этого лаунчера.<br>Реальный iPhone не изменяется.</div>`;
-}
-
-function viewJail(){
-  const act=activeId();
-  const cards=JB_METHODS.map(m=>{
-    const on=act===m.id,ok=compat(m);
-    const chips=m.exploits.map(x=>`<span class="ts-chip${x==='kfd'||x==='checkm8'?' k':''}">${x}</span>`).join('');
-    return `<button class="ts-item${ok?'':' lock'}" data-method="${m.id}" style="align-items:flex-start">${icoBox(m)}<span class="ts-item-main"><b>${m.name}<em>v${m.ver}</em></b><span class="ts-meta" style="margin-top:2px">${m.kind} · ${m.support}</span><p style="-webkit-line-clamp:3">${m.desc}</p><span class="ts-chips">${chips}</span></span>${on?'<span class="ts-badge">Активен</span>':ok?'<i>›</i>':'<span class="ts-lockbadge">'+I.lock+'Откат</span>'}</button>`;
-  }).join('');
-  return `<div class="ts-note">${JB_METHODS.length} способов получить джейлбрейк или бутстрап: для iOS 18 — Dopamine 3 и SparseBox, для iOS 16 — Аметист, Dopamine, Serotonin и Bootstrap, для старых версий — Fugu15, unc0ver, Taurine, а checkra1n и palera1n доступны в режиме имитации. Часть методов открывается после отката (вкладка «Откат»). Нажмите на карточку, чтобы открыть подробности.</div><div class="ts-list">${cards}</div>`+
-    `<div class="ts-warn">${I.shield}<span><b>Только имитация</b><small>Ни один из способов не выполняет реальный эксплойт и не меняет систему телефона. Всё происходит внутри браузера.</small></span></div>`;
-}
-
-function viewExp(){
-  const act=activeId();
-  const cards=EXPLOITS.map(e=>`<div class="ts-exp ${e.c}"><div class="ts-exp-top"><span class="ts-exp-ico">${I.bug}</span><div><b>${e.n}</b><small>${e.t}</small></div><span class="ts-exp-tag">${e.tag}</span></div><p>${e.d}</p></div>`).join('');
-  return `<div class="ts-note">Примеры реальных эксплойтов, на которых основаны джейлбрейки и TrollStore для iOS 12–18. Названия и версии настоящие — выполнение в приложении является имитацией.</div><div class="ts-list">${cards}</div>`+
-    `<div class="ts-foot"><b>Как это связано</b>Dopamine 3 и SparseBox используют DarkSword и Coruna на iOS 18, Аметист и Dopamine — kfd на iOS 16, Fugu15 — обход PPL, unc0ver и Taurine — Fugu14, palera1n и checkra1n — checkm8, а сам TrollStore держится на CoreTrust.</div>`;
-}
-
 const IPA_APPS=[
  {n:'Dopamine 3',bid:'com.opa334.dopamine3',d:'Джейлбрейк только для iOS 18.0–18.3.1 на базе цепочки DarkSword',img:IC.dopamine3,jb:'dopamine3'},
  {n:'SparseBox',bid:'com.sparsebox.app',d:'Инжектор твиков и Sileo только для iOS 18.0–18.5',img:IC.sparsebox,jb:'sparsebox'},
@@ -257,26 +207,225 @@ function ipaName(n){return n.slice(0,12)}
   Object.keys(info).forEach(n=>{if(auto(n))delete info[n]});
   S.seen.apps=2;save();
 })();
+/* ---------- новые твики/интерфейс TrollStore 2.0.15 (как оригинал) ---------- */
+const TI={
+ apps:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><path d="M17 13.4l4.2 7.1h-8.4z"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 8.3a3.7 3.7 0 1 0 0 7.4 3.7 3.7 0 0 0 0-7.4zm9.1 5.2v-3l-2.3-.5a7 7 0 0 0-.7-1.7l1.3-1.9-2.1-2.1-1.9 1.3c-.5-.3-1.1-.6-1.7-.7L13.6 3h-3l-.5 2.3c-.6.1-1.2.4-1.7.7L6.5 4.7 4.4 6.8l1.3 1.9c-.3.5-.6 1.1-.7 1.7L2.9 10.5v3l2.3.5c.1.6.4 1.2.7 1.7l-1.3 1.9 2.1 2.1 1.9-1.3c.5.3 1.1.6 1.7.7l.5 2.3h3l.5-2.3c.6-.1 1.2-.4 1.7-.7l1.9 1.3 2.1-2.1-1.3-1.9c.3-.5.6-1.1.7-1.7l2.3-.5z"/></svg>',
+ plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+ chevL:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+ doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M12 11v6M9 14h6"/></svg>',
+ link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.4 4.4L19 7.4"/></svg>'
+};
+const icoBox=(m,cls)=>`<span class="ts-ico ${cls||''}">${m.ico}</span>`;
+const grp=(rows,footer,header)=>`<div class="ts-grp">${header?`<div class="ts-gh">${header}</div>`:''}<div class="ts-gc">${rows}</div>${footer?`<div class="ts-gf">${footer}</div>`:''}</div>`;
+const TS_TARGET='2.1.0';
+const tsVer=()=>S.tsver||'2.0.15';
+const tsReg=n=>(S.tsreg&&S.tsreg[n])||'System';
+const regName=r=>r==='User'?'Пользовательская':'Системная';
+
+/* ---------- приложения TrollStore ---------- */
+function tsIcon(a){
+  if(a.icon){const s=String(a.icon).trim();if(s.startsWith('<'))return s;if(s.startsWith('data:')||s.startsWith('http'))return `<img src="${s}" alt="">`}
+  try{return autoIcon(a.n)}catch(e){return ''}
+}
+function appList(){
+  const out=[];
+  (S.apps||[]).forEach(n=>{
+    const ipa=IPA_APPS.find(a=>ipaName(a.n)===n),inf=S.info&&S.info[n];
+    out.push({n,id:ipa?ipa.bid:'com.trollstore.'+n.toLowerCase().replace(/[^a-z0-9]/g,'')+'.'+((n.length*37)%80+10),ver:'1.0',icon:(inf&&inf.icon)||(ipa&&ipa.img)||'',jb:!!(ipa&&ipa.jb),debuggable:!!(ipa&&ipa.jb),desc:ipa?ipa.d:((inf&&String(inf.text||'').split('\n')[1])||'Установлено через TrollStore'),reg:tsReg(n),user:true,ipaIdx:ipa?IPA_APPS.indexOf(ipa):-1});
+  });
+  if(S.jb)out.push({n:'Силео',id:'com.sileo.package',ver:'2.4',icon:APPS.store[1],jb:false,debuggable:false,desc:'Менеджер пакетов для джейлбрейка',reg:'System',user:false,sileo:true});
+  return out;
+}
+function appsListHTML(){
+  const all=appList(),q=tsQ.trim().toLowerCase();
+  const list=q?all.filter(a=>a.n.toLowerCase().includes(q)||a.id.toLowerCase().includes(q)||(a.desc||'').toLowerCase().includes(q)):all;
+  let html='';
+  if(!list.length){
+    html=`<div class="ts-empty"><div class="ts-empty-ico">${TI.apps}</div><b>${q?'Ничего не найдено':'Приложений пока нет'}</b><p>${q?'Проверьте запрос или измените написание.':'Нажмите «+» в правом верхнем углу, чтобы установить IPA-файл или приложение по ссылке.'}</p></div>`;
+  }else{
+    html=list.map(a=>`<div class="ts-arow" data-app="${esc(a.n)}"><div class="ts-arow-del"><button data-delapp="${esc(a.n)}">Удалить</button></div><button class="ts-acell" data-openapp="${esc(a.n)}"><span class="ts-aico">${tsIcon(a)}</span><span class="ts-atxt"><b>${esc(a.n)}</b><small>${esc(a.ver)} • ${esc(a.id)}</small></span></button></div>`).join('');
+  }
+  const foot=all.length?`Приложений: ${all.length}${q?` · найдено: ${list.length}`:''}`:'';
+  return {html,foot};
+}
+function viewApps(){
+  const L=appsListHTML();
+  return `<h1 class="ts-ltitle">Приложения</h1>
+    <div class="ts-search">${TI.search}<input id="tsSearch" type="search" placeholder="Поиск" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(tsQ)}"><button class="ts-sclear" data-sclear="1" aria-label="Очистить">×</button></div>
+    <div class="ts-alist" id="tsAppsList">${L.html}</div>
+    <div class="ts-afoot" id="tsAppsFoot">${L.foot}</div>`;
+}
+function refreshApps(B){
+  const wrap=B.querySelector('#tsAppsList');if(!wrap)return;
+  const L=appsListHTML();wrap.innerHTML=L.html;
+  const f=B.querySelector('#tsAppsFoot');if(f)f.textContent=L.foot;
+  bindAppsRows(B);
+}
+
+/* ---------- шторки и диалоги в стиле iOS ---------- */
+function closeOv(){const o=q('#app .ts-ov');if(o)o.remove()}
+function iosSheet(B,o){
+  closeOv();const app=q('#app');if(!app)return;
+  const items=o.items||[];
+  const ov=document.createElement('div');ov.className='ts-ov';
+  ov.innerHTML=`<div class="ts-ov-bg"></div><div class="ts-as" role="dialog"><div class="ts-as-group">${o.title?`<div class="ts-as-head"><b>${esc(o.title)}</b>${o.msg?`<small>${esc(o.msg)}</small>`:''}</div>`:''}${items.map((it,i)=>`<button class="ts-as-btn${it.style==='destructive'?' red':''}" data-i="${i}">${it.check?'<span class="ts-chk">✓</span>':''}${esc(it.t)}</button>`).join('')}</div><button class="ts-as-btn cancel" data-cancel="1">${esc(o.cancel||'Отмена')}</button></div>`;
+  app.append(ov);requestAnimationFrame(()=>ov.classList.add('on'));
+  const close=()=>{ov.classList.remove('on');setTimeout(()=>{try{ov.remove()}catch(e){}},230)};
+  ov.querySelector('.ts-ov-bg').onclick=close;
+  ov.querySelector('[data-cancel]').onclick=close;
+  ov.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i];close();setTimeout(()=>{try{it.fn&&it.fn()}catch(e){}},170)});
+}
+function iosAlert(B,o){
+  closeOv();const app=q('#app');if(!app)return;
+  const items=o.items&&o.items.length?o.items:[{t:'ОК'}];
+  const ov=document.createElement('div');ov.className='ts-ov al';
+  ov.innerHTML=`<div class="ts-ov-bg"></div><div class="ts-al" role="alertdialog"><div class="ts-al-in">${o.title?`<b class="ts-al-t">${esc(o.title)}</b>`:''}${o.msg?`<div class="ts-al-m">${esc(o.msg)}</div>`:''}${o.input!=null?`<input class="ts-ain" type="text" placeholder="${esc(o.ph||'')}" value="${esc(o.input)}" autocomplete="off" autocapitalize="off" spellcheck="false">`:''}</div><div class="ts-al-btns${items.length===2?' two':''}">${items.map((it,i)=>`<button class="ts-al-btn${it.style==='cancel'?' b':''}${it.style==='destructive'?' red':''}" data-i="${i}">${esc(it.t)}</button>`).join('')}</div></div>`;
+  app.append(ov);requestAnimationFrame(()=>ov.classList.add('on'));
+  const inp=ov.querySelector('.ts-ain');if(inp)setTimeout(()=>{try{inp.focus()}catch(e){}},120);
+  const close=()=>{ov.classList.remove('on');setTimeout(()=>{try{ov.remove()}catch(e){}},200)};
+  ov.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i],val=inp?inp.value:undefined;close();setTimeout(()=>{try{it.fn&&it.fn(val)}catch(e){}},130)});
+}
+
+/* ---------- действия с приложениями ---------- */
+function openTsApp(B,a){
+  if(a.reg==='User'){
+    iosAlert(B,{title:'Не удалось открыть «'+a.n+'»',msg:'Приложение зарегистрировано как «Пользовательское» и не запускается после перезапуска SpringBoard. Переключите регистрацию на «Системную» в списке приложений.',items:[{t:'Закрыть'}]});
+    return;
+  }
+  try{
+    if(a.sileo)open_('store','Силео');
+    else open_('x',a.n);
+  }catch(e){}
+}
+function showAppDetails(B,a){
+  const lines=['Bundle ID: '+a.id,'Версия: '+a.ver,'Регистрация: '+regName(a.reg),'Подпись: TrollStore (CoreTrust)','JIT: '+(a.debuggable?'доступен':'недоступен'),'Путь: /var/containers/Bundle/Application/…/'+a.n+'.app','',''+(a.desc||'')];
+  iosAlert(B,{title:a.n,msg:lines.join('\n'),items:[{t:'Закрыть'}]});
+}
+function toggleReg(B,a){
+  if(a.reg==='System'){
+    iosAlert(B,{title:'Переключить «'+a.n+'» на «Пользовательскую» регистрацию?',msg:'После переключения приложение перестанет запускаться до следующего перезапуска SpringBoard, потому что ошибка CoreTrust больше не будет его поддерживать.',items:[{t:'Отмена',style:'cancel'},{t:'Переключить',style:'destructive',fn:()=>{S.tsreg=S.tsreg||{};S.tsreg[a.n]='User';save();if(q('#body').classList.contains('tsl'))render(B);toast('«'+a.n+'» переключено на «Пользовательскую» регистрацию')}}]});
+  }else{
+    S.tsreg=S.tsreg||{};S.tsreg[a.n]='System';save();
+    if(q('#body').classList.contains('tsl'))render(B);
+    iosAlert(B,{title:'«'+a.n+'» переключено на «Системную» регистрацию',msg:'Приложение снова будет запускаться после перезапуска SpringBoard.',items:[{t:'Закрыть',style:'cancel'},{t:'Перезапустить SpringBoard',fn:()=>respring(()=>setTimeout(()=>toast('SpringBoard перезапущен'),700))}]});
+  }
+}
+function confirmUninstall(B,a){
+  if(!a.user){toast('Силео — часть джейлбрейка. Удалите джейлбрейк, чтобы убрать его.');return}
+  iosAlert(B,{title:'Подтвердите удаление',msg:'Удаление приложения «'+a.n+'» приведёт к удалению приложения и всех связанных с ним данных.',items:[{t:'Отмена',style:'cancel'},{t:'Удалить',style:'destructive',fn:()=>{
+    S.apps=(S.apps||[]).filter(n=>n!==a.n);if(S.info)delete S.info[a.n];if(S.tsreg)delete S.tsreg[a.n];save();
+    if(typeof icons==='function')icons();
+    if(q('#body').classList.contains('tsl'))render(B);
+    toast('«'+a.n+'» удалено');
+  }}]});
+}
+function appSheet(B,a){
+  const items=[{t:'Открыть',fn:()=>openTsApp(B,a)}];
+  if(a.debuggable)items.push({t:'Открыть с JIT',fn:()=>{toast('JIT включён для «'+a.n+'» (имитация)');setTimeout(()=>openTsApp(B,a),180)}});
+  items.push({t:'Показать детали',fn:()=>showAppDetails(B,a)});
+  if(a.user)items.push({t:a.reg==='System'?'Переключить на «Пользовательскую» регистрацию':'Переключить на «Системную» регистрацию',style:a.reg==='System'?'destructive':'',fn:()=>toggleReg(B,a)});
+  items.push({t:'Удалить приложение',style:'destructive',fn:()=>confirmUninstall(B,a)});
+  iosSheet(B,{title:a.n,msg:a.id,items});
+}
+
+/* ---------- установка IPA ---------- */
+function installFromURL(B,url){
+  url=String(url||'').trim();
+  if(!/^https?:\/\/.+/i.test(url)){iosAlert(B,{title:'Ошибка',msg:'Введите корректный URL файла IPA, начинающийся с http:// или https://',items:[{t:'ОК'}]});return}
+  let fn=url.split(/[?#]/)[0].split('/').pop()||'RemoteApp';
+  try{fn=decodeURIComponent(fn)}catch(e){}
+  const nm=(fn.replace(/\.(ipa|tipa)$/i,'')||'RemoteApp').slice(0,12);
+  if((S.apps||[]).includes(nm)){iosAlert(B,{title:'Уже установлено',msg:'Приложение «'+nm+'» уже установлено на экране «Домой».',items:[{t:'ОК'}]});return}
+  toast('Загрузка '+fn+'…');
+  setTimeout(()=>{
+    S.apps=S.apps||[];S.apps.push(nm);S.info=S.info||{};S.info[nm]={icon:'',text:nm+' · '+url+'\nУстановлено по URL через TrollStore (имитация).'};save();
+    if(typeof icons==='function')icons();
+    if(q('#app').classList.contains('on')&&q('#body').classList.contains('tsl'))render(B);
+    toast('«'+nm+'» установлено по URL');
+  },1400);
+}
+function pickIpaFile(B){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.ipa,.tipa,application/octet-stream';inp.style.display='none';document.body.append(inp);
+  inp.onchange=()=>{
+    const f=inp.files&&inp.files[0];try{inp.remove()}catch(e){}
+    if(!f)return;
+    const nm=(f.name.replace(/\.(ipa|tipa)$/i,'')||'App').slice(0,12);
+    if((S.apps||[]).includes(nm)){iosAlert(B,{title:'Уже установлено',msg:'Приложение «'+nm+'» уже установлено на экране «Домой».',items:[{t:'ОК'}]});return}
+    toast('Установка '+f.name+'…');
+    setTimeout(()=>{
+      S.apps=S.apps||[];S.apps.push(nm);S.info=S.info||{};S.info[nm]={icon:'',text:nm+' · '+f.name+'\nУстановлено из файла через TrollStore (имитация).'};save();
+      if(typeof icons==='function')icons();
+      if(q('#app').classList.contains('on')&&q('#body').classList.contains('tsl'))render(B);
+      toast('«'+nm+'» установлено');
+    },1200);
+  };
+  inp.click();
+}
 function viewIpa(){
-  const list=IPA_APPS.map((a,i)=>{
-    const nm=ipaName(a.n),installed=(S.apps||[]).includes(nm),busy=!!ipaBusy[i];
-    const locked=a.jb&&!compat(byId(a.jb));
-    return `<div class="ts-ipa${locked?' lock':''}"><span class="ts-ipa-ico"><img src="${a.img}" alt=""></span><span class="ts-ipa-main"><b>${a.n}${a.jb?'<em class="ts-ipa-tag">джейлбрейк</em>':''}</b><small>${a.bid} · 1.0</small><p>${a.d}</p></span><button class="ts-ipa-btn${installed?' done':busy?' busy':''}" data-ipa="${i}"${installed||busy?' disabled':''}>${installed?'Готово':busy?'…':'Установить'}</button></div>`;
+  const rows=IPA_APPS.map((a,i)=>{
+    const nm=ipaName(a.n),inst=(S.apps||[]).includes(nm),busy=!!ipaBusy[i];
+    return `<div class="ts-irow"><span class="ts-aico">${a.img?'<img src="'+a.img+'" alt="">':''}</span><span class="ts-itxt"><b>${esc(a.n)}${a.jb?'<em>джейлбрейк</em>':''}</b><small>${esc(a.bid)} · 1.0</small><p>${esc(a.d)}</p></span><button class="ts-ibtn${inst?' done':busy?' busy':''}" data-ipa="${i}"${inst||busy?' disabled':''}>${busy?'Установка…':inst?'Установлено':'Установить'}</button></div>`;
   }).join('');
-  return `<div class="ts-note">TrollStore устанавливает IPA с постоянной подписью через CoreTrust — без профиля разработчика и без переподписи. Приложения-джейлбрейки после установки появляются на экране «Домой» со своим интерфейсом: откройте значок и запустите джейлбрейк. Это имитация.</div><div class="ts-list">${list}</div>`+
-    `<div class="ts-foot"><b>Не хватает своего приложения?</b>Нажмите «Установить» у любого IPA — на экране «Домой» появится значок. Настоящие файлы не загружаются.</div>`;
+  return `<div class="ts-note2">TrollStore устанавливает IPA с постоянной подписью через CoreTrust — без профиля разработчика и без переподписи. Приложения-джейлбрейки после установки появляются на экране «Домой»: откройте значок и запустите джейлбрейк. Это имитация.</div>
+    ${grp(`<button class="ts-r" data-fileipa="1"><span class="ts-ric" style="background:#007aff">${TI.doc}</span><span class="ts-rt">Выбрать файл IPA на устройстве</span><i class="ts-rchev">›</i></button>`,'Настоящий файл никуда не отправляется — приложение появится на экране «Домой» как значок.')}
+    <div class="ts-ih">Доступные IPA</div><div class="ts-ilist">${rows}</div>
+    <div class="ts-afoot">Установка имитируется внутри лаунчера · реальный iPhone не изменяется</div>`;
+}
+function installIpa(B,i){
+  if(ipaBusy[i])return;
+  const a=IPA_APPS[i],nm=ipaName(a.n);
+  if((S.apps||[]).includes(nm))return;
+  ipaBusy[i]=true;if(q('#body')&&q('#body').classList.contains('tsl'))render(B);
+  setTimeout(()=>{
+    if(!q('#app')||!q('#app').classList.contains('on')){delete ipaBusy[i];return}
+    S.apps=S.apps||[];S.apps.push(nm);
+    S.info=S.info||{};S.info[nm]={icon:a.img,text:a.n+' · '+a.bid+'\nУстановлено через TrollStore (имитация).'};
+    save();if(typeof icons==='function')icons();
+    delete ipaBusy[i];
+    if(q('#body').classList.contains('tsl'))render(B);
+    toast(a.jb?`${a.n} установлен · откройте значок на экране «Домой»`:`${a.n} установлен на экран «Домой»`);
+  },1000);
 }
 
-function renderView(B){
-  const v=B.querySelector('#tsView');if(!v)return;
-  const html=view?viewMethod(view):tab==='home'?viewHome():tab==='jail'?viewJail():tab==='exp'?viewExp():tab==='rb'?viewRollback():viewIpa();
-  v.innerHTML=html;v.className='ts-view';void v.offsetWidth;v.classList.add('in');
-  bindView(B);
+/* ---------- настройки ---------- */
+const ALERT_NAMES=['Всегда (рекомендуется)','Только при установке по ссылке','Никогда (не рекомендуется)'];
+function viewSettings(){
+  const dev=!!S.tsdev,ldid=!!S.tsldid,helper=S.tshelper||'',scheme=S.tsscheme!==false,alertCfg=Math.max(0,Math.min(2,+(S.tsalert||0)));
+  let h=`<h1 class="ts-ltitle">Настройки</h1>`;
+  if(tsVer()!==TS_TARGET)h+=grp(`<button class="ts-r act" data-act="update"><span class="ts-ract">Обновить TrollStore до ${TS_TARGET}</span></button>`,'','Доступно обновление');
+  if(!dev)h+=grp(`<button class="ts-r act" data-act="devmode"><span class="ts-ract">Включить режим разработчика</span></button>`,'Некоторым приложениям требуется включённый режим разработчика. Для применения нужна перезагрузка устройства.','Режим разработчика');
+  h+=grp(`<button class="ts-r act" data-act="respring"><span class="ts-ract">Перезапустить SpringBoard</span></button><button class="ts-r act" data-act="refreshreg"><span class="ts-ract">Обновить регистрацию приложений</span></button><button class="ts-r act" data-act="uicache"><span class="ts-ract">Перестроить кэш значков</span></button>`,'Если приложение не появилось сразу после установки, перезапустите SpringBoard — и оно появится.','Утилиты');
+  if(ldid)h+=grp(`<div class="ts-r"><span class="ts-rt">ldid: установлен</span><span class="ts-rv">v1.0.0</span></div>`,'ldid установлен и позволяет TrollStore устанавливать неподписанные IPA-файлы.','Подписи');
+  else h+=grp(`<button class="ts-r act" data-act="ldid"><span class="ts-ract">Установить ldid</span></button>`,'Чтобы TrollStore мог устанавливать неподписанные IPA, нужно установить ldid с помощью этой кнопки. Он не может входить в состав TrollStore из-за лицензионных ограничений.','Подписи');
+  const persistFoot='Когда iOS перестраивает кэш значков, все приложения TrollStore, включая сам TrollStore, возвращаются в состояние «Пользователь» и исчезают или перестают запускаться. В rootless-окружении единственный способ сохранить их — заменить системное приложение помощником сохранения.';
+  if(helper)h+=grp(`<div class="ts-r"><span class="ts-rt">Помощник установлен в «${esc(helper)}»</span></div><button class="ts-r act red" data-act="delhelper"><span class="ts-ract">Удалить помощник сохранения</span></button>`,persistFoot,'Сохранение');
+  else h+=grp(`<button class="ts-r act" data-act="helper"><span class="ts-ract">Установить помощник сохранения</span></button>`,persistFoot,'Сохранение');
+  h+=grp(`<div class="ts-r"><span class="ts-rt">URL-схема включена</span><button class="ts-sw${scheme?' on':''}" data-act="scheme" role="switch" aria-checked="${scheme}" aria-label="URL-схема включена"></button></div><button class="ts-r" data-act="alertcfg"><span class="ts-rt">Показывать подтверждение установки</span><span class="ts-rv">${ALERT_NAMES[alertCfg]}</span><i class="ts-rchev">›</i></button>`,'URL-схема, когда она включена, позволяет приложениям и сайтам запускать установку через TrollStore по ссылке apple-magnifier://install?url=&lt;IPA_URL&gt; и включать JIT по ссылке apple-magnifier://enable-jit?bundle-id=&lt;BUNDLE_ID&gt;.','Безопасность');
+  const adv=Object.assign({im:1,um:0},S.tsadv||{});
+  h+=grp(`<button class="ts-r" data-act="advanced"><span class="ts-rt">Advanced</span><span class="ts-rv">${adv.im===1?'Custom':'installd'} / ${adv.um===1?'Custom':'installd'}</span><i class="ts-rchev">›</i></button><button class="ts-r" data-act="donate"><span class="ts-rt">Пожертвования</span><i class="ts-rchev">›</i></button><button class="ts-r" data-act="rollback"><span class="ts-rt">Откат iOS</span><span class="ts-rv">${esc(curFW().v)}${rolled()?' · откат':''}</span><i class="ts-rchev">›</i></button><button class="ts-r" data-act="about"><span class="ts-rt">Об TrollStore</span><i class="ts-rchev">›</i></button>`,
+    `TrollStore ${tsVer()}<br>© 2022–2026 Lars Fröder (opa334)<br>TrollStore — не для пиратства!<br><br>Благодарности: Google TAG, @alfiecg_dev (CoreTrust), @lunotech11, @SerenaKit, @tylinux, @TheRealClarity, @dhinakg, @khanhduytran0, @ProcursusTeam.`);
+  h+=grp(`<button class="ts-r act red" data-act="uninstall"><span class="ts-ract">Удалить TrollStore</span></button>`);
+  h+=`<div class="ts-afoot">Имитация внутри лаунчера · реальный iPhone не изменяется</div>`;
+  return h;
 }
-
+function viewAdvanced(){
+  const adv=Object.assign({im:1,um:0},S.tsadv||{});
+  const seg=(k,v)=>`<div class="ts-seg" data-seg="${k}"><button class="${v===0?'on':''}" data-v="0">installd</button><button class="${v===1?'on':''}" data-v="1">Custom</button></div>`;
+  return `${grp(`<div class="ts-r col"><span class="ts-rt">Метод установки</span>${seg('im',adv.im)}</div>`,'installd: устанавливает приложения через placeholder-установку installd, исправляет права и добавляет приложение в кэш значков. Преимущество: может быть немного устойчивее к перестройке кэша значков, чем метод Custom.<br><br>Custom: устанавливает приложения вручную, копируя их в /var/containers/Bundle/Application и регистрируя в кэше значков.')}
+  ${grp(`<div class="ts-r col"><span class="ts-rt">Метод удаления</span>${seg('um',adv.um)}</div>`,'installd (рекомендуется): удаляет приложения через тот же API, который SpringBoard использует при удалении с экрана «Домой».<br><br>Custom: удаляет приложения, убирая их из кэша значков и затем удаляя их контейнеры вручную.')}
+  <div class="ts-afoot">Значения по умолчанию: Custom для установки, installd для удаления</div>`;
+}
+function viewDonate(){
+  return `${grp(`<button class="ts-r act" data-donate="alfie"><span class="ts-ract">Пожертвовать alfiecg_dev</span></button>`,'Alfie обнаружил новую ошибку CoreTrust (CVE-2023-41991) с помощью patchdiffing, создал POC-бинарник и доработал автоматическое применение бага с помощью библиотеки ChOma, а также внёс вклад в саму библиотеку.','Alfie')}
+  ${grp(`<button class="ts-r act" data-donate="opa"><span class="ts-ract">Пожертвовать opa334</span></button>`,'Opa разработал библиотеку ChOma, помог автоматизировать использование бага с её помощью и интегрировал её в TrollStore.','Opa')}
+  <div class="ts-afoot">Ссылки откроются в браузере устройства · это имитация</div>`;
+}
 function viewRollback(){
   const cur=curFW(),rbOn=rolled();
-  let h=`<div class="ts-note">Откат iOS возвращает устройство на другую версию системы с сохранёнными SHSH2-блобами. Нативная версия — ${NATIVE_V}. После отката на iOS 16.0 открываются Аметист, Dopamine, Serotonin, Bootstrap; на iOS 15 и ниже — Fugu15, unc0ver, Taurine. Вернуть ${NATIVE_V} можно в любой момент. Всё происходит внутри лаунчера — это имитация.</div>`;
+  let h=`<div class="ts-darkwrap"><div class="ts-note">Откат iOS возвращает устройство на другую версию системы с сохранёнными SHSH2-блобами. Нативная версия — ${NATIVE_V}. После отката на iOS 16.0 открываются Аметист, Dopamine, Serotonin, Bootstrap; на iOS 15 и ниже — Fugu15, unc0ver, Taurine. Вернуть ${NATIVE_V} можно в любой момент. Всё происходит внутри лаунчера — это имитация.</div>`;
   h+=`<div class="ts-rbcur"><div><small>Текущая система</small><b>${cur.v} <em>(${cur.b})</em></b><p>${rbOn?'Активен откат с '+NATIVE_V:'Нативная версия iPhone 14 Pro'}</p></div>${rbOn?`<button class="ts-rbback" data-rb="${NATIVE_K}">Вернуть ${NATIVE_V}</button>`:''}</div>`;
   h+=`<div class="ts-h">Доступные версии для отката</div><div class="ts-rblist">`;
   FW.filter(f=>!f.native).forEach(f=>{
@@ -284,108 +433,151 @@ function viewRollback(){
     h+=`<div class="ts-rbcard${on?' on':''}"><div class="ts-rbtop"><span class="ts-rbico">${I.rb}</span><div><b>${f.v}<em>${f.b}</em></b><small>${f.d}</small></div>${on?'<span class="ts-badge">Установлена</span>':`<button class="ts-rbbtn" data-rb="${f.k}">Откатить</button>`}</div><div class="ts-rbms">${ms.map(m=>`<span class="ts-rbm">${icoBox(m,'sm')}${m.name}</span>`).join('')}</div></div>`;
   });
   h+=`</div><div class="ts-warn" style="margin-top:14px">${I.rb}<span><b>Откат удаляет джейлбрейк</b><small>После смены версии iOS активный джейлбрейк, Sileo и твики убираются. Вернуть ${NATIVE_V} можно в любой момент кнопкой «Вернуть ${NATIVE_V}».</small></span></div>`;
-  h+=`<div class="ts-foot"><b>Как это работает в реальности</b>Откат возможен, только пока Apple подписывает версию, или если заранее сохранены SHSH2-блобы. Здесь прошивка не загружается и телефон не изменяется.</div>`;
+  h+=`<div class="ts-foot"><b>Как это работает в реальности</b>Откат возможен, только пока Apple подписывает версию, или если заранее сохранены SHSH2-блобы. Здесь прошивка не загружается и телефон не изменяется.</div></div>`;
   return h;
 }
 
-function viewMethod(id){
-  const m=byId(id),act=activeId(),on=act===m.id,ok=compat(m),cur=curFW();
-  const runsHere=on&&!S.safe,st=S.safe?'Безопасный режим':on?'Джейлбрейк активен':!ok?'Недоступно на '+cur.v:'Не выполнен';
-  const stCls=S.safe?'warn':on?'ok':'';
-  const chips=m.exploits.map(x=>`<span class="ts-chip k">${x}</span>`).join('');
-  let h=`<button class="ts-back" data-back="1">‹ ${tab==='home'?'Главная':'Джейлбрейки'}</button>`;
-  h+=`<div class="ts-dhero" style="background:linear-gradient(150deg,${m.c1}cc 0%,${m.c2}66 42%,#12112e 100%)">${icoBox(m)}<h2>${m.name}</h2><p>${m.desc}</p><div class="ts-chips" style="margin-top:11px"><span class="ts-chip">v${m.ver}</span><span class="ts-chip">${m.kind}</span>${chips}</div></div>`;
-  if(isImit(m))h+=`<div class="ts-warn">${I.shield}<span><b>Только для iPhone 8, 8 Plus и X</b><small>На iPhone 14 Pro (A16) checkm8 не работает. Здесь ${m.name} запускается в режиме имитации устройства iPhone 8, чтобы показать процесс.</small></span></div>`;
-  if(!ok)h+=`<div class="ts-warn rbw">${I.lock}<span><b>Нужен откат iOS</b><small>${m.name} работает на ${m.support}. Сейчас установлена ${cur.v}. Откатитесь на ${m.fw.map(k=>'iOS '+k).join(' или ')} — и метод станет доступен.</small></span></div>`;
-  if(S.safe&&on)h+=`<div class="ts-warn">${I.shield}<span><b>Безопасный режим</b><small>Твики отключены. Выйдите из него, чтобы вернуть настройки и твики.</small></span></div>`;
-  h+=`<div class="ts-info"><div class="ts-kv"><span>Устройство</span><em>${isImit(m)?'iPhone 8 (имитация)':'iPhone 14 Pro'}</em></div><div class="ts-kv"><span>Система</span><em>${cur.v} (${cur.b})${rolled()?' · откат':''}</em></div><div class="ts-kv"><span>Поддержка</span><em>${m.support}</em></div><div class="ts-kv"><span>Устройства</span><em>${m.devices}</em></div><div class="ts-kv"><span>Эксплойты</span><em>${m.exploits.join(', ')}</em></div><div class="ts-kv"><span>Менеджер пакетов</span><em>${on?'Sileo 2.4':'—'}</em></div><div class="ts-kv"><span>Состояние</span><em class="${stCls}">${st}</em></div></div>`;
-  if(!on){
-    if(!ok){
-      h+=`<button class="ts-run rblock" data-rbgo="1">${I.rb}Доступ через откат iOS</button>`;
-      h+=`<div class="ts-foot" style="padding-top:10px">${m.name} не поддерживает ${cur.v}. Откройте вкладку «Откат», выберите ${m.fw[0]} и установите приложение заново.</div>`;
-    }else{
-      const blocked=!!act,idx=IPA_APPS.findIndex(a=>a.jb===m.id),nm=idx>=0?ipaName(IPA_APPS[idx].n):'',inst=idx>=0&&(S.apps||[]).includes(nm);
-      if(blocked){
-        h+=`<button class="ts-run dim" disabled>${I.shield}Сначала удалите активный джейлбрейк</button>`;
-        h+=`<div class="ts-foot" style="padding-top:10px">Сейчас активен «${byId(act).name}». Два джейлбрейка одновременно не ставятся — удалите текущий, чтобы выбрать другой.</div>`;
-      }else if(idx>=0&&!inst){
-        h+=`<button class="ts-run" data-ipajb="${idx}">${I.download}Установить приложение на экран «Домой»</button>`;
-        h+=`<div class="ts-foot" style="padding-top:10px">Сначала приложение ${m.name} устанавливается на экран «Домой». Затем откройте его значок и запустите джейлбрейк из приложения — с журналом этапов и перезагрузкой SpringBoard, как в оригинале.</div>`;
-      }else if(idx>=0&&inst){
-        h+=`<button class="ts-run" data-gohome="1">${I.lockOpen}Открыть «${m.name}» на экране «Домой»</button>`;
-        h+=`<div class="ts-foot" style="padding-top:10px">Приложение уже установлено на экране «Домой». Откройте его значок и запустите джейлбрейк — с журналом этапов и перезагрузкой SpringBoard, как в оригинале.</div>`;
-      }else{
-        h+=`<button class="ts-run" data-jb="${m.id}">${I.bolt}Запустить джейлбрейк</button>`;
-      }
-    }
-  }else{
-    h+=`<div class="ts-grid"><button class="ts-act" data-respring="1">${I.refresh}<b>Перезапустить SpringBoard</b></button>`;
-    h+=S.safe?`<button class="ts-act" data-unsafe="1">${I.check}<b>Выйти из безопасного режима</b></button>`:`<button class="ts-act" data-safe="1">${I.shield}<b>Безопасный режим</b></button>`;
-    h+='</div>';
-    h+=`<button class="ts-del" data-deljb="${m.id}">${I.trash}Удалить джейлбрейк</button>`;
-  }
-  h+=`<div class="ts-foot"><b>${m.name} · имитация</b>Процесс, эксплойты и установка Sileo выполняются только внутри этого HTML-лаунчера.<br>Реальный iPhone не изменяется.<br><button data-about="1" style="color:#a5b4fc;font-weight:700;font-size:13px;padding:6px 10px;margin-top:4px">О проекте</button></div>`;
-  return h;
-}
-
-/* ---------- шторки ---------- */
-function closeSheet(){const o=q('#body .ame-ov');if(o)o.remove()}
-function openSheet(B,html,bind){
-  closeSheet();
-  const ov=document.createElement('div');ov.className='ame-ov';
-  const sh=document.createElement('div');sh.className='ame-sheet';
-  sh.innerHTML='<div class="ame-grab"></div>'+html;
-  ov.append(sh);B.append(ov);
-  setTimeout(()=>ov.classList.add('show'),20);
-  ov.addEventListener('click',e=>{if(e.target===ov)closeSheet()});
-  bind&&bind(sh,closeSheet);
-}
-function aboutSheet(B){
-  openSheet(B,`<div class="ame-sht"><b>TrollStore 2.0.15</b><p>Установщик IPA с постоянной подписью для iOS 14–17 и хаб джейлбрейков. Внутри: ${JB_METHODS.length} способов джейлбрейка (Dopamine 3 и SparseBox для iOS 18, Аметист, Dopamine, palera1n, Fugu15, Serotonin, Bootstrap, unc0ver, Taurine, checkra1n), откат iOS для доступа к методам для других версий, примеры реальных эксплойтов и установка IPA.<br><br>Это имитация внутри HTML-лаунчера: она не изменяет реальный iPhone, не устанавливает профили, не выполняет эксплойты и не снимает защиту устройства. Sileo, твики и перезапуск SpringBoard работают только в браузере.<br><br>Поддерживаемые модели: iPhone XS и новее (iOS 18), iPhone 8 и новее (iOS 16).</p></div><button class="ame-sbtn pri" data-ok="1">Понятно</button>`,(sh,close)=>{sh.querySelector('[data-ok]').onclick=close});
-}
-function deleteSheet(B,id){
-  const m=byId(id);
-  openSheet(B,`<div class="ame-sht"><b>Удалить джейлбрейк?</b><p>«${m.name}» будет удалён: твики, их настройки и Sileo исчезнут. Устройство вернётся к исходному состоянию. Это действие нельзя отменить.</p></div><button class="ame-sbtn danger" data-ok="1">Удалить джейлбрейк</button><button class="ame-sbtn" data-cancel="1">Отмена</button>`,(sh,close)=>{
-    sh.querySelector('[data-cancel]').onclick=close;
-    sh.querySelector('[data-ok]').onclick=()=>{
-      close();
-      respring(()=>{S.jb=false;S.jbn=null;S.t={};S.safe=false;S.tsave=null;save();setTimeout(()=>toast('Джейлбрейк удалён. Sileo и твики убраны.'),800)});
+/* ---------- привязки ---------- */
+function bindAppsRows(B){
+  const wrap=B.querySelector('#tsAppsList');if(!wrap)return;
+  wrap.querySelectorAll('.ts-acell').forEach(cell=>{
+    bindSwipe(cell);
+    cell.onclick=()=>{
+      if(cell.dataset.sw==='1')return;
+      const row=cell.parentNode;
+      if(row.classList.contains('swiped')){row.classList.remove('swiped');return}
+      const a=appList().find(x=>x.n===cell.dataset.openapp);if(a)appSheet(B,a);
     };
   });
+  wrap.querySelectorAll('[data-delapp]').forEach(b=>b.onclick=()=>{const a=appList().find(x=>x.n===b.dataset.delapp);if(a)confirmUninstall(B,a)});
+}
+function bindSwipe(cell){
+  let sx=0,sy=0,down=false,moved=false,base=0;
+  const row=cell.parentNode;
+  cell.addEventListener('pointerdown',e=>{if(e.button&&e.button!==0)return;sx=e.clientX;sy=e.clientY;down=true;moved=false;base=row.classList.contains('swiped')?-88:0});
+  cell.addEventListener('pointermove',e=>{
+    if(!down)return;const dx=e.clientX-sx,dy=e.clientY-sy;
+    if(!moved){if(Math.abs(dx)<8||Math.abs(dx)<Math.abs(dy))return;moved=true;try{cell.setPointerCapture(e.pointerId)}catch(_){}cell.style.transition='none'}
+    const x=Math.max(-96,Math.min(0,base+dx));cell.style.transform='translateX('+x+'px)';
+  });
+  const end=e=>{
+    if(!down)return;down=false;cell.style.transition='';
+    const dx=(e.clientX||0)-sx,open=base===-88?(dx<44):(dx<-44);
+    cell.parentNode.parentNode.querySelectorAll('.ts-arow.swiped').forEach(r=>{if(r!==row)r.classList.remove('swiped')});
+    row.classList.toggle('swiped',open);cell.style.transform='';
+    if(moved){cell.dataset.sw='1';setTimeout(()=>{try{delete cell.dataset.sw}catch(e){}},70)}
+  };
+  cell.addEventListener('pointerup',end);cell.addEventListener('pointercancel',end);
+}
+function openPlusMenu(B){
+  const ex=q('#app .ts-pop');if(ex){ex.remove();return}
+  const app=q('#app');if(!app)return;
+  const pop=document.createElement('div');pop.className='ts-pop';
+  pop.innerHTML=`<button class="ts-pop-i" data-p="file">${TI.doc}<span>Установить IPA-файл</span></button><button class="ts-pop-i" data-p="url">${TI.link}<span>Установить по URL</span></button>`;
+  app.append(pop);
+  const close=e=>{if(e&&pop.contains(e.target))return;try{pop.remove()}catch(_){}document.removeEventListener('pointerdown',close,true)};
+  setTimeout(()=>document.addEventListener('pointerdown',close,true),0);
+  pop.querySelector('[data-p="file"]').onclick=()=>{pop.remove();document.removeEventListener('pointerdown',close,true);view='ipa';render(B)};
+  pop.querySelector('[data-p="url"]').onclick=()=>{pop.remove();document.removeEventListener('pointerdown',close,true);iosAlert(B,{title:'Установить по URL',msg:'Введите прямую ссылку на файл .ipa',input:'',ph:'https://example.com/App.ipa',items:[{t:'Отмена',style:'cancel'},{t:'Установить',fn:v=>installFromURL(B,v)}]})};
+}
+function bindSettings(B){
+  B.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
+    const act=b.dataset.act;
+    if(act==='update'){
+      if(S._tsupd)return;S._tsupd=1;toast('Загрузка обновления TrollStore…');
+      setTimeout(()=>{S._tsupd=0;S.tsver=TS_TARGET;save();if(q('#body').classList.contains('tsl'))render(B);toast('TrollStore обновлён до '+TS_TARGET+' (имитация)')},1300);
+    }else if(act==='devmode'){
+      S.tsdev=true;save();render(B);
+      iosAlert(B,{title:'Режим разработчика включён',msg:'Перезагрузите устройство, чтобы изменения вступили в силу. Некоторые приложения требуют включённый режим разработчика для запуска.',items:[{t:'ОК'}]});
+    }else if(act==='respring'){
+      respring(()=>setTimeout(()=>{toast('SpringBoard перезапущен');if(q('#app').classList.contains('on')&&q('#body').classList.contains('tsl'))render(B)},700));
+    }else if(act==='refreshreg'){
+      S.tsreg={};save();render(B);toast('Регистрация приложений обновлена');
+    }else if(act==='uicache'){
+      if(typeof icons==='function')icons();toast('Кэш значков перестроен');
+    }else if(act==='ldid'){
+      if(S._tsldid)return;S._tsldid=1;toast('Установка ldid…');
+      setTimeout(()=>{S._tsldid=0;S.tsldid=true;save();if(q('#body').classList.contains('tsl'))render(B);toast('ldid установлен')},1100);
+    }else if(act==='helper'){
+      iosSheet(B,{title:'Выберите приложение для замены',msg:'Оно будет заменено помощником сохранения TrollStore',items:['Советы','Компас','Часы'].map(n=>({t:n,fn:()=>{S.tshelper=n;save();if(q('#body').classList.contains('tsl'))render(B);toast('Помощник сохранения установлен в «'+n+'»')}}))});
+    }else if(act==='delhelper'){
+      iosAlert(B,{title:'Удалить помощник сохранения?',msg:'Системное приложение «'+(S.tshelper||'')+'» будет восстановлено.',items:[{t:'Отмена',style:'cancel'},{t:'Удалить',style:'destructive',fn:()=>{S.tshelper=null;save();render(B);toast('Помощник сохранения удалён')}}]});
+    }else if(act==='scheme'){
+      S.tsscheme=!(S.tsscheme!==false);save();render(B);
+    }else if(act==='alertcfg'){
+      const cur=Math.max(0,Math.min(2,+(S.tsalert||0)));
+      iosSheet(B,{title:'Показывать подтверждение установки',items:ALERT_NAMES.map((n,i)=>({t:n,check:i===cur,fn:()=>{S.tsalert=i;save();render(B);toast('Подтверждение установки: '+n)}}))});
+    }else if(act==='advanced'){view='advanced';render(B)}
+    else if(act==='donate'){view='donate';render(B)}
+    else if(act==='rollback'){view='rb';render(B)}
+    else if(act==='about'){aboutSheet(B)}
+    else if(act==='uninstall'){
+      iosAlert(B,{title:'Удалить TrollStore?',msg:'TrollStore и все установленные через него приложения и их данные будут удалены. Это действие нельзя отменить.',items:[{t:'Отмена',style:'cancel'},{t:'Удалить',style:'destructive',fn:()=>{S.apps=[];S.info={};S.tsreg={};S.tsldid=false;S.tshelper=null;S.tsver='2.0.15';save();if(typeof icons==='function')icons();home();setTimeout(()=>toast('TrollStore и установленные приложения удалены (имитация)'),250)}}]});
+    }
+  });
+}
+function aboutSheet(B){
+  iosAlert(B,{title:'TrollStore '+tsVer(),msg:'Установщик IPA с постоянной подписью и хаб джейлбрейков для iOS 14–18.\n\n© 2022–2026 Lars Fröder (opa334)\nTrollStore — не для пиратства!\n\nЭто имитация: TrollStore, Sileo и джейлбрейки работают только внутри этого лаунчера. Реальный iPhone не изменяется.',items:[{t:'Закрыть'}]});
+}
+function bindShell(B){
+  B.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{const t=b.dataset.tab;if(t===tab&&!view)return;tab=t;view=null;render(B)});
+  const back=B.querySelector('[data-back]');if(back)back.onclick=()=>{view=null;render(B)};
+  const plus=B.querySelector('[data-plus]');if(plus)plus.onclick=e=>{e.stopPropagation();openPlusMenu(B)};
+  const inp=B.querySelector('#tsSearch');
+  if(inp){
+    const clr=B.querySelector('.ts-sclear');if(clr){clr.style.display=tsQ?'flex':'none';clr.onclick=()=>{tsQ='';inp.value='';clr.style.display='none';refreshApps(B);try{inp.focus()}catch(e){}}}
+    inp.oninput=()=>{tsQ=inp.value;const c=B.querySelector('.ts-sclear');if(c)c.style.display=tsQ?'flex':'none';refreshApps(B)};
+  }
+  bindAppsRows(B);
+  bindSettings(B);
+  B.querySelectorAll('[data-ipa]').forEach(b=>b.onclick=()=>installIpa(B,+b.dataset.ipa));
+  const fi=B.querySelector('[data-fileipa]');if(fi)fi.onclick=()=>pickIpaFile(B);
+  B.querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>askRollback(B,b.dataset.rb));
+  B.querySelectorAll('.ts-seg [data-v]').forEach(b=>b.onclick=()=>{const seg=b.closest('.ts-seg'),k=seg.dataset.seg,adv=Object.assign({im:1,um:0},S.tsadv||{});adv[k]=+b.dataset.v;S.tsadv=adv;save();render(B)});
+  B.querySelectorAll('[data-donate]').forEach(b=>b.onclick=()=>{const a=b.dataset.donate==='alfie',u=a?'https://ko-fi.com/alfiecg_dev':'https://www.paypal.com/donate/?business=opa334@protonmail.com';try{window.open(u,'_blank')}catch(e){}toast(a?'ko-fi.com/alfiecg_dev':'paypal.com · opa334')});
+}
+function render(B){
+  if(!B)return;
+  B.className='tsh tsl';
+  const isApps=tab==='apps',isSub=!!view;
+  const title=view==='ipa'?'Установка IPA':view==='advanced'?'Advanced':view==='donate'?'Пожертвования':view==='rb'?'Откат iOS':(isApps?'Приложения':'Настройки');
+  const back=isSub?(isApps?'Приложения':'Настройки'):'';
+  let page='';
+  if(view==='ipa')page=viewIpa();else if(view==='advanced')page=viewAdvanced();else if(view==='donate')page=viewDonate();else if(view==='rb')page=viewRollback();else if(isApps)page=viewApps();else page=viewSettings();
+  B.innerHTML=`<div class="ts-nav${isSub?' sub':''}"><div class="ts-nav-in">${isSub?`<button class="ts-nback" data-back="1">${TI.chevL}<span>${esc(back)}</span></button>`:'<span class="ts-nav-sp"></span>'}<b class="ts-ntitle">${isSub?esc(title):''}</b>${isApps&&!isSub?`<button class="ts-plus" data-plus="1" aria-label="Установить IPA">${TI.plus}</button>`:'<span class="ts-nav-sp"></span>'}</div></div><div class="ts-page">${page}</div><div class="ts-tabbar"><button class="ts-tb${isApps?' on':''}" data-tab="apps">${TI.apps}<span>Приложения</span></button><button class="ts-tb${!isApps?' on':''}" data-tab="settings">${TI.gear}<span>Настройки</span></button></div>`;
+  B.scrollTop=0;
+  bindShell(B);
+}
+function askRollback(B,k){
+  const f=FW.find(x=>x.k===k)||FW[1],back=k===NATIVE_K;
+  if(!S.jb){runRollback(B,k);return}
+  iosAlert(B,{title:back?'Вернуть '+NATIVE_V+'?':'Откатить iOS до '+k+'?',msg:'Сейчас активен джейлбрейк «'+byId(activeId()).name+'». После '+(back?'возврата на '+NATIVE_V:'отката')+' джейлбрейк, Sileo и твики будут удалены. Продолжить?',items:[{t:'Отмена',style:'cancel'},{t:back?'Вернуть':'Откатить',style:'destructive',fn:()=>runRollback(B,k)}]});
 }
 
-/* ---------- запуск IPA ---------- */
-function installIpa(B,i){
-  if(ipaBusy[i])return;
-  const a=IPA_APPS[i],nm=ipaName(a.n);
-  if((S.apps||[]).includes(nm))return;
-  ipaBusy[i]=true;renderView(B);
-  setTimeout(()=>{
-    if(!B.isConnected)return;
-    S.apps=S.apps||[];S.apps.push(nm);
-    S.info=S.info||{};S.info[nm]={icon:a.img,text:a.n+' · '+a.bid+'\nУстановлено через TrollStore (имитация).'};
-    save();if(typeof icons==='function')icons();if(typeof grav==='function')grav();
-    delete ipaBusy[i];
-    const v=B.querySelector('#tsView');if(v&&B.className.indexOf('tsh')>=0){renderView(B)}
-    toast(a.jb?`${a.n} установлен · откройте значок на экране «Домой»`:`${a.n} установлен на экран «Домой»`);
-  },1000);
-}
+amethyst=()=>{
+  const B=q('#body');if(!B)return;
+  B.classList.remove('am2');
+  tab='apps';view=null;ipaBusy={};tsQ='';
+  closeOv();const pop=q('#app .ts-pop');if(pop)pop.remove();
+  render(B);
+};
+window.__tsVersion=()=>{const sp=window.__ios17&&window.__ios17();if(sp)return {v:sp.v,b:sp.b,rolled:false,spoof:true,m:sp.m};return {v:curFW().v,b:curFW().b,rolled:rolled()}};
+window.__tsToast=m=>toast(m);
+window.__jbIcon=id=>IC[id]||null;
+window.__tsTab=k=>{
+  const B=q('#body');if(!B)return;
+  if(k==='rb'){tab='settings';view='rb'}
+  else if(k==='ipa'){tab='apps';view='ipa'}
+  else if(k==='apps'||k==='settings'){tab=k;view=null}
+  else{tab='settings';view=null}
+  render(B);
+};
+window.__tsAppData=id=>{
+  const m=byId(id);if(!m)return null;
+  return {id:m.id,name:m.name,ver:m.ver,kind:m.kind,support:m.support,devices:m.devices,exploits:m.exploits.slice(),desc:m.desc,ico:m.ico,c1:m.c1,c2:m.c2,fw:(m.fw||['16.0']).slice(),stages:m.stages,errs:(MERRS[m.id]||['kern']).slice(),errors:ERRORS,cur:curFW(),rolled:rolled(),compat:compat(m),active:activeId(),activeName:activeId()?byId(activeId()).name:'',jb:!!S.jb,safe:!!S.safe};
+};
 
-/* ---------- ошибки джейлбрейка и отката ---------- */
-const ERRORS={
- kern:{code:'EXP-0x1',title:'Эксплойт ядра не сработал',text:'Не удалось найти kbase и получить примитив чтения/записи ядра. Перезагрузите устройство, закройте лишние приложения и повторите попытку.',line:'exploit: kernel r/w primitive failed (kbase not found)'},
- amfi:{code:'AMFI-0x2',title:'AMFI отклонил подпись',text:'Проверка подписи кода не пройдена: trust cache не обновлён. Повторите запуск джейлбрейка.',line:'amfi: signature validation failed (trust cache rejected)'},
- usb:{code:'USB-0x3',title:'Устройство отключилось от USB',text:'Связь с устройством в DFU потеряна во время загрузки pongoOS. Подключите кабель напрямую и повторите.',line:'usb: device disconnected in DFU mode (checkm8 transfer aborted)'},
- mnt:{code:'FS-0x6',title:'Не удалось смонтировать /var/jb',text:'Точка монтирования занята другим процессом. Перезагрузите устройство и повторите попытку.',line:'mount: /var/jb busy (bindfs returned EBUSY)'},
- dpkg:{code:'DPKG-0x4',title:'Ошибка установки пакета',text:'dpkg вернул ошибку при распаковке com.sileo.package: не хватает места или файл занят. Освободите память и повторите.',line:'dpkg: error processing package com.sileo.package (--install): subprocess returned error 1'},
- sb:{code:'SB-0x5',title:'SpringBoard не ответил',text:'Перезапуск SpringBoard занял слишком много времени, устройство возвращено в безопасное состояние. Повторите запуск.',line:'watchdog: SpringBoard did not checkpoint in time'}
-};
-const MERRS={amethyst:['kern','amfi','mnt'],dopamine:['kern','amfi','mnt'],palera1n:['usb','kern','amfi'],fugu15:['kern','amfi','mnt'],serotonin:['kern','dpkg','sb'],bootstrap:['kern','dpkg','sb'],unc0ver:['kern','amfi','dpkg'],taurine:['kern','mnt','dpkg'],checkra1n:['usb','kern','amfi']};
-const RBERRS={
- nonce:{code:'RESTORE-0x2',title:'APNonce не совпал',text:'Устройство сгенерировало другой APNonce. futurerestore не может продолжить восстановление — повторите откат.',line:'futurerestore: APNonce mismatch (expected 0x3f2a…, got 0x91c4…)'},
- e3194:{code:'RESTORE-3194',title:'Ошибка восстановления 3194',text:'Сервер проверки Apple не отвечает или версия больше не подписывается. Проверьте подключение и повторите попытку.',line:'futurerestore: device restore failed, error 3194'},
- usbr:{code:'RESTORE-0x3',title:'Устройство отключилось от USB',text:'Связь с устройством потеряна во время записи прошивки. Подключите кабель напрямую и повторите откат.',line:'usb: device disconnected during restore'}
-};
+
 function showError(B,o){
   const lines=o.log||[];
   B.className='tsh';B.scrollTop=0;
@@ -429,7 +621,7 @@ function run(B,m,retry){
         if(job!==my)return;
         respring(()=>{
           S.jb=true;S.jbn=m.id;S.safe=false;S.tsave=null;save();
-          setTimeout(()=>{tab='home';view=null;if(B.isConnected&&B.className.indexOf('tsh')>=0)render(B)},60);
+          setTimeout(()=>{tab='apps';view=null;if(B.isConnected&&q('#app').classList.contains('on')&&q('#body').classList.contains('tsl'))render(B)},60);
           setTimeout(()=>toast(`Джейлбрейк ${m.name} активирован · Sileo установлен`),900);
         });
       },700);
@@ -439,7 +631,7 @@ function run(B,m,retry){
       const E=ERRORS[errKey],stName=m.stages[lines[Math.min(i,lines.length-1)].si].n;
       if(lastStage>=0&&steps[lastStage])steps[lastStage].className='ts-step fail';else if(steps[0])steps[0].className='ts-step fail';
       addLine('!',E.line);
-      setTimeout(()=>{if(job!==my)return;showError(B,{code:E.code,title:E.title,text:E.text,stage:'Этап: '+stName,log:log.slice(-14),retry:()=>run(B,m,true),close:()=>{view=m.id;render(B)}})},480);
+      setTimeout(()=>{if(job!==my)return;showError(B,{code:E.code,title:E.title,text:E.text,stage:'Этап: '+stName,log:log.slice(-14),retry:()=>run(B,m,true),close:()=>{tab='apps';view=null;render(B)}})},480);
       return;
     }
     const L=lines[i++],si=L.si,prevStage=lastStage;
@@ -457,6 +649,7 @@ function run(B,m,retry){
   };
   setTimeout(step,700);
 }
+
 
 /* ---------- откат / обновление iOS (реалистичный экран восстановления) ---------- */
 function runRollback(B,k,retry){
@@ -495,7 +688,7 @@ function runRollback(B,k,retry){
   const stop=()=>{cancelAnimationFrame(raf);timers.forEach(clearTimeout);timers=[]};
   const fail=(stepName,stepTitle)=>{
     const E=RBERRS[errKey];addLine('!',E.line);
-    timers.push(setTimeout(()=>{if(job!==my)return;showError(B,{heading:'Ошибка восстановления',code:E.code,title:E.title,text:E.text,stage:'Этап: '+stepName,log:rlog.slice(-14),retry:()=>runRollback(B,k,true),close:()=>{tab='rb';view=null;render(B)}})},900));
+    timers.push(setTimeout(()=>{if(job!==my)return;showError(B,{heading:'Ошибка восстановления',code:E.code,title:E.title,text:E.text,stage:'Этап: '+stepName,log:rlog.slice(-14),retry:()=>runRollback(B,k,true),close:()=>{tab='settings';view='rb';render(B)}})},900));
   };
   let acc=0;
   const runStep=(si)=>{
@@ -512,8 +705,8 @@ function runRollback(B,k,retry){
           save();
           setTimeout(()=>{
             toast(back?`${NATIVE_V} восстановлена`:hadJb?`Откат на iOS ${k} · джейлбрейк удалён`:`Откат завершён: iOS ${k}`);
-            tab='rb';view=null;
-            if(B.isConnected&&B.className.indexOf('tsh')>=0)render(B);
+            tab='settings';view='rb';
+            if(B.isConnected&&q('#app').classList.contains('on'))render(B);
           },700);
         });
       },1400));
@@ -546,62 +739,4 @@ function runRollback(B,k,retry){
   };
   timers.push(setTimeout(()=>runStep(0),600));
 }
-function askRollback(B,k){
-  const f=FW.find(x=>x.k===k)||FW[1],back=k===NATIVE_K;
-  if(!S.jb){runRollback(B,k);return}
-  openSheet(B,`<div class="ame-sht"><b>${back?'Вернуть '+NATIVE_V+'?':'Откатить iOS до '+k+'?'}</b><p>Сейчас активен джейлбрейк «${byId(activeId()).name}». После ${back?'возврата на '+NATIVE_V:'отката'} джейлбрейк, Sileo и твики будут удалены. Продолжить?</p></div><button class="ame-sbtn pri" data-ok="1">${back?'Вернуть '+NATIVE_V:'Откатить'}</button><button class="ame-sbtn" data-cancel="1">Отмена</button>`,(sh,close)=>{
-    sh.querySelector('[data-cancel]').onclick=close;
-    sh.querySelector('[data-ok]').onclick=()=>{close();runRollback(B,k)};
-  });
-}
-
-/* ---------- привязки ---------- */
-function bindView(B){
-  const v=B.querySelector('#tsView');if(!v)return;
-  v.querySelectorAll('[data-tab2]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab2;view=null;syncTabs(B);renderView(B);B.scrollTop=Math.max(0,B.scrollTop)});
-  v.querySelectorAll('[data-method]').forEach(b=>b.onclick=()=>{view=b.dataset.method;renderView(B);B.scrollTop=0});
-  v.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{view=null;renderView(B);B.scrollTop=0});
-  v.querySelectorAll('[data-about]').forEach(b=>b.onclick=()=>aboutSheet(B));
-  v.querySelectorAll('[data-ipa]').forEach(b=>b.onclick=()=>installIpa(B,+b.dataset.ipa));
-  v.querySelectorAll('[data-ipajb]').forEach(b=>b.onclick=()=>installIpa(B,+b.dataset.ipajb));
-  v.querySelectorAll('[data-gohome]').forEach(b=>b.onclick=()=>{const m=view?byId(view):null;home();setTimeout(()=>toast(m?'Откройте «'+m.name+'» на экране «Домой»':'Откройте приложение на экране «Домой»'),260)});
-  v.querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>askRollback(B,b.dataset.rb));
-  v.querySelectorAll('[data-rbgo]').forEach(b=>b.onclick=()=>{tab='rb';view=null;syncTabs(B);renderView(B);B.scrollTop=0});
-  const jb=v.querySelector('[data-jb]');
-  if(jb)jb.onclick=()=>{
-    const m=byId(jb.dataset.jb);
-    if(activeId()){toast('Сначала удалите активный джейлбрейк');return}
-    run(B,m);
-  };
-  const rb=v.querySelector('[data-respring]');
-  if(rb)rb.onclick=()=>respring(()=>setTimeout(()=>{toast('SpringBoard перезапущен');if(B.isConnected&&B.className.indexOf('tsh')>=0)render(B)},700));
-  const sf=v.querySelector('[data-safe]');
-  if(sf)sf.onclick=()=>{const id=activeId();respring(()=>{S.tsave={...S.t};S.t={};S.safe=true;save();setTimeout(()=>{toast('Включён безопасный режим. Твики отключены.');if(B.isConnected&&B.className.indexOf('tsh')>=0){view=id;render(B)}},700)})};
-  const us=v.querySelector('[data-unsafe]');
-  if(us)us.onclick=()=>{const id=activeId();respring(()=>{S.t=S.tsave||{};S.safe=false;S.tsave=null;save();setTimeout(()=>{toast('Безопасный режим выключен. Твики снова активны.');if(B.isConnected&&B.className.indexOf('tsh')>=0){view=id;render(B)}},700)})};
-  const dl=v.querySelector('[data-deljb]');
-  if(dl)dl.onclick=()=>deleteSheet(B,dl.dataset.deljb);
-}
-function syncTabs(B){B.querySelectorAll('.ts-tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab))}
-function render(B){
-  B.className='tsh';B.scrollTop=0;
-  B.innerHTML=headHTML()+'<div class="ts-view" id="tsView"></div>';
-  B.querySelectorAll('.ts-tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;view=null;syncTabs(B);renderView(B)});
-  renderView(B);
-}
-
-amethyst=()=>{
-  const B=q('#body');if(!B)return;
-  B.classList.remove('am2');
-  tab='home';view=null;ipaBusy={};
-  render(B);
-};
-window.__tsVersion=()=>{const sp=window.__ios17&&window.__ios17();if(sp)return {v:sp.v,b:sp.b,rolled:false,spoof:true,m:sp.m};return {v:curFW().v,b:curFW().b,rolled:rolled()}};
-window.__tsToast=m=>toast(m);
-window.__jbIcon=id=>IC[id]||null;
-window.__tsTab=k=>{const B=q('#body');if(!B)return;tab=k;view=null;render(B)};
-window.__tsAppData=id=>{
-  const m=byId(id);if(!m)return null;
-  return {id:m.id,name:m.name,ver:m.ver,kind:m.kind,support:m.support,devices:m.devices,exploits:m.exploits.slice(),desc:m.desc,ico:m.ico,c1:m.c1,c2:m.c2,fw:(m.fw||['16.0']).slice(),stages:m.stages,errs:(MERRS[m.id]||['kern']).slice(),errors:ERRORS,cur:curFW(),rolled:rolled(),compat:compat(m),active:activeId(),activeName:activeId()?byId(activeId()).name:'',jb:!!S.jb,safe:!!S.safe};
-};
 })();

@@ -117,6 +117,7 @@ function detailHTML(k){
   h+=`<button class="sil-mainbtn${inq?' q':ins?' rm':''}" data-q="${k}">${inq?'✓ В очереди':ins?'Убрать пакет':'Получить'}</button>`;
   h+=`<div class="sil-shots"><div class="sil-shot" style="background:linear-gradient(150deg,${c[0]},${c[1]})">${av(k,44)}<b>${esc(t[1])}</b><small>установлен в ${curOSLabel()}</small></div><div class="sil-shot alt"><u></u><u></u><u></u><b>${esc(t[2])}</b><small>${esc(CAT[k])} · ${m.size} КБ</small></div></div>`;
   h+=`<p class="sil-desc">${esc(m.long)}</p>`;
+  if(k==='gravitation')h+=`<div class="gv-head">${'GRAVITATION'.split('').map((c,i)=>`<span style="--i:${i}">${c}</span>`).join('')}</div><div class="gv-notes"><p class="gv-warn"><b>Finger Gravity will disable page scrolling while icons are unhinged.</b><small>Finger Gravity отключит прокрутку страниц, пока значки отцеплены.</small></p><p class="gv-hint"><b>SHAKE YOUR DEVICE TO UNHINGE YOUR ICONS!</b><small>Встряхните устройство, чтобы отцепить значки. Без датчика используйте кнопку «Встряхнуть значки» в настройках твика или в меню рабочего стола (долгое нажатие).</small></p></div>`;
   h+=`<div class="sil-hd">Сведения</div><div class="sil-card">`;
   [['Пакет',m.id],['Версия',m.ver],['Размер',m.size+' КБ'],['Раздел',CAT[k]],['Автор',m.author],['Репозиторий',m.repo],['Совместимость',curOSLabel()+' · arm64e']].forEach(([a,b])=>h+=`<div class="sil-rowv"><span>${esc(a)}</span><b>${esc(b)}</b></div>`);
   h+=`</div>`;
