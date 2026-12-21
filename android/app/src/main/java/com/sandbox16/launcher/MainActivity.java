@@ -88,20 +88,87 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Скорость и стиль анимаций из настроек лаунчера — для собственного окна лаунчера. */
+    private String animStyleKey(int style) {
+        if (style == 4) return "mat";
+        if (style == 0) return "spring";
+        if (style == 1) return "fade";
+        if (style == 2) return "up";
+        return "none";
+    }
+
+    private String animSpeedKey(int spd) {
+        if (spd >= 140) return "fast";
+        if (spd <= 75) return "slow";
+        return "normal";
+    }
+
+    private int resId(String name, String type) {
+        try {
+            return getResources().getIdentifier(name, type, getPackageName());
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    private int homeOutRes(int style, int spd) {
+        int r = resId("ln_home_out_" + animStyleKey(style) + "_" + animSpeedKey(spd), "anim");
+        return r != 0 ? r : R.anim.ln_home_out_mat_normal;
+    }
+
+    /** Скорость и стиль анимаций из настроек лаунчера — для собственного окна лаунчера (возврат на стол из любого приложения). */
     private void applyAnimPrefsToWindow() {
         try {
             int res;
-            if (!animOn() || animStyle() == 3) res = R.style.LnWinOff;
-            else if (animSpd() >= 140) res = R.style.LnWinFast;
-            else if (animSpd() <= 75) res = R.style.LnWinSlow;
-            else res = R.style.LnWinNormal;
+            int style = animStyle();
+            if (!animOn() || style == 3) res = resId("LnWinOff", "style");
+            else res = resId("LnWin_" + animStyleKey(style) + "_" + animSpeedKey(animSpd()), "style");
+            if (res == 0) res = resId("LnWin_mat_normal", "style");
             WindowManager.LayoutParams lp = getWindow().getAttributes();
             if (lp.windowAnimations != res) {
                 lp.windowAnimations = res;
                 getWindow().setAttributes(lp);
             }
         } catch (Exception ignored) {
+        }
+    }
+
+    private boolean sysAnimGranted() {
+        try {
+            return checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Системные анимации Android для всех приложений на устройстве (нужно разрешение WRITE_SECURE_SETTINGS через ADB или root). */
+    private boolean applySystemAnimInternal(int spd, boolean anim, boolean enable) {
+        try {
+            SharedPreferences sp = getSharedPreferences(PREFS, MODE_PRIVATE);
+            android.content.ContentResolver cr = getContentResolver();
+            if (!enable) {
+                if (sp.getBoolean("sysanim_applied", false)) {
+                    Settings.Global.putFloat(cr, Settings.Global.WINDOW_ANIMATION_SCALE, sp.getFloat("sysanim_orig_win", 1f));
+                    Settings.Global.putFloat(cr, Settings.Global.TRANSITION_ANIMATION_SCALE, sp.getFloat("sysanim_orig_trans", 1f));
+                    Settings.Global.putFloat(cr, Settings.Global.ANIMATOR_DURATION_SCALE, sp.getFloat("sysanim_orig_dur", 1f));
+                    sp.edit().putBoolean("sysanim_applied", false).apply();
+                }
+                return true;
+            }
+            if (!sysAnimGranted()) return false;
+            if (!sp.getBoolean("sysanim_applied", false)) {
+                float ow = Settings.Global.getFloat(cr, Settings.Global.WINDOW_ANIMATION_SCALE, 1f);
+                float ot = Settings.Global.getFloat(cr, Settings.Global.TRANSITION_ANIMATION_SCALE, 1f);
+                float od = Settings.Global.getFloat(cr, Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
+                sp.edit().putFloat("sysanim_orig_win", ow).putFloat("sysanim_orig_trans", ot)
+                        .putFloat("sysanim_orig_dur", od).putBoolean("sysanim_applied", true).apply();
+            }
+            float sc = anim ? Math.max(0.25f, Math.min(3f, 100f / Math.max(30, spd))) : 0f;
+            Settings.Global.putFloat(cr, Settings.Global.WINDOW_ANIMATION_SCALE, sc);
+            Settings.Global.putFloat(cr, Settings.Global.TRANSITION_ANIMATION_SCALE, sc);
+            Settings.Global.putFloat(cr, Settings.Global.ANIMATOR_DURATION_SCALE, sc);
+            return true;
+        } catch (Exception e) {
+            return false;
         }
     }
 
@@ -134,7 +201,7 @@ public class MainActivity extends Activity {
                 return;
             }
             int res = openAnimRes(style, spd);
-            int outRes = spd >= 140 ? R.anim.ln_home_out_fast : (spd <= 75 ? R.anim.ln_home_out_slow : R.anim.ln_home_out_normal);
+            int outRes = homeOutRes(style, spd);
             startActivity(i);
             overridePendingTransition(res, outRes);
         } catch (Exception ignored) {
@@ -250,6 +317,34 @@ public class MainActivity extends Activity {
                 public void run() {
                     applyAnimPrefsToWindow();
                     launchApp(pkg, x, y, w, h, spd, anim, style);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean hasSystemAnimPermission() {
+            return sysAnimGranted();
+        }
+
+        @JavascriptInterface
+        public boolean applySystemAnim(final int spd, final boolean anim, final boolean enable) {
+            return applySystemAnimInternal(spd, anim, enable);
+        }
+
+        @JavascriptInterface
+        public void openDeveloperSettings() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    suppressLock = true;
+                    try {
+                        startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
+                    } catch (Exception e) {
+                        try {
+                            startActivity(new Intent(Settings.ACTION_SETTINGS));
+                        } catch (Exception ignored) {
+                        }
+                    }
                 }
             });
         }

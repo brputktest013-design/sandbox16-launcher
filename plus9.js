@@ -1256,7 +1256,7 @@ const phEl=q('#ph'),wgEl=q('#wg'),hmEl=q('#grid')?q('#grid').parentNode:null;
 if(!phEl||!wgEl||!hmEl)return;
 
 /* ---------- настройки лаунчера ---------- */
-const LN_DEF={spd:100,anim:true,open:4,matR:24,scrim:25,spring:50,wave:true,press:true,parallax:50,notif:true,cols:4,ic:66,labels:true,wg:true,dock:true,dockfloat:false,dockalpha:25,status:true,widgets:['cal','wx'],playing:false,lock:true};
+const LN_DEF={spd:100,anim:true,open:4,matR:24,scrim:25,spring:50,wave:true,press:true,parallax:50,notif:true,cols:4,ic:66,labels:true,wg:true,dock:true,dockfloat:false,dockalpha:25,status:true,widgets:['cal','wx'],playing:false,lock:true,sysanim:false};
 const ln=()=>{
   if(!S.ln||typeof S.ln!=='object')S.ln={};
   for(const k in LN_DEF){if(S.ln[k]===undefined)S.ln[k]=Array.isArray(LN_DEF[k])?LN_DEF[k].slice():LN_DEF[k]}
@@ -1540,6 +1540,12 @@ function renderLn(){
   h+=swRow('locksvc','Экран блокировки при включении телефона',!isAnd?'Доступно в приложении Sandbox16 для Android':(lockSvc&&hasOv?'При включении экрана показывать экран блокировки лаунчера вместо системного':(lockSvc?'Нужно разрешить показ поверх других окон — нажмите':'Показывать экран блокировки лаунчера при включении экрана')),lockSvc&&hasOv);
   h+='</div>';
   h+='<div class="s18-grp"><div class="s18-row nav" id="lnLockNowRow"><span class="s18-lbl">Заблокировать сейчас<small>Показать экран блокировки лаунчера</small></span><span class="s18-chev">›</span></div><div class="s18-row nav" id="lnLockSysRow"><span class="s18-lbl">Системный экран блокировки<small>'+(isAnd?'Отключите его в настройках Android (Нет / Свайп), чтобы не появлялся экран Android':'Настройки блокировки Android — только в приложении для Android')+'</small></span><span class="s18-chev">›</span></div></div>';
+  const sysGranted=isAnd&&Android.hasSystemAnimPermission?(()=>{try{return !!Android.hasSystemAnimPermission()}catch(e){return false}})():false;
+  h+='<div class="s18-sect">АНИМАЦИИ НА УСТРОЙСТВЕ</div><div class="s18-grp ln-g">';
+  h+=swRow('sysanim','Анимации всех приложений Android','Системные анимации открытия, закрытия и переключения любых приложений на телефоне',l.sysanim===true);
+  h+='<div class="ln-hint" id="lnSysHint">'+(!isAnd?'Доступно в приложении Sandbox16 для Android':(sysGranted?(l.sysanim===true?('Разрешение выдано. Скорость '+(l.anim!==false?l.spd+'%':'— анимации выключены')+' и стиль «'+({4:'Material',0:'Пружина',1:'Затухание',2:'Снизу',3:'Без'}[+l.open]||'Material')+'» применяются к системным анимациям всех приложений Android. Скорость 100% — обычная, меньше 100% — быстрее, больше 100% — медленнее.'):'Разрешение выдано. Включите переключатель — скорость и стиль из настроек лаунчера будут применяться к системным анимациям всех приложений Android (открытие, закрытие, переключение).'):'Чтобы менять скорость анимаций всех приложений на устройстве, выдайте разрешение через ADB: pm grant com.sandbox16.launcher android.permission.WRITE_SECURE_SETTINGS (или через root), затем включите переключатель. Без разрешения можно открыть настройки анимаций Android и выставить их вручную.'))+'</div>';
+  h+='<div class="s18-row nav" id="lnDevAnimRow"><span class="s18-lbl">Анимации Android (для разработчиков)<small>'+(isAnd?'Открыть системные настройки скорости анимаций':'Доступно в приложении Sandbox16 для Android')+'</small></span><span class="s18-chev">›</span></div>';
+  h+='</div>';
   h+='<div class="s18-sect">ОФОРМЛЕНИЕ</div><div class="s18-grp ln-g">';
   h+=segRow('icons','Стиль значков',[['light','Светлые'],['dark','Тёмные'],['tint','Тонированные']],sys.icons||'light');
   h+='<div class="s18-row nav" id="lnWallRow"><span class="s18-lbl">Обои<small>Фон экрана блокировки и стола</small></span><span class="s18-chev">›</span></div>';
@@ -1605,6 +1611,10 @@ function renderLn(){
     else{try{note('Системный экран блокировки','Отключите блокировку Android в настройках телефона')}catch(e){}}
   });
   window.__refreshLockService=()=>{try{if(q('.ln-page'))renderLn()}catch(e){}};
+  bind('lnDevAnimRow',()=>{
+    if(window.Android&&Android.openDeveloperSettings){try{Android.openDeveloperSettings();return}catch(e){}}
+    try{note('Анимации Android','Откройте «Для разработчиков → Анимация окон / Переходы / Длительность анимации»')}catch(e){}
+  });
   bind('lnUpdRow',()=>{
     const url='https://github.com/brputktest013-design/sandbox16-launcher/releases/tag/apk-latest';
     if(window.Android&&Android.openUpdates){try{Android.openUpdates();return}catch(e){}}
@@ -1642,7 +1652,9 @@ function applyLn(){
   try{S.sys.anim=+l.open||0;spring=lnSpringCss(l.spring);springE=lnSpringCss(l.spring)}catch(e){}
   try{phEl.style.setProperty('--ln-matr',Math.max(8,Math.min(48,+l.matR||24))+'px')}catch(e){}
   try{phEl.style.setProperty('--ln-scrim',(Math.max(0,Math.min(70,l.scrim==null?25:+l.scrim))/100).toFixed(2))}catch(e){}
+  try{phEl.classList.toggle('ln-sysanim',l.sysanim===true)}catch(e){}
   try{if(window.Android&&Android.setAnimPrefs)Android.setAnimPrefs(+l.spd||100,l.anim!==false,+l.open||0,+l.spring||50)}catch(e){}
+  try{if(window.Android&&Android.applySystemAnim)Android.applySystemAnim(+l.spd||100,l.anim!==false,l.sysanim===true)}catch(e){}
   if(l.widgets.join(',')!==wgSig){try{renderWidgets()}catch(e){}}
 }
 

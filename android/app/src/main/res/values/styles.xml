@@ -5,19 +5,55 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowAnimationStyle">@style/LnWinNormal</item>
+        <item name="android:windowAnimationStyle">@style/LnWin_mat_normal</item>
     </style>
-    <style name="LnWinNormal">
-        <item name="android:windowEnterAnimation">@anim/ln_home_in_normal</item>
-        <item name="android:windowExitAnimation">@anim/ln_home_out_normal</item>
+    <style name="LnWin_mat_fast">
+        <item name="android:windowEnterAnimation">@anim/ln_home_in_mat_fast</item>
+        <item name="android:windowExitAnimation">@anim/ln_home_out_mat_fast</item>
     </style>
-    <style name="LnWinFast">
-        <item name="android:windowEnterAnimation">@anim/ln_home_in_fast</item>
-        <item name="android:windowExitAnimation">@anim/ln_home_out_fast</item>
+    <style name="LnWin_mat_normal">
+        <item name="android:windowEnterAnimation">@anim/ln_home_in_mat_normal</item>
+        <item name="android:windowExitAnimation">@anim/ln_home_out_mat_normal</item>
     </style>
-    <style name="LnWinSlow">
-        <item name="android:windowEnterAnimation">@anim/ln_home_in_slow</item>
-        <item name="android:windowExitAnimation">@anim/ln_home_out_slow</item>
+    <style name="LnWin_mat_slow">
+        <item name="android:windowEnterAnimation">@anim/ln_home_in_mat_slow</item>
+        <item name="android:windowExitAnimation">@anim/ln_home_out_mat_slow</item>
+    </style>
+    <style name="LnWin_spring_fast">
+        <item name="android:windowEnterAnimation">@anim/ln_home_in_spring_fast</item>
+        <item name="android:windowExitAnimation">@anim/ln_home_out_spring_fast</item>
+    </style>
+    <style name="LnWin_spring_normal">
+        <item name="android:windowEnterAnimation">@anim/ln_home_in_spring_normal</item>
+        <item name="android:windowExitAnimation">@anim/ln_home_out_spring_normal</item>
+    </style>
+    <style name="LnWin_spring_slow">
+        <item name="android:windowEnterAnimation">@anim/ln_home_in_spring_slow</item>
+        <item name="android:windowExitAnimation">@anim/ln_home_out_spring_slow</item>
+    </style>
+    <style name="LnWin_fade_fast">
+        <item name="android:windowEnterAnimation">@anim/ln_home_in_fade_fast</item>
+        <item name="android:windowExitAnimation">@anim/ln_home_out_fade_fast</item>
+    </style>
+    <style name="LnWin_fade_normal">
+        <item name="android:windowEnterAnimation">@anim/ln_home_in_fade_normal</item>
+        <item name="android:windowExitAnimation">@anim/ln_home_out_fade_normal</item>
+    </style>
+    <style name="LnWin_fade_slow">
+        <item name="android:windowEnterAnimation">@anim/ln_home_in_fade_slow</item>
+        <item name="android:windowExitAnimation">@anim/ln_home_out_fade_slow</item>
+    </style>
+    <style name="LnWin_up_fast">
+        <item name="android:windowEnterAnimation">@anim/ln_home_in_up_fast</item>
+        <item name="android:windowExitAnimation">@anim/ln_home_out_up_fast</item>
+    </style>
+    <style name="LnWin_up_normal">
+        <item name="android:windowEnterAnimation">@anim/ln_home_in_up_normal</item>
+        <item name="android:windowExitAnimation">@anim/ln_home_out_up_normal</item>
+    </style>
+    <style name="LnWin_up_slow">
+        <item name="android:windowEnterAnimation">@anim/ln_home_in_up_slow</item>
+        <item name="android:windowExitAnimation">@anim/ln_home_out_up_slow</item>
     </style>
     <style name="LnWinOff">
         <item name="android:windowEnterAnimation">@anim/ln_none</item>
