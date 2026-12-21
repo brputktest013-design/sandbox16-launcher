@@ -915,3 +915,12 @@ button.sk-row:active{background:rgba(255,255,255,.05)}
 #sws .rec-card b{font-size:19px;font-weight:700;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #sws .rec-card small{font-size:12px;opacity:.72;margin-top:-6px}
 #sws .rec-clear{position:absolute;right:18px;top:calc(env(safe-area-inset-top) + 18px);z-index:2;padding:7px 14px;border-radius:16px;background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:600;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+
+/* ===== Часы на столе, в виджете и строке состояния: толщина и шрифт по твикам ===== */
+#ph .wide b,#ph .lw-clock-t{font-family:var(--clk-fam,inherit);font-weight:var(--clk-w,600);color:var(--clk-col,inherit)}
+#ph #tm{font-family:var(--clk-fam,inherit);font-weight:var(--clk-w,600)}
+#ph .ln-dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 12px;background:#fff}
+#ph .ln-dev-cell{background:#f2f2f7;border-radius:12px;padding:9px 11px;min-width:0}
+#ph .ln-dev-cell small{display:block;font-size:11px;color:#8e8e93;margin-bottom:2px}
+#ph .ln-dev-cell b{display:block;font-size:13.5px;font-weight:600;line-height:1.25;color:#000;overflow-wrap:anywhere}
+#ph .s-dark .ln-dev-cell,.s-dark #ph .ln-dev-cell{background:#1c1c1e}

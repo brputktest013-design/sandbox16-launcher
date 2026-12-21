@@ -359,13 +359,13 @@ const next=i=>{if(!L.isConnected)return;const last=L.lastChild;if(last){last.fir
 TW.push(['clk','Свои часы','Шрифт, цвет и место часов на блокировке']);
 const FN={'Обычный':'system-ui','С засечками':'Georgia,serif','Моно':'ui-monospace,Menlo,monospace','Рукописный':'"Snell Roundhand",cursive','Мой шрифт':'myf'};
 const loadF=u=>new FontFace('myf',`url(${u})`).load().then(f=>document.fonts.add(f));try{if(localStorage.sbfont)loadF(localStorage.sbfont).catch(()=>{})}catch(e){}
-const clock=()=>{const c=S.t.clk?S.clk||{}:{},h=$('#big'),d=$('#date');h.style.fontFamily=d.style.fontFamily=c.f?FN[c.f]:'';h.style.color=d.style.color=c.c||'';h.style.fontSize=(c.s||88)+'px';d.style.marginTop=(c.y??50)+'px'};
+const clock=()=>{const c=S.t.clk?S.clk||{}:{},h=$('#big'),d=$('#date');h.style.fontFamily=d.style.fontFamily=c.f?FN[c.f]:'';h.style.color=d.style.color=c.c||'';h.style.fontSize=(c.s||88)+'px';h.style.fontWeight=S.t.clk?(+c.w||600):'';d.style.marginTop=(c.y??50)+'px'};
 const apply2=apply;apply=()=>{apply2();clock()};
 const ff=document.createElement('input');ff.type='file';ff.onchange=()=>{const f=ff.files[0];ff.value='';if(!f)return;const q=new FileReader();q.onload=()=>loadF(q.result).then(()=>{S.clk={...S.clk,f:'Мой шрифт'};save();clock();try{localStorage.sbfont=q.result}catch(e){note('Шрифт','Работает до перезапуска')}}).catch(()=>note('Шрифт','Нужен файл TTF или OTF'));q.readAsDataURL(f)};
 function clockPage(){const B=$('#body');$('#title').textContent='Часы и шрифты';B.innerHTML='';const set=(k,v)=>{S.clk={...S.clk,[k]:v};save();clock()};
 B.append(row('‹ Назад','','Назад',()=>settings()));
 const field=(n,tag,k,init)=>{const r=document.createElement('label');r.className='row';r.textContent=n;const e=document.createElement(tag);if(tag=='select'){Object.keys(FN).forEach(o=>e.add(new Option(o)));e.style.color='#0a84ff'}else{e.type=init.type;Object.assign(e,init)}e.value=S.clk?.[k]??init.value;e.oninput=()=>set(k,e.value);r.append(e);B.append(r)};
-field('Шрифт','select','f',{value:'Обычный'});field('Цвет','input','c',{type:'color',value:'#ffffff'});field('Размер','input','s',{type:'range',min:50,max:130,value:88});field('Высота','input','y',{type:'range',min:30,max:400,value:50});
+field('Шрифт','select','f',{value:'Обычный'});field('Цвет','input','c',{type:'color',value:'#ffffff'});field('Размер','input','s',{type:'range',min:50,max:130,value:88});field('Толщина','input','w',{type:'range',min:100,max:900,step:100,value:600});field('Высота','input','y',{type:'range',min:30,max:400,value:50});
 B.append(row('Свой шрифт','TTF или OTF','Выбрать',()=>ff.click()),row('Свои обои','Фото из галереи','Выбрать',()=>$('#photo').click()),row('Посмотреть','Экран блокировки','Блок',()=>{home();$('#lock').classList.remove('off')}))}
 const set3=settings;settings=p=>{set3(p);if(!p&&S.t.clk){const r=row('Часы и шрифты','','Открыть',clockPage);$('#body').prepend(r)}};
 shop=()=>{const B=$('#body');B.innerHTML='<div class="sh"><h3 id="sht"></h3><div id="pg" style="flex:1"></div><div class="tb"></div></div>';const pg=$('#pg');
@@ -390,7 +390,7 @@ const wr=document.createElement('div');wr.id='wr';$('#lock').insertBefore(wr,$('
 const vs=add('vs','button',$('#lock'));vs.className='btn';
 const pick2=v=>{S.clk={...S.clk,v,f:PR[v][1],s:v==4?110:88,y:50};save();apply()};
 vs.remove();
-const apply3=apply;apply=()=>{if(S.t.clk&&S.clk?.v==null)S.clk={...S.clk,v:0,f:'Playfair'};apply3();const on=S.t.clk;$('#lock').dataset.v=on?S.clk.v:'';vs.hidden=!on;if(on)vs.textContent=PR[S.clk.v][0]+' ›'};
+const apply3=apply;apply=()=>{if(S.t.clk&&S.clk?.v==null)S.clk={...S.clk,v:0,f:'Playfair',w:600};apply3();const on=S.t.clk;$('#lock').dataset.v=on?S.clk.v:'';vs.hidden=!on;if(on)vs.textContent=PR[S.clk.v][0]+' ›'};
 const page0=clockPage;clockPage=()=>{page0();const g=document.createElement('div');PR.forEach((p,i)=>g.append(row(p[0],S.clk?.v==i?'Выбрано':'','Поставить',()=>{pick2(i);clockPage()})));$('#body').firstChild.after(g)};
 TW.push(['ver','Экран версии','В духе OriginOS, три стиля в настройках']);
 const fw=()=>({name:'iPhone',ver:'18',logo:'◆',c:'#ffffff',...S.fw});
@@ -760,7 +760,7 @@ const r=t.firstChild.getBoundingClientRect(),mid=Math.abs(e.clientX-r.x-r.width/
 if(mid&&pool[nameOf(t)]==t||mid&&t.dir){const n=t.dir||(S.dirs['Папка '+nameOf(t)]=[nameOf(t)],'Папка '+nameOf(t));S.dirs[n].push(nameOf(b));S.ord=null;save();icons()}else{e.clientX<r.x+r.width/2?t.before(b):t.after(b);keep()}});
 ph.addEventListener('click',e=>{if(held||edit&&e.target.closest('.page .ic')){e.stopPropagation();e.preventDefault();held=false}},true);
 /* виджет, библиотека, разблокировка, заголовок */
-const wide=el('div',p1,{className:'wide'});const tickW=()=>{const n=new Date();wide.innerHTML=`<b>${n.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}</b><span>${n.toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'})}<br>Заряд ${bat?Math.round(bat.level*100):bl}%${(S.rem||[])[0]?'<br>Напоминаний: '+S.rem.length:''}</span>`};setInterval(tickW,1000);tickW();
+const wide=el('div',p1,{className:'wide'});const tickW=()=>{const n=new Date(),k=window.__clockLook?window.__clockLook():{weight:600,hour12:false};const hm=n.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit',hour12:!!k.hour12});const old=wide.querySelector('b');if(old){old.textContent=hm;old.style.fontFamily=k.fam||'';old.style.fontWeight=String(k.weight||600);old.style.color=k.color||''}else{wide.innerHTML='<b></b><span></span>';const b=wide.querySelector('b');b.textContent=hm;b.style.fontFamily=k.fam||'';b.style.fontWeight=String(k.weight||600);b.style.color=k.color||''}const sp=wide.querySelector('span');if(sp)sp.innerHTML=n.toLocaleDateString('ru',{weekday:'long',day:'numeric',month:'long'})+'<br>Заряд '+(bat?Math.round(bat.level*100):bl)+'%'+((S.rem||[])[0]?'<br>Напоминаний: '+S.rem.length:'')};setInterval(tickW,1000);tickW();window.__tickW=tickW;
 const p4=el('div',pages,{className:'page lib'});const CATS={'Общение':['Телефон','Сообщения','Видеозвонки','Почта','Контакты'],'Медиа':['Камера','Фото','Музыка','Подкасты','ТВ','Книги','Диктофон'],'Дела':['Календарь','Часы','Напоминания','Файлы','Журнал','Команды','Доска','Кошелёк','Пароли','Акции'],'Вокруг':['Браузер','Карты','Погода','Локатор','Компас','Переводчик','Магазин'],'Здоровье и дом':['Здоровье','Фитнес','Дом','Лупа','Рулетка','Советы']};
 for(const c in CATS){const g=el('div',p4);el('h4',g,{textContent:c});const w=el('div',g);CATS[c].forEach(n=>{const m=MORE.find(m=>m[0]==n);el('button',w,{className:'ic',onclick:()=>open_('more',n),innerHTML:`<i style="--c:hsl(${m[1]} 62% 44%)"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${m[2]}</svg></i>${n}`})})}
 el('b',dots,{textContent:'●'});
@@ -828,8 +828,8 @@ GL.nexus=`<path d="M10 14h28M24 14v22M16 36h16"/><path class="h" d="M8 42h32"/>`
 GL.souv=`<path d="M14 8h8v14h-8zM26 8h8v14h-8z" class="f"/><path d="M14 28h8v12h-8zM26 28h8v12h-8z"/>`;
 GL.analog=`<circle cx="24" cy="24" r="17"/><path d="M24 12v12l8 5"/><circle class="f" cx="24" cy="24" r="2"/>`;
 GL.byta=`<path d="M8 38L20 9l12 29M12 28h16"/><path class="f" d="M34 20h8v4h-3v14h-4V24h-1z"/>`;
-TS.nexus=[Fp('tf','Шрифт времени'),Rg('ts','Размер времени',48,150,2,96,' пкс'),Cl('tc','Цвет времени','#ffffff'),Fp('df','Шрифт даты'),Rg('ds','Размер даты',12,30,1,18,' пкс'),Cl('dc','Цвет даты','#ffffff'),Ch('fm','Формат даты',['пятница, 18 декабря','Пт, 18 дек','18.12.2026','18 декабря']),Ch('al','Выравнивание',['По центру','Слева','Справа']),Ch('h','Формат времени',['24 часа','12 часов'])];
-TS.souv=[Rg('ts','Размер цифр',60,160,2,100,' пкс'),Rg('lh','Расстояние между строками',50,120,2,80,'%'),Cl('hc','Цвет часов','#ffffff'),Cl('mc','Цвет минут','#ffd60a'),Ch('h','Формат',['24 часа','12 часов']),Fp('tf','Шрифт')];
+TS.nexus=[Fp('tf','Шрифт времени'),Rg('ts','Размер времени',48,150,2,96,' пкс'),Rg('tw','Толщина времени',100,900,100,600,''),Cl('tc','Цвет времени','#ffffff'),Fp('df','Шрифт даты'),Rg('ds','Размер даты',12,30,1,18,' пкс'),Cl('dc','Цвет даты','#ffffff'),Ch('fm','Формат даты',['пятница, 18 декабря','Пт, 18 дек','18.12.2026','18 декабря']),Ch('al','Выравнивание',['По центру','Слева','Справа']),Ch('h','Формат времени',['24 часа','12 часов'])];
+TS.souv=[Rg('ts','Размер цифр',60,160,2,100,' пкс'),Rg('tw','Толщина цифр',100,900,100,700,''),Rg('lh','Расстояние между строками',50,120,2,80,'%'),Cl('hc','Цвет часов','#ffffff'),Cl('mc','Цвет минут','#ffd60a'),Ch('h','Формат',['24 часа','12 часов']),Fp('tf','Шрифт')];
 TS.analog=[Rg('sz','Размер',120,280,10,200,' пкс'),Ch('fc','Циферблат',['Деления','Цифры','Минимализм']),Cl('hc','Цвет стрелок','#ffffff'),Cl('sc','Цвет секундной','#ff9f0a'),Sw('sec','Секундная стрелка',true)];
 TS.byta=[Fp('f','Шрифт'),Rg('ls','Межбуквенный интервал',-1,3,.5,0,' пкс'),Sw('b','Полужирный')];
 const twoX=n=>String(n).padStart(2,'0'),HX=(d,h)=>h?(d.getHours()%12||12):twoX(d.getHours());
@@ -840,12 +840,27 @@ clockMod=true;dt.textContent=DFX[nx?cf('nexus','fm'):0](d);dt.style.fontFamily=n
 if(a){const sz=cf('analog','sz'),hc=cf('analog','hc'),fc=cf('analog','fc'),s=d.getSeconds()+d.getMilliseconds()/1000,m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;let t='';for(let i=0;i<60;i++){const L=i%5?3:9;if(fc==2&&i%5)continue;if(fc==1&&i%5==0)continue;t+=`<line x1="100" y1="${6}" x2="100" y2="${6+L}" stroke="${hc}" stroke-width="${i%5?1:2.5}" opacity="${i%5?.55:1}" transform="rotate(${i*6} 100 100)"/>`}
 if(fc==1)for(let i=1;i<=12;i++)t+=`<text x="${100+78*Math.sin(i*Math.PI/6)}" y="${104-78*Math.cos(i*Math.PI/6)}" fill="${hc}" font-size="20" font-weight="600" text-anchor="middle" font-family="ui-rounded,system-ui">${i}</text>`;
 big.innerHTML=`<svg viewBox="0 0 200 200" width="${sz}" height="${sz}">${t}<line x1="100" y1="100" x2="100" y2="52" stroke="${hc}" stroke-width="5" stroke-linecap="round" transform="rotate(${h*30} 100 100)"/><line x1="100" y1="100" x2="100" y2="28" stroke="${hc}" stroke-width="3.5" stroke-linecap="round" transform="rotate(${m*6} 100 100)"/>${cf('analog','sec')?`<line x1="100" y1="112" x2="100" y2="22" stroke="${cf('analog','sc')}" stroke-width="1.6" transform="rotate(${s*6} 100 100)"/>`:''}<circle cx="100" cy="100" r="4" fill="${cf('analog','sec')?cf('analog','sc'):hc}"/></svg>`;big.style.cssText='font-size:0!important;margin:10px auto 0;display:block'}
-else if(sv){const f=cf('souv','h'),sz=cf('souv','ts');big.innerHTML=`<span style="color:${cf('souv','hc')}">${HX(d,f)}</span><br><span style="color:${cf('souv','mc')}">${twoX(d.getMinutes())}</span>`;big.style.cssText=`font-size:${sz}px!important;line-height:${cf('souv','lh')/100};font-family:${ffx(cf('souv','tf'))||'inherit'};text-align:${P.style.textAlign}`}
-else{const f=cf('nexus','h');big.textContent=HX(d,f)+':'+twoX(d.getMinutes());big.style.cssText=`font-size:${cf('nexus','ts')}px!important;color:${cf('nexus','tc')};font-family:${ffx(cf('nexus','tf'))||'inherit'}`}};
+else if(sv){const f=cf('souv','h'),sz=cf('souv','ts');big.innerHTML=`<span style="color:${cf('souv','hc')}">${HX(d,f)}</span><br><span style="color:${cf('souv','mc')}">${twoX(d.getMinutes())}</span>`;big.style.cssText=`font-size:${sz}px!important;line-height:${cf('souv','lh')/100};font-family:${ffx(cf('souv','tf'))||'inherit'};font-weight:${+cf('souv','tw')||700};text-align:${P.style.textAlign}`}
+else{const f=cf('nexus','h');big.textContent=HX(d,f)+':'+twoX(d.getMinutes());big.style.cssText=`font-size:${cf('nexus','ts')}px!important;color:${cf('nexus','tc')};font-family:${ffx(cf('nexus','tf'))||'inherit'};font-weight:${+cf('nexus','tw')||600}`}};
 const tickClock=()=>render($('#big'),$('#date'),new Date());setInterval(tickClock,250);tickClock();
 /* предпросмотр часов в карточке */
 const tvO=tview;tview=(k,box,full)=>{tvO(k,box,full);if(!['nexus','souv','analog'].includes(k))return;box.querySelector('.cpv')?.remove();const v=el('div',null,{className:'cpv'}),dd=el('div',v),bb=el('div',v);box.querySelector('.th')?.after(v);const u=()=>{if(!v.isConnected)return clearInterval(id);render(bb,dd,new Date(),k)},id=setInterval(u,250);u()};
-const applyT=apply;apply=()=>{applyT();const p=$('#ph'),b=S.t.byta;p.style.fontFamily=b?ffx(cf('byta','f')):'';if(b&&cf('byta','f'))document.fonts?.load(`16px "${FNN[cf('byta','f')]}"`).catch(()=>{});p.style.letterSpacing=b?cf('byta','ls')+'px':'';p.style.fontWeight=b&&cf('byta','b')?'600':'';tickClock()};
+/* единый вид часов (экран блокировки, часы на столе, виджет «Часы», строка состояния) по твикам */
+window.__clockLook=()=>{
+ const out={fam:'',weight:600,color:'',hour12:false};
+ try{
+  if(S.t.clk&&S.clk){if(S.clk.f&&FN[S.clk.f])out.fam=FN[S.clk.f];out.weight=Math.max(100,Math.min(900,+S.clk.w||600));out.color=S.clk.c||''}
+  else if(S.t.nexus){out.fam=ffx(cf('nexus','tf'))||'';out.weight=Math.max(100,Math.min(900,+cf('nexus','tw')||600));out.color=cf('nexus','tc')||''}
+  else if(S.t.souv){out.fam=ffx(cf('souv','tf'))||'';out.weight=Math.max(100,Math.min(900,+cf('souv','tw')||700));out.color=cf('souv','hc')||''}
+  if(!out.fam&&typeof FONT_TW!=='undefined'){for(const row of FONT_TW){if(S.t[row[0]]){const cv=row[2]?cf(row[0],row[2]):'';const fv=cv?ffx(cv):(cf(row[0],row[1])?ffx(cf(row[0],row[1])):'');if(fv)out.fam=fv;break}}}
+  if(S.t.byta&&cf('byta','b')&&!S.t.clk&&!S.t.nexus&&!S.t.souv)out.weight=Math.max(out.weight,700);
+  if(S.t.afont&&cf('afont','b')&&!S.t.clk&&!S.t.nexus&&!S.t.souv)out.weight=Math.max(out.weight,700);
+  if(S.t.nexus)out.hour12=!!cf('nexus','h');else if(S.t.souv)out.hour12=!!cf('souv','h');else if(S.t.sec)out.hour12=cf('sec','h')==1;else if(S.dev&&S.dev.h12)out.hour12=true;
+ }catch(e){}
+ return out;
+};
+window.__applyClockLook=()=>{try{const p=$('#ph'),k=window.__clockLook();p.style.setProperty('--clk-fam',k.fam||'inherit');p.style.setProperty('--clk-w',String(k.weight||600));p.style.setProperty('--clk-col',k.color||'');try{window.__tickW&&window.__tickW()}catch(e){};try{window.__updWidgets&&window.__updWidgets()}catch(e){}}catch(e){}};
+const applyT=apply;apply=()=>{applyT();const p=$('#ph'),b=S.t.byta;p.style.fontFamily=b?ffx(cf('byta','f')):'';if(b&&cf('byta','f'))document.fonts?.load(`16px "${FNN[cf('byta','f')]}"`).catch(()=>{});p.style.letterSpacing=b?cf('byta','ls')+'px':'';p.style.fontWeight=b&&cf('byta','b')?'600':'';window.__applyClockLook();tickClock()};
 /* ---------- код-пароль, звуки, обои, стопки, поиск, копия ---------- */
 S.snd=S.snd||{lock:true,key:true,hap:true};S.fid=S.fid??false;
 let AC;const tone=(f,d=.05,v=.06,ty='sine',at=0)=>{try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(1e-4,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}};

@@ -1256,7 +1256,7 @@ const phEl=q('#ph'),wgEl=q('#wg'),hmEl=q('#grid')?q('#grid').parentNode:null;
 if(!phEl||!wgEl||!hmEl)return;
 
 /* ---------- настройки лаунчера ---------- */
-const LN_DEF={spd:100,anim:true,open:4,matR:24,scrim:25,spring:50,wave:true,press:true,parallax:50,notif:true,cols:4,ic:66,labels:true,wg:true,dock:true,dockfloat:false,dockalpha:25,status:true,widgets:['cal','wx'],playing:false,lock:true,sysanim:false};
+const LN_DEF={spd:100,anim:true,open:4,matR:24,scrim:25,spring:50,wave:true,press:true,parallax:50,notif:true,cols:4,ic:66,labels:true,wg:true,dock:true,dockfloat:false,dockalpha:25,status:true,widgets:['cal','wx'],playing:false,lock:true,sysanim:false,autoDev:true};
 const ln=()=>{
   if(!S.ln||typeof S.ln!=='object')S.ln={};
   for(const k in LN_DEF){if(S.ln[k]===undefined)S.ln[k]=Array.isArray(LN_DEF[k])?LN_DEF[k].slice():LN_DEF[k]}
@@ -1341,15 +1341,16 @@ function updWidgets(){
   document.querySelectorAll('#iwWd').forEach(e=>e.textContent=wd);
   document.querySelectorAll('#iwMo').forEach(e=>e.textContent=moC);
   document.querySelectorAll('.lw-cal-day').forEach(e=>e.textContent=n.getDate());
-  const hm=n.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'});
-  document.querySelectorAll('.lw-clock-t').forEach(e=>e.textContent=hm);
+  const k=window.__clockLook?window.__clockLook():null;
+  const hm=n.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit',hour12:!!(k&&k.hour12)});
+  document.querySelectorAll('.lw-clock-t').forEach(e=>{e.textContent=hm;if(k){e.style.fontFamily=k.fam||'';e.style.fontWeight=String(k.weight||600);e.style.color=k.color||''}});
   const dt=n.toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'short'});
   document.querySelectorAll('.lw-clock-d').forEach(e=>e.textContent=dt);
   const lv=Math.max(0,Math.min(100,battLvl()));
   document.querySelectorAll('.lw-batt-pct').forEach(e=>e.textContent=lv+'%');
   document.querySelectorAll('.lw-batt-ring').forEach(e=>e.setAttribute('stroke-dashoffset',(113.1*(1-lv/100)).toFixed(1)));
 }
-setInterval(()=>{try{updWidgets()}catch(e){}},1000);
+setInterval(()=>{try{updWidgets()}catch(e){}},1000);window.__updWidgets=()=>{try{updWidgets()}catch(e){}};
 
 wgEl.addEventListener('click',e=>{
   const qb=e.target.closest('[data-open]');
@@ -1492,6 +1493,43 @@ phEl.addEventListener('contextmenu',e=>{
   if(t.closest('.page')||t.closest('#wg')||t===hmEl||t.closest('.full')){e.preventDefault();showLnMenu('home')}
 });
 
+/* ---------- данные устройства и автоподстройка лаунчера ---------- */
+window.__devInfo=()=>{
+  try{if(window.Android&&Android.deviceInfo){const j=JSON.parse(Android.deviceInfo()||'{}');if(j&&j.model)return j}}catch(e){}
+  let dark=false;try{dark=!!(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)}catch(e){}
+  const dpr=window.devicePixelRatio||1;
+  return {browser:true,mfr:'Браузер',model:(navigator.platform||'Устройство'),android:'—',sdk:0,w:screen.width,h:screen.height,dpw:Math.round(screen.width/dpr),dph:Math.round(screen.height/dpr),density:Math.round(dpr*160),densityX:dpr,dark:dark,fontScale:1,animScale:null,locale:(navigator.language||'ru-RU'),is24:true,ramTotal:(navigator.deviceMemory||0)*1024,ramAvail:0,storTotal:0,storFree:0,ver:'HTML',home:false,battery:(typeof bl==='number'?bl:87)};
+};
+window.__adaptDevice=(force)=>{
+  try{
+    const d=window.__devInfo();if(!d||d.browser)return false;
+    S.dev={mfr:d.mfr,model:d.model,android:d.android,sdk:d.sdk,w:d.w,h:d.h,dpw:d.dpw,dph:d.dph,density:d.density,dark:!!d.dark,fontScale:d.fontScale,animScale:d.animScale,locale:d.locale,is24:!!d.is24,ramTotal:d.ramTotal,ramAvail:d.ramAvail,storTotal:d.storTotal,storFree:d.storFree,ver:d.ver,home:!!d.home,battery:d.battery,h12:!d.is24};
+    const l=ln();
+    if(l.autoDev===false&&!force){save();return false}
+    let changed=false;
+    if(!!(S.sys&&S.sys.dark)!==!!d.dark){S.sys=S.sys||{};S.sys.dark=!!d.dark;changed=true}
+    const dpw=+d.dpw||390;
+    const ic=dpw<360?58:(dpw<390?62:(dpw<420?66:70));
+    if(+l.ic!==ic){l.ic=ic;changed=true}
+    let anim=true,spd=100;
+    if(d.animScale!=null){
+      const sc=+d.animScale;
+      if(sc<=0.05){anim=false;spd=100}
+      else{spd=Math.max(50,Math.min(200,Math.round((100/sc)/5)*5));if(Math.abs(100/sc-spd)>1)spd=Math.max(50,Math.min(200,Math.round(100/sc)))}
+    }
+    if(l.anim!==anim){l.anim=anim;changed=true}
+    if(+l.spd!==spd){l.spd=spd;changed=true}
+    save();
+    if(changed){
+      apply();
+      try{window.__applyClockLook&&window.__applyClockLook()}catch(e){}
+      try{window.__andBuild&&window.__andBuild()}catch(e){}
+      try{if(typeof renderWidgets==='function')renderWidgets()}catch(e){}
+    }
+    return changed;
+  }catch(e){return false}
+};
+
 /* ---------- страница «Настройки лаунчера» ---------- */
 function renderLn(){
   const B=q('#body');if(!B)return;
@@ -1546,6 +1584,16 @@ function renderLn(){
   h+='<div class="ln-hint" id="lnSysHint">'+(!isAnd?'Доступно в приложении Sandbox16 для Android':(sysGranted?(l.sysanim===true?('Разрешение выдано. Скорость '+(l.anim!==false?l.spd+'%':'— анимации выключены')+' и стиль «'+({4:'Material',0:'Пружина',1:'Затухание',2:'Снизу',3:'Без'}[+l.open]||'Material')+'» применяются к системным анимациям всех приложений Android. Скорость 100% — обычная, меньше 100% — быстрее, больше 100% — медленнее.'):'Разрешение выдано. Включите переключатель — скорость и стиль из настроек лаунчера будут применяться к системным анимациям всех приложений Android (открытие, закрытие, переключение).'):'Чтобы менять скорость анимаций всех приложений на устройстве, выдайте разрешение через ADB: pm grant com.sandbox16.launcher android.permission.WRITE_SECURE_SETTINGS (или через root), затем включите переключатель. Без разрешения можно открыть настройки анимаций Android и выставить их вручную.'))+'</div>';
   h+='<div class="s18-row nav" id="lnDevAnimRow"><span class="s18-lbl">Анимации Android (для разработчиков)<small>'+(isAnd?'Открыть системные настройки скорости анимаций':'Доступно в приложении Sandbox16 для Android')+'</small></span><span class="s18-chev">›</span></div>';
   h+='</div>';
+  const dev=window.__devInfo?window.__devInfo():null;
+  h+='<div class="s18-sect">УСТРОЙСТВО</div><div class="s18-grp ln-g">';
+  h+=swRow('autoDev','Подстраивать под устройство','Тёмная тема, скорость анимаций, размер значков и формат времени как в системе',l.autoDev!==false);
+  if(dev){
+    const gb=v=>v?(v/1073741824).toFixed(1)+' ГБ':'—';
+    const cells=[['Модель',((dev.mfr?dev.mfr+' ':'')+(dev.model||'—')).trim()],['Android',(dev.android||'—')+(dev.sdk?' · API '+dev.sdk:'')],['Экран',dev.dpw+'×'+dev.dph+' dp'],['Разрешение и плотность',dev.w+'×'+dev.h+' px · '+dev.density+' dpi · ×'+(+dev.densityX||1).toFixed(2)],['Тёмная тема',dev.dark?'Включена':'Выключена'],['Масштаб анимаций',dev.animScale==null?'—':(+dev.animScale).toFixed(2)+'×'],['Масштаб шрифта',Math.round((+dev.fontScale||1)*100)+'%'],['Язык',dev.locale||'—'],['Формат времени',dev.is24?'24 часа':'12 часов'],['Память',dev.ramTotal?(dev.ramTotal>=1024?(dev.ramTotal/1024).toFixed(1)+' ГБ':dev.ramTotal+' МБ')+(dev.ramAvail?' · свободно '+Math.round(dev.ramAvail)+' МБ':''):'—'],['Накопитель',dev.storTotal?(gb(dev.storFree)+' свободно из '+gb(dev.storTotal)):'—'],['Заряд',dev.battery!=null?dev.battery+'%':'—'],['Версия лаунчера',dev.ver||'—'],['Лаунчер по умолчанию',dev.home?'Да':'Нет']];
+    h+='<div class="ln-dev-grid">'+cells.map(c=>'<div class="ln-dev-cell"><small>'+esc(c[0])+'</small><b>'+esc(String(c[1]))+'</b></div>').join('')+'</div>';
+  }
+  h+='<div class="ln-hint">'+((dev&&!dev.browser)?(l.autoDev!==false?'Лаунчер подстраивает тёмную тему, скорость анимаций, размер значков и формат времени под настройки телефона. Данные устройства считаны из Android и обновляются при изменении настроек системы.':'Автоподстройка выключена — используются только ваши настройки лаунчера.'):('Данные из браузера: экран '+screen.width+'×'+screen.height+', плотность '+(+devicePixelRatio||1).toFixed(2)+'×, язык '+(navigator.language||'—')+'. В приложении для Android здесь будут модель, версия Android, память и накопитель.'))+'</div>';
+  h+='</div>';
   h+='<div class="s18-sect">ОФОРМЛЕНИЕ</div><div class="s18-grp ln-g">';
   h+=segRow('icons','Стиль значков',[['light','Светлые'],['dark','Тёмные'],['tint','Тонированные']],sys.icons||'light');
   h+='<div class="s18-row nav" id="lnWallRow"><span class="s18-lbl">Обои<small>Фон экрана блокировки и стола</small></span><span class="s18-chev">›</span></div>';
@@ -1570,7 +1618,7 @@ function renderLn(){
         return;
       }
       const cur=k==='dockfloat'?(l2[k]===true):(l2[k]!==false);
-      l2[k]=!cur;save();apply();renderLn();
+      l2[k]=!cur;save();apply();if(k==='autoDev'&&l2[k]){try{window.__adaptDevice&&window.__adaptDevice(true)}catch(e){}}renderLn();
     };
   });
   B.querySelectorAll('[data-lnrg]').forEach(inp=>{
@@ -1620,7 +1668,7 @@ function renderLn(){
     if(window.Android&&Android.openUpdates){try{Android.openUpdates();return}catch(e){}}
     try{window.open(url,'_blank')}catch(e){}
   });
-  window.__refreshDefault=()=>{try{if(q('.ln-page'))renderLn()}catch(e){}};
+  window.__refreshDefault=()=>{try{window.__adaptDevice&&window.__adaptDevice()}catch(e){};try{if(q('.ln-page'))renderLn()}catch(e){}};
 }
 
 function applyLn(){
@@ -1663,5 +1711,5 @@ const lnApply=apply;apply=()=>{lnApply();applyLn()};
 const lnSettings=settings;settings=p=>{lnSettings(p);if(p==='Лаунчер'){try{renderLn()}catch(e){console.error('lnSettings',e)}}};
 
 /* ---------- запуск ---------- */
-try{ln();renderWidgets();applyLn();window.__ln=ln;window.__lnAnim=()=>{const l=ln();return{spd:+l.spd||100,anim:l.anim!==false,open:+l.open||0,spring:+l.spring||0,matR:+l.matR||24,scrim:l.scrim==null?25:+l.scrim}}}catch(e){console.error('lnInit',e)}
+try{ln();renderWidgets();applyLn();window.__ln=ln;window.__lnAnim=()=>{const l=ln();return{spd:+l.spd||100,anim:l.anim!==false,open:+l.open||0,spring:+l.spring||0,matR:+l.matR||24,scrim:l.scrim==null?25:+l.scrim}};setTimeout(()=>{try{window.__adaptDevice&&window.__adaptDevice();window.__applyClockLook&&window.__applyClockLook()}catch(e){}},300)}catch(e){console.error('lnInit',e)}
 })();

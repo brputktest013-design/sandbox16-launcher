@@ -5,12 +5,19 @@ import android.app.Activity;
 import android.app.ActivityOptions;
 import android.app.KeyguardManager;
 import android.app.role.RoleManager;
+import android.app.ActivityManager;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.provider.Settings;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.os.Environment;
+import android.os.StatFs;
+import android.text.format.DateFormat;
+import android.util.DisplayMetrics;
+import java.util.Locale;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -131,6 +138,91 @@ public class MainActivity extends Activity {
             }
         } catch (Exception ignored) {
         }
+    }
+
+    private boolean isDefaultHomeInternal() {
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                RoleManager rm = (RoleManager) getSystemService(ROLE_SERVICE);
+                if (rm != null) return rm.isRoleHeld(RoleManager.ROLE_HOME);
+            }
+        } catch (Exception ignored) {
+        }
+        try {
+            Intent home = new Intent(Intent.ACTION_MAIN);
+            home.addCategory(Intent.CATEGORY_HOME);
+            ResolveInfo ri = getPackageManager().resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
+            return ri != null && ri.activityInfo != null && getPackageName().equals(ri.activityInfo.packageName);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private int batteryValue() {
+        try {
+            Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (b == null) return 100;
+            int level = b.getIntExtra("level", -1);
+            int scale = b.getIntExtra("scale", 100);
+            if (level < 0 || scale <= 0) return 100;
+            return Math.max(0, Math.min(100, Math.round(level * 100f / scale)));
+        } catch (Exception e) {
+            return 100;
+        }
+    }
+
+    /** Все данные устройства для раздела «Устройство» в настройках лаунчера. */
+    private String deviceInfoJson() {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("mfr", Build.MANUFACTURER);
+            o.put("model", Build.MODEL);
+            o.put("device", Build.DEVICE);
+            o.put("android", Build.VERSION.RELEASE);
+            o.put("sdk", Build.VERSION.SDK_INT);
+            DisplayMetrics dm = getResources().getDisplayMetrics();
+            o.put("w", dm.widthPixels);
+            o.put("h", dm.heightPixels);
+            o.put("dpw", Math.round(dm.widthPixels / dm.density));
+            o.put("dph", Math.round(dm.heightPixels / dm.density));
+            o.put("density", Math.round(dm.density * 160));
+            o.put("densityX", dm.density);
+            Configuration cfg = getResources().getConfiguration();
+            boolean dark = (cfg.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+            o.put("dark", dark);
+            o.put("fontScale", cfg.fontScale);
+            float as = 1f;
+            try {
+                as = Settings.Global.getFloat(getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
+            } catch (Exception ignored) {
+            }
+            o.put("animScale", as);
+            o.put("locale", Locale.getDefault().getLanguage() + "-" + Locale.getDefault().getCountry());
+            o.put("is24", DateFormat.is24HourFormat(MainActivity.this));
+            try {
+                ActivityManager am = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
+                ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+                am.getMemoryInfo(mi);
+                o.put("ramTotal", mi.totalMem / 1048576L);
+                o.put("ramAvail", mi.availMem / 1048576L);
+            } catch (Exception ignored) {
+            }
+            try {
+                StatFs sf = new StatFs(Environment.getDataDirectory().getPath());
+                o.put("storTotal", sf.getTotalBytes());
+                o.put("storFree", sf.getAvailableBytes());
+            } catch (Exception ignored) {
+            }
+            try {
+                PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
+                o.put("ver", pi.versionName + " (" + pi.versionCode + ")");
+            } catch (Exception ignored) {
+            }
+            o.put("home", isDefaultHomeInternal());
+            o.put("battery", batteryValue());
+        } catch (Exception ignored) {
+        }
+        return o.toString();
     }
 
     private boolean sysAnimGranted() {
@@ -362,6 +454,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String deviceInfo() {
+            return deviceInfoJson();
+        }
+
+        @JavascriptInterface
         public String version() {
             try {
                 PackageInfo pi = getPackageManager().getPackageInfo(getPackageName(), 0);
@@ -484,21 +581,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean isDefaultHome() {
-            try {
-                if (Build.VERSION.SDK_INT >= 29) {
-                    RoleManager rm = (RoleManager) getSystemService(ROLE_SERVICE);
-                    if (rm != null) return rm.isRoleHeld(RoleManager.ROLE_HOME);
-                }
-            } catch (Exception ignored) {
-            }
-            try {
-                Intent home = new Intent(Intent.ACTION_MAIN);
-                home.addCategory(Intent.CATEGORY_HOME);
-                ResolveInfo ri = getPackageManager().resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
-                return ri != null && ri.activityInfo != null && getPackageName().equals(ri.activityInfo.packageName);
-            } catch (Exception e) {
-                return false;
-            }
+            return isDefaultHomeInternal();
         }
 
         @JavascriptInterface
@@ -533,16 +616,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public int battery() {
-            try {
-                Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-                if (b == null) return 100;
-                int level = b.getIntExtra("level", -1);
-                int scale = b.getIntExtra("scale", 100);
-                if (level < 0 || scale <= 0) return 100;
-                return Math.max(0, Math.min(100, Math.round(level * 100f / scale)));
-            } catch (Exception e) {
-                return 100;
-            }
+            return batteryValue();
         }
     }
 
@@ -678,6 +752,14 @@ public class MainActivity extends Activity {
             return;
         }
         super.onActivityResult(requestCode, resultCode, data);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (web != null) {
+            web.evaluateJavascript("window.__adaptDevice&&window.__adaptDevice()", null);
+        }
     }
 
     @Override
