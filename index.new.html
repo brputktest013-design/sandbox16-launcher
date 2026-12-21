@@ -2125,6 +2125,43 @@ button.sk-row:active{background:rgba(255,255,255,.05)}
 #ph .ln-dev-cell b{display:block;font-size:13.5px;font-weight:600;line-height:1.25;color:#000;overflow-wrap:anywhere}
 #ph .s-dark .ln-dev-cell,.s-dark #ph .ln-dev-cell{background:#1c1c1e}
 
+/* ================= Новые твики из подборок TikTok «джейлбрейк Айфон» ================= */
+/* Zeppelin: текст/логотип оператора в строке состояния */
+#zepp{display:none;font-size:13px;font-weight:500;letter-spacing:.1px;opacity:.95;margin-left:2px}
+#ph.t-zeppelin #zepp{display:inline}
+/* Cowabunga Lite: стеклянная строка состояния и процент батареи */
+#ph.t-cowabunga:not(.cowa-noglass) #st{background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);margin:0 10px;border-radius:16px;padding:10px 18px 2px}
+#ph.t-cowabunga #bp{display:inline!important;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+#ph.t-cowabunga.cowa-nopct #bp{display:none!important}
+/* Battery Toolkit: лимит зарядки */
+#ph.t-battoolkit #bp{display:inline!important;color:#30d158;font-weight:700;font-variant-numeric:tabular-nums}
+#ph.t-battoolkit:not(.bt-nobadge) #ccb svg{filter:drop-shadow(0 0 4px rgba(48,209,88,.65))}
+/* Nugget: приветствие на экране блокировки */
+#ngt{display:none;margin-top:14px;font-size:15px;font-weight:600;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35);flex-direction:column;align-items:center;gap:7px}
+#ph.t-nugget #ngt{display:flex}
+#ngt i{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.38);padding:3px 10px;border-radius:999px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+/* Misaka: неоновые рамки виджетов, дока и значков */
+#ph.t-misaka #wg .iw,#ph.t-misaka #wg>div{box-shadow:0 0 0 1.5px rgba(255,255,255,.34),0 0 20px rgba(var(--mis-a,168,85,247),.6),0 0 36px rgba(var(--mis-b,56,189,248),.35)}
+#ph.t-misaka #grid .ic i{box-shadow:0 0 0 1.5px rgba(255,255,255,.25),0 0 14px rgba(var(--mis-a,168,85,247),.5)}
+#ph.t-misaka #dock{box-shadow:0 0 0 1.5px rgba(255,255,255,.25),0 0 24px rgba(var(--mis-a,168,85,247),.5)}
+/* TrollFools: плашка о внедрённых твиках внутри приложений */
+#tfp{display:none;position:absolute;bottom:calc(env(safe-area-inset-bottom) + 30px);right:14px;z-index:9;align-items:center;gap:6px;font-size:11px;font-weight:700;color:#fff;background:rgba(14,116,144,.9);padding:5px 11px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.28);pointer-events:none;letter-spacing:.1px;white-space:nowrap}
+#tfp::before{content:"";width:6px;height:6px;border-radius:50%;background:#67e8f9;box-shadow:0 0 8px #67e8f9}
+#ph.t-trollfools:not(.tf-nobadge) #app.on #tfp{display:inline-flex}
+/* LiveContainer: чип на рабочем столе */
+#lvc{display:none;position:absolute;top:calc(env(safe-area-inset-top) + 42px);left:50%;transform:translateX(-50%);z-index:2;font-size:11px;font-weight:700;color:#fff;background:rgba(154,52,18,.85);padding:4px 12px;border-radius:999px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22);letter-spacing:.1px}
+#ph.t-livecontainer #lvc{display:inline-flex}
+#ph.t-livecontainer #app.on ~ #lvc{display:none}
+/* Serotonin: радужное свечение по краям экрана */
+@keyframes ser-glow{from{box-shadow:inset 0 0 30px rgba(168,85,247,calc(var(--ser-glow,.45) * .7)),inset 0 0 10px rgba(56,189,248,calc(var(--ser-glow,.45) * .8))}to{box-shadow:inset 0 0 54px rgba(244,114,182,var(--ser-glow,.45)),inset 0 0 16px rgba(168,85,247,var(--ser-glow,.45))}}
+#ph.t-serotonin{animation:ser-glow 3.2s ease-in-out infinite alternate}
+/* PureKFD: неоновая рамка дока и цветные точки страниц */
+#ph.t-purekfd #dock{box-shadow:0 0 0 1.5px rgba(255,255,255,.22),0 0 22px rgba(244,63,94,.5),0 0 34px rgba(56,189,248,.38)}
+#ph.t-purekfd:not(.pk-nodots) #dots b.on{background:linear-gradient(90deg,#f43f5e,#a855f7,#38bdf8)}
+#ph.t-purekfd:not(.pk-nodots) #dots b:not(.on){background:rgba(244,63,94,.45)}
+/* Bootstrap: индикатор в строке состояния */
+#ph.t-bootstrap:not(.bs-nobadge) #st::after{content:"Bootstrap";position:absolute;left:50%;transform:translateX(-50%);top:14px;font-size:9.5px;font-weight:800;letter-spacing:.4px;color:#dcfce7;background:rgba(21,128,61,.72);padding:2px 8px;border-radius:999px;border:1px solid rgba(187,247,208,.55);line-height:1.3}
+
 .sil-scroll.nopad{padding:0;display:flex;flex-direction:column}
 
 </style>
@@ -2465,7 +2502,7 @@ shop=()=>{const B=$('#body');B.innerHTML='<div class="sh"><h3 id="sht"></h3><div
  tabs=[...B.querySelector('.tb').children];tabs[0].click()};
 /* ---------- действие твиков ---------- */
 const ccb=$('#ccb'),zp=document.createElement('span'),bp=document.createElement('span');zp.id='zp';bp.id='bp';ccb.prepend(zp);ccb.append(bp);
-let bl=87;const updB=()=>bp.textContent=bl+(cf('batt','f')?'':'%');
+let bl=87;const updB=()=>bp.textContent=(S.t.battoolkit?Math.min(bl,+cf('battoolkit','lim')||80):bl)+(cf('batt','f')?'':'%');
 try{navigator.getBattery?.().then(b=>{const u=()=>{bl=Math.round(b.level*100);updB()};u();b.onlevelchange=u}).catch(()=>{})}catch(e){}
 const cyl=()=>{const w=pages.clientWidth||1,a=cf('cyl','a'),m=cf('cyl','m');[...pages.children].forEach((p,i)=>{const d=(pages.scrollLeft-i*w)/w;p.style.transformOrigin=d>0?'100% 50%':'0% 50%';p.style.opacity='';p.style.transform='';if(!S.t.cyl||!d)return;if(m==1){p.style.transform=`scale(${1-Math.abs(d)*.25})`;p.style.opacity=1-Math.abs(d)*.6}else p.style.transform=`perspective(700px) rotateY(${-d*a}deg)`})};pages.addEventListener('scroll',cyl);
 const BD={'Настройки':1,'TrollStore':1,'Силео':3},hex=n=>{const a=Object.values(APPS).find(a=>a[0]==n);return(a&&String(a[2]).match(/#[0-9a-f]{3,6}/i)||['#a855f7'])[0]};
@@ -4952,7 +4989,7 @@ const EXTRA_GLYPHS=[
  '<path d="M24 8l12 6v10c0 8-5 13-12 16-7-3-12-8-12-16V14z"/><circle cx="24" cy="23" r="4" class="f"/>',
  '<path d="M10 30c0-8 6-14 14-14s14 6 14 14"/><rect x="6" y="30" width="10" height="10" rx="3"/><rect x="32" y="30" width="10" height="10" rx="3"/>'
 ];
-const glyphFor=(k,cat)=>{const o=GLYPH_OVERRIDE[k];if(o)return typeof o==='function'?o():o;const h=k.split('').reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);if(h%3===0)return GLYPH_BY_CAT[cat]||'<rect x="8" y="8" width="32" height="32" rx="10"/><path d="M16 24h16M24 16v16"/>';return EXTRA_GLYPHS[(h>>2)%EXTRA_GLYPHS.length]};
+const glyphFor=(k,cat)=>{const o=GLYPH_OVERRIDE[k];if(o)return typeof o==='function'?o():o;const h=k.split('').reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);if(h%3===0)return GLYPH_BY_CAT[cat]||'<rect x="8" y="8" width="32" height="32" rx="10"/><path d="M16 24h16M24 16v16"/>';return EXTRA_GLYPHS[(h>>>2)%EXTRA_GLYPHS.length]||GLYPH_BY_CAT[cat]||'<rect x="8" y="8" width="32" height="32" rx="10"/><path d="M16 24h16M24 16v16"/>'};
 const addT=(k,n,d,cat,c1,c2)=>{
   if(!TW.some(t=>t[0]===k))TW.push([k,n,d]);
   CAT[k]=cat;AVC[k]=[c1,c2];if(!GL[k])GL[k]=glyphFor(k,cat);
@@ -5113,6 +5150,30 @@ const MORE_TW3=[
 ['smartbattery','SmartBattery','Умный контроль энергосбережения и жёлтый индикатор заряда','Система','#bef264','#3f6212']
 ];
 MORE_TW3.forEach(t=>addT(t[0],t[1],t[2],t[3],t[4],t[5]));
+/* ---------- ещё 10 твиков из подборок TikTok «джейлбрейк Айфон» (iOS 16–18, имитация) ---------- */
+const MORE_TW4=[
+['zeppelin','Zeppelin','Замена надписи оператора в строке состояния на свой текст или логотип','Строка состояния','#fde68a','#b45309'],
+['cowabunga','Cowabunga Lite','Кастомизация без джейлбрейка: стеклянная строка состояния и процент батареи','Строка состояния','#bae6fd','#0369a1'],
+['battoolkit','Battery Toolkit','Ограничение зарядки и защита батареи: процент не поднимается выше лимита','Строка состояния','#86efac','#166534'],
+['nugget','Nugget','Кастомизация iOS 17–18 без джейлбрейка: приветствие и плашка Nugget на экране блокировки','Экран блокировки','#f9a8d4','#9d174d'],
+['misaka','Misaka','Твик-инъектор без джейлбрейка: неоновые рамки виджетов, дока и значков','Рабочий стол','#c4b5fd','#5b21b6'],
+['trollfools','TrollFools','Внедрение твиков в приложения через TrollStore: плашка о внедрённых твиках внутри приложений','Приложения','#a5f3fc','#0e7490'],
+['livecontainer','LiveContainer','Запуск приложений без установки: чип LiveContainer со счётчиком приложений на рабочем столе','Приложения','#fdba74','#9a3412'],
+['serotonin','Serotonin','Полу-джейлбрейк iOS 16: радужное свечение по краям экрана','Система','#f0abfc','#86198f'],
+['purekfd','PureKFD','Твики через KFD-эксплойт: неоновая рамка дока и цветные точки страниц','Система','#fca5a5','#991b1b'],
+['bootstrap','Bootstrap','Рутлесс-окружение для твиков на iOS 16–18: индикатор активного Bootstrap в строке состояния','Система','#bbf7d0','#15803d']
+];
+MORE_TW4.forEach(t=>addT(t[0],t[1],t[2],t[3],t[4],t[5]));
+TS.zeppelin=[Tx('txt','Текст или логотип','Anon'),Ch('st','Стиль',['Обычный','Жирный','Тонкий'],1)];
+TS.cowabunga=[Sw('glass','Стеклянная строка состояния',true),Sw('pct','Процент батареи',true)];
+TS.battoolkit=[Rg('lim','Предел зарядки',60,100,5,80,'%'),Sw('badge','Зелёный индикатор',true)];
+TS.nugget=[Tx('txt','Текст приветствия','Добро пожаловать в iOS 18'),Sw('pill','Плашка Nugget',true)];
+TS.misaka=[Ch('g','Свечение',['Фиолетовое','Голубое','Розовое'],0)];
+TS.trollfools=[Sw('badge','Плашка в приложениях',true)];
+TS.livecontainer=[Sw('count','Показывать счётчик приложений',true)];
+TS.serotonin=[Rg('glow','Сила свечения',10,80,5,45,'%')];
+TS.purekfd=[Sw('dots','Цветные точки страниц',true)];
+TS.bootstrap=[Sw('badge','Индикатор Bootstrap',true)];
 TW.forEach(t=>{if(!GL[t[0]])GL[t[0]]=glyphFor(t[0],CAT[t[0]]||'Система')});
 /* настройки шрифтовых твиков */
 TS.afont=[Fp('f','Системный шрифт'),Fp('clk','Шрифт часов',0),Sw('b','Полужирный')];
@@ -6685,6 +6746,47 @@ try{ln();renderWidgets();applyLn();window.__ln=ln;window.__lnAnim=()=>{const l=l
       }
     }catch(e){}
   };
+})();
+
+/* ---------- видимые эффекты новых твиков из подборок TikTok ---------- */
+(function(){
+  'use strict';
+  const q=s=>document.querySelector(s);
+  const ph=q('#ph'),app=q('#app'),st=q('#st'),lock=q('#lock'),date=q('#date'),ccb=q('#ccb');
+  if(!ph||!app||!st||!lock||!date)return;
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const zepp=document.createElement('span');zepp.id='zepp';st.insertBefore(zepp,ccb);
+  const ngt=document.createElement('div');ngt.id='ngt';date.after(ngt);
+  const tfp=document.createElement('div');tfp.id='tfp';app.append(tfp);
+  const lvc=document.createElement('div');lvc.id='lvc';ph.insertBefore(lvc,app);
+  const cfv=(t,k)=>{try{return cf(t,k)}catch(e){return undefined}};
+  function applyNewTw(){
+    try{
+      const t=S.t||{};
+      const ztx=cfv('zeppelin','txt')||'Anon';zepp.textContent=ztx;
+      const zst=+cfv('zeppelin','st');zepp.style.fontWeight=zst===1?'700':(zst===2?'300':'500');
+      zepp.style.letterSpacing=zst===1?'-.2px':(zst===2?'.6px':'.1px');
+      const ntxt=cfv('nugget','txt')||'Добро пожаловать в iOS 18';
+      const npill=cfv('nugget','pill')!==false;
+      ngt.innerHTML='<span>'+esc(ntxt)+'</span>'+(npill?'<i>Nugget · iOS 18</i>':'');
+      const en=Object.keys(t).filter(k=>t[k]).length;
+      tfp.textContent='TrollFools · внедрено '+en+' твиков';
+      const cnt=(typeof APPS!=='undefined'?Object.keys(APPS).length:0)+((S.apps||[]).length);
+      lvc.textContent=cfv('livecontainer','count')!==false?('LiveContainer · приложений: '+cnt):'LiveContainer';
+      ph.classList.toggle('pk-nodots',!!t.purekfd&&cfv('purekfd','dots')===false);
+      ph.style.setProperty('--ser-glow',(Math.max(10,Math.min(80,+cfv('serotonin','glow')||45))/100).toFixed(2));
+      const mg=+cfv('misaka','g')||0;
+      const cols=[['168,85,247','56,189,248'],['56,189,248','34,211,238'],['244,114,182','168,85,247']][mg]||['168,85,247','56,189,248'];
+      ph.style.setProperty('--mis-a',cols[0]);ph.style.setProperty('--mis-b',cols[1]);
+      ph.classList.toggle('cowa-nopct',!!t.cowabunga&&cfv('cowabunga','pct')===false);
+      ph.classList.toggle('cowa-noglass',!!t.cowabunga&&cfv('cowabunga','glass')===false);
+      ph.classList.toggle('bt-nobadge',!!t.battoolkit&&cfv('battoolkit','badge')===false);
+      ph.classList.toggle('tf-nobadge',!!t.trollfools&&cfv('trollfools','badge')===false);
+      ph.classList.toggle('bs-nobadge',!!t.bootstrap&&cfv('bootstrap','badge')===false);
+    }catch(e){}
+  }
+  const prev=apply;apply=()=>{prev();applyNewTw()};
+  try{applyNewTw()}catch(e){}
 })();
 
 /* ===== iOS 16+ launcher layer (end) ===== */

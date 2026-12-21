@@ -513,7 +513,7 @@ shop=()=>{const B=$('#body');B.innerHTML='<div class="sh"><h3 id="sht"></h3><div
  tabs=[...B.querySelector('.tb').children];tabs[0].click()};
 /* ---------- действие твиков ---------- */
 const ccb=$('#ccb'),zp=document.createElement('span'),bp=document.createElement('span');zp.id='zp';bp.id='bp';ccb.prepend(zp);ccb.append(bp);
-let bl=87;const updB=()=>bp.textContent=bl+(cf('batt','f')?'':'%');
+let bl=87;const updB=()=>bp.textContent=(S.t.battoolkit?Math.min(bl,+cf('battoolkit','lim')||80):bl)+(cf('batt','f')?'':'%');
 try{navigator.getBattery?.().then(b=>{const u=()=>{bl=Math.round(b.level*100);updB()};u();b.onlevelchange=u}).catch(()=>{})}catch(e){}
 const cyl=()=>{const w=pages.clientWidth||1,a=cf('cyl','a'),m=cf('cyl','m');[...pages.children].forEach((p,i)=>{const d=(pages.scrollLeft-i*w)/w;p.style.transformOrigin=d>0?'100% 50%':'0% 50%';p.style.opacity='';p.style.transform='';if(!S.t.cyl||!d)return;if(m==1){p.style.transform=`scale(${1-Math.abs(d)*.25})`;p.style.opacity=1-Math.abs(d)*.6}else p.style.transform=`perspective(700px) rotateY(${-d*a}deg)`})};pages.addEventListener('scroll',cyl);
 const BD={'Настройки':1,'TrollStore':1,'Силео':3},hex=n=>{const a=Object.values(APPS).find(a=>a[0]==n);return(a&&String(a[2]).match(/#[0-9a-f]{3,6}/i)||['#a855f7'])[0]};
