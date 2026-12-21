@@ -5,5 +5,22 @@
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowAnimationStyle">@style/LnWinNormal</item>
+    </style>
+    <style name="LnWinNormal">
+        <item name="android:windowEnterAnimation">@anim/ln_home_in_normal</item>
+        <item name="android:windowExitAnimation">@anim/ln_home_out_normal</item>
+    </style>
+    <style name="LnWinFast">
+        <item name="android:windowEnterAnimation">@anim/ln_home_in_fast</item>
+        <item name="android:windowExitAnimation">@anim/ln_home_out_fast</item>
+    </style>
+    <style name="LnWinSlow">
+        <item name="android:windowEnterAnimation">@anim/ln_home_in_slow</item>
+        <item name="android:windowExitAnimation">@anim/ln_home_out_slow</item>
+    </style>
+    <style name="LnWinOff">
+        <item name="android:windowEnterAnimation">@anim/ln_none</item>
+        <item name="android:windowExitAnimation">@anim/ln_none</item>
     </style>
 </resources>

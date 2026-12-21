@@ -1256,7 +1256,7 @@ const phEl=q('#ph'),wgEl=q('#wg'),hmEl=q('#grid')?q('#grid').parentNode:null;
 if(!phEl||!wgEl||!hmEl)return;
 
 /* ---------- настройки лаунчера ---------- */
-const LN_DEF={spd:100,anim:true,open:0,spring:50,wave:true,press:true,parallax:50,notif:true,cols:4,ic:66,labels:true,wg:true,dock:true,dockfloat:false,dockalpha:25,status:true,widgets:['cal','wx'],playing:false,lock:true};
+const LN_DEF={spd:100,anim:true,open:4,matR:24,scrim:25,spring:50,wave:true,press:true,parallax:50,notif:true,cols:4,ic:66,labels:true,wg:true,dock:true,dockfloat:false,dockalpha:25,status:true,widgets:['cal','wx'],playing:false,lock:true};
 const ln=()=>{
   if(!S.ln||typeof S.ln!=='object')S.ln={};
   for(const k in LN_DEF){if(S.ln[k]===undefined)S.ln[k]=Array.isArray(LN_DEF[k])?LN_DEF[k].slice():LN_DEF[k]}
@@ -1404,6 +1404,7 @@ const MIC={
  wall:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-8 8"/></svg>',
  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2.8 12h2.6M18.6 12h2.6M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>',
  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>',
+ rec:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="M8 5V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-1"/></svg>',
  done:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>'
 };
 const lnMenu=mk('div');lnMenu.id='lnMenu';
@@ -1425,6 +1426,7 @@ function showLnMenu(kind,wid){
   if(!editing)items.push({ic:MIC.edit,c:'#ff9f0a',t:'Изменить экран «Домой»',s:'Переставить значки и папки',fn:()=>{closeLnMenu();try{home();setEdit(true)}catch(e){}}});
   else items.push({ic:MIC.done,c:'#30d158',t:'Готово',s:'Выйти из редактирования',fn:()=>{closeLnMenu();try{setEdit(false)}catch(e){}}});
   if(!editing)items.push({ic:MIC.wall,c:'#bf5af2',t:'Обои',s:'Сменить фон рабочего стола',fn:()=>openLnPage('Обои')});
+  if(!editing)items.push({ic:MIC.rec,c:'#5e5ce6',t:'Недавние приложения',s:'Открытые приложения и TrollStore',fn:()=>{try{window.__recents&&window.__recents()}catch(e){}}});
   items.push({ic:MIC.gear,c:'#8e8e93',t:'Настройки лаунчера',s:'Анимации, сетка, док и виджеты',fn:()=>openLnPage('Лаунчер')});
   body.innerHTML='';
   items.forEach(it=>{
@@ -1507,8 +1509,11 @@ function renderLn(){
   h+='<div class="s18-sect">АНИМАЦИИ</div><div class="s18-grp ln-g">';
   h+=swRow('anim','Анимации интерфейса','Плавные переходы и эффекты',l.anim!==false);
   h+=slRow('spd','Скорость анимаций',50,200,5,'%',l.spd);
-  h+=segRow('open','Открытие приложений',[[0,'Пружина'],[1,'Затухание'],[2,'Снизу'],[3,'Без']],l.open);
+  h+=segRow('open','Открытие приложений',[[4,'Material'],[0,'Пружина'],[1,'Затухание'],[2,'Снизу'],[3,'Без']],l.open);
   h+=slRow('spring','Пружинистость',0,100,5,'%',l.spring);
+  h+=slRow('matR','Скругление окна (Material)',8,48,2,' пкс',l.matR);
+  h+=slRow('scrim','Затемнение фона (Material)',0,70,5,'%',l.scrim);
+  h+='<div class="ln-hint">Стиль «Material» раскрывает приложение из значка, как в Material Launcher: окно растёт из места значка с закруглёнными углами. Настройки действуют на все приложения лаунчера и на запуск приложений Android.</div>';
   h+=swRow('wave','Появление значков','Значки всплывают при возврате на стол',l.wave!==false);
   h+=swRow('press','Отклик на нажатие','Значок сжимается при касании',l.press!==false);
   h+=slRow('parallax','Параллакс обоев',0,100,5,'%',l.parallax);
@@ -1566,7 +1571,7 @@ function renderLn(){
     const k=inp.dataset.lnrg,out=q('#lno-'+k);
     inp.oninput=()=>{
       const l2=ln();l2[k]=+inp.value;
-      if(out)out.textContent=inp.value+(k==='ic'?' пкс':'%');
+      if(out)out.textContent=inp.value+((k==='ic'||k==='matR')?' пкс':'%');
       save();applyLn();
     };
     inp.onchange=()=>{try{renderLn()}catch(e){}};
@@ -1635,6 +1640,9 @@ function applyLn(){
     }
   }catch(e){}
   try{S.sys.anim=+l.open||0;spring=lnSpringCss(l.spring);springE=lnSpringCss(l.spring)}catch(e){}
+  try{phEl.style.setProperty('--ln-matr',Math.max(8,Math.min(48,+l.matR||24))+'px')}catch(e){}
+  try{phEl.style.setProperty('--ln-scrim',(Math.max(0,Math.min(70,l.scrim==null?25:+l.scrim))/100).toFixed(2))}catch(e){}
+  try{if(window.Android&&Android.setAnimPrefs)Android.setAnimPrefs(+l.spd||100,l.anim!==false,+l.open||0,+l.spring||50)}catch(e){}
   if(l.widgets.join(',')!==wgSig){try{renderWidgets()}catch(e){}}
 }
 
@@ -1643,5 +1651,5 @@ const lnApply=apply;apply=()=>{lnApply();applyLn()};
 const lnSettings=settings;settings=p=>{lnSettings(p);if(p==='Лаунчер'){try{renderLn()}catch(e){console.error('lnSettings',e)}}};
 
 /* ---------- запуск ---------- */
-try{ln();renderWidgets();applyLn();window.__ln=ln}catch(e){console.error('lnInit',e)}
+try{ln();renderWidgets();applyLn();window.__ln=ln;window.__lnAnim=()=>{const l=ln();return{spd:+l.spd||100,anim:l.anim!==false,open:+l.open||0,spring:+l.spring||0,matR:+l.matR||24,scrim:l.scrim==null?25:+l.scrim}}}catch(e){console.error('lnInit',e)}
 })();

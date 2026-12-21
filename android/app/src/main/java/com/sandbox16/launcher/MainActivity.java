@@ -2,6 +2,7 @@ package com.sandbox16.launcher;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.ActivityOptions;
 import android.app.KeyguardManager;
 import android.app.role.RoleManager;
 import android.content.pm.PackageInfo;
@@ -47,11 +48,98 @@ public class MainActivity extends Activity {
     private static final int FILE_REQ = 1001;
     private static final int HOME_REQ = 1002;
     private static final int OVERLAY_REQ = 1003;
+    private static final String PREFS = "sandbox16";
     private final Map<String, String> iconCache = new HashMap<>();
     private boolean wasPaused = false;
     private boolean cameFromHome = false;
     private boolean suppressLock = false;
     private long pausedAt = 0;
+
+    private int animSpd() {
+        try {
+            return getSharedPreferences(PREFS, MODE_PRIVATE).getInt("anim_spd", 100);
+        } catch (Exception e) {
+            return 100;
+        }
+    }
+
+    private boolean animOn() {
+        try {
+            return getSharedPreferences(PREFS, MODE_PRIVATE).getBoolean("anim_on", true);
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    private int animStyle() {
+        try {
+            return getSharedPreferences(PREFS, MODE_PRIVATE).getInt("anim_style", 4);
+        } catch (Exception e) {
+            return 4;
+        }
+    }
+
+    private void saveAnimPrefs(int spd, boolean on, int style, int spring) {
+        try {
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                    .putInt("anim_spd", spd).putBoolean("anim_on", on)
+                    .putInt("anim_style", style).putInt("anim_spring", spring).apply();
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Скорость и стиль анимаций из настроек лаунчера — для собственного окна лаунчера. */
+    private void applyAnimPrefsToWindow() {
+        try {
+            int res;
+            if (!animOn() || animStyle() == 3) res = R.style.LnWinOff;
+            else if (animSpd() >= 140) res = R.style.LnWinFast;
+            else if (animSpd() <= 75) res = R.style.LnWinSlow;
+            else res = R.style.LnWinNormal;
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            if (lp.windowAnimations != res) {
+                lp.windowAnimations = res;
+                getWindow().setAttributes(lp);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private int openAnimRes(int style, int spd) {
+        boolean fast = spd >= 140, slow = spd <= 75;
+        if (style == 0) return fast ? R.anim.ln_open_spring_fast : (slow ? R.anim.ln_open_spring_slow : R.anim.ln_open_spring_normal);
+        if (style == 1) return fast ? R.anim.ln_open_fade_fast : (slow ? R.anim.ln_open_fade_slow : R.anim.ln_open_fade_normal);
+        if (style == 2) return fast ? R.anim.ln_open_up_fast : (slow ? R.anim.ln_open_up_slow : R.anim.ln_open_up_normal);
+        return R.anim.ln_none;
+    }
+
+    /** Запуск приложения Android с анимацией из настроек лаунчера (Material, пружина, затухание, снизу, без). */
+    private void launchApp(final String pkg, final int x, final int y, final int w, final int h,
+                           final int spd, final boolean anim, final int style) {
+        try {
+            Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (i == null) return;
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+            boolean on = anim && style != 3;
+            if (!on) {
+                startActivity(i);
+                overridePendingTransition(R.anim.ln_none, R.anim.ln_none);
+                return;
+            }
+            if (style == 4) {
+                ActivityOptions o;
+                if (x >= 0 && w > 0) o = ActivityOptions.makeClipRevealAnimation(web, x, y, w, h);
+                else o = ActivityOptions.makeScaleUpAnimation(web, 0, 0, Math.max(1, web.getWidth()), Math.max(1, web.getHeight()));
+                startActivity(i, o.toBundle());
+                return;
+            }
+            int res = openAnimRes(style, spd);
+            int outRes = spd >= 140 ? R.anim.ln_home_out_fast : (spd <= 75 ? R.anim.ln_home_out_slow : R.anim.ln_home_out_normal);
+            startActivity(i);
+            overridePendingTransition(res, outRes);
+        } catch (Exception ignored) {
+        }
+    }
 
     private void applyShowWhenLocked(boolean on) {
         try {
@@ -142,17 +230,37 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void launch(final String pkg) {
+            final int spd = animSpd();
+            final boolean on = animOn();
+            final int style = animStyle();
             runOnUiThread(new Runnable() {
                 @Override
                 public void run() {
-                    try {
-                        Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
-                        if (i != null) {
-                            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-                            startActivity(i);
-                        }
-                    } catch (Exception ignored) {
-                    }
+                    launchApp(pkg, -1, -1, -1, -1, spd, on, style);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void launchAnimated(final String pkg, final int x, final int y, final int w, final int h,
+                                   final int spd, final boolean anim, final int style, final int spring) {
+            saveAnimPrefs(spd, anim, style, spring);
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    applyAnimPrefsToWindow();
+                    launchApp(pkg, x, y, w, h, spd, anim, style);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void setAnimPrefs(final int spd, final boolean anim, final int style, final int spring) {
+            saveAnimPrefs(spd, anim, style, spring);
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    applyAnimPrefsToWindow();
                 }
             });
         }
@@ -397,6 +505,7 @@ public class MainActivity extends Activity {
             }
         });
         web.loadUrl("file:///android_asset/index.html");
+        applyAnimPrefsToWindow();
         Intent startIntent = getIntent();
         if (startIntent != null && startIntent.getBooleanExtra("show_lock", false)) {
             applyShowWhenLocked(true);
@@ -432,6 +541,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        applyAnimPrefsToWindow();
         if (web != null) {
             boolean longAway = wasPaused && pausedAt > 0 && (System.currentTimeMillis() - pausedAt) > 10000L;
             if (longAway && !cameFromHome && !suppressLock) {
